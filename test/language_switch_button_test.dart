@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:offro_user/core/design/design.dart';
 import 'package:offro_user/core/l10n/l10n.dart';
 import 'package:offro_user/core/l10n/language_policy.dart';
 import 'package:offro_user/core/l10n/language_switch_button.dart';
@@ -66,16 +67,17 @@ void main() {
   });
 
   group('visibility follows the existing country configuration', () {
-    testWidgets('1. English app + an Arabic-enabled country: green circle with ع', (t) async {
+    testWidgets('1. English app + an Arabic-enabled country: white circle with a dark-green ع', (t) async {
       await t.pumpWidget(app(const LanguageSwitchButton()));
       expect(find.text('ع'), findsOneWidget);
       expect(find.text('E'), findsNothing);
       final circle = t.widget<Container>(find.descendant(of: switchFinder, matching: find.byType(Container)));
       final deco = circle.decoration as BoxDecoration;
-      expect(deco.color, const Color(0xFF3E5F55));
+      expect(deco.color, OffroColors.surface); // the bell's solid white
+      expect(deco.color, const Color(0xFFFFFFFF));
       expect(deco.shape, BoxShape.circle);
       expect(t.getSize(switchFinder), const Size(40, 40)); // the bell's size
-      expect(t.widget<Text>(find.text('ع')).style!.color, Colors.white);
+      expect(t.widget<Text>(find.text('ع')).style!.color, const Color(0xFF3E5F55));
     });
 
     testWidgets('6. a country without Arabic: nothing is drawn (India, and Nepal / Philippines not in the mapping)', (t) async {
@@ -137,7 +139,7 @@ void main() {
       expect(directionOf(t), TextDirection.rtl); // the whole app flips, no restart
       expect(find.text('E'), findsOneWidget);
       expect(find.text('ع'), findsNothing);
-      expect(t.widget<Text>(find.text('E')).style!.color, Colors.white);
+      expect(t.widget<Text>(find.text('E')).style!.color, const Color(0xFF3E5F55));
       expect(t.getSize(switchFinder), const Size(40, 40));
 
       await t.tap(switchFinder);
@@ -212,7 +214,7 @@ void main() {
                 width: kHeaderCircleSize,
                 height: kHeaderCircleSize,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: Colors.black12)),
+                decoration: BoxDecoration(color: OffroColors.surface, shape: BoxShape.circle, border: Border.all(color: OffroColors.border)),
                 child: const Icon(Icons.notifications_none_rounded, size: 18),
               ),
             ),
@@ -264,6 +266,40 @@ void main() {
       expect(circle, contains('height: kHeaderCircleSize'));
       expect(const LanguageSwitchButton().size, kHeaderCircleSize);
       expect(kHeaderCircleSize, 40, reason: 'the bell size must not change');
+    });
+
+    testWidgets('appearance: same outer size, both solid white, letter in OffrO dark green, ع in English and E in Arabic', (t) async {
+      await t.pumpWidget(app(header(onBell: () {})));
+      final bellFinder = find.byKey(const ValueKey('bell'));
+      BoxDecoration deco(Finder f) => t.widget<Container>(find.descendant(of: f, matching: find.byType(Container)).first).decoration as BoxDecoration;
+      // the bell stand-in mirrors the real bell's decoration; the real one is checked from source below
+      expect(t.getSize(switchFinder), const Size(40, 40));
+      expect(t.getSize(bellFinder), const Size(40, 40));
+      expect(deco(switchFinder).color, const Color(0xFFFFFFFF));
+      expect(deco(bellFinder).color, const Color(0xFFFFFFFF));
+      expect(deco(switchFinder).shape, BoxShape.circle);
+      expect(deco(switchFinder).color, deco(bellFinder).color);
+      // English app: ع, dark green, centred
+      expect(find.text('ع'), findsOneWidget);
+      expect(t.widget<Text>(find.text('ع')).style!.color, const Color(0xFF3E5F55));
+      expect(t.getCenter(find.text('ع')).dx, closeTo(t.getCenter(switchFinder).dx, 4));
+      expect(t.getCenter(find.text('ع')).dy, closeTo(t.getCenter(switchFinder).dy, 4));
+      // Arabic app: E, dark green, centred
+      await t.tap(switchFinder);
+      await t.pumpAndSettle();
+      expect(find.text('E'), findsOneWidget);
+      expect(find.text('ع'), findsNothing);
+      expect(t.widget<Text>(find.text('E')).style!.color, const Color(0xFF3E5F55));
+      expect(t.getCenter(find.text('E')).dx, closeTo(t.getCenter(switchFinder).dx, 4));
+      expect(t.getCenter(find.text('E')).dy, closeTo(t.getCenter(switchFinder).dy, 4));
+    });
+
+    test('the real bell is a solid white circle (OffroColors.surface) - the colour the switch now uses', () {
+      final src = File('lib/main.dart').readAsStringSync();
+      final bell = src.substring(src.indexOf('onTap: onBellTap,'));
+      final circle = bell.substring(0, bell.indexOf('OffroIcons.bell'));
+      expect(circle, contains('color: OffroColors.surface'));
+      expect(OffroColors.surface, const Color(0xFFFFFFFF));
     });
 
     testWidgets('spacing between the switch and the bell is the same in LTR and RTL', (t) async {

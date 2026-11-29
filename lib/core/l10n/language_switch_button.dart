@@ -1,8 +1,8 @@
 // lib/core/l10n/language_switch_button.dart
 //
 // Compact language switch for the home header, shown next to the notification bell.
-//   * English app  -> dark-green circle with a white Arabic letter  ع  ; tap switches to Arabic.
-//   * Arabic app   -> dark-green circle with a white Latin letter   E  ; tap switches to English.
+//   * English app  -> white circle (same as the notification bell) with a dark-green Arabic letter  ع  ; tap switches to Arabic.
+//   * Arabic app   -> white circle (same as the notification bell) with a dark-green Latin letter   E  ; tap switches to English.
 // It adds NO language logic of its own:
 //   * whether Arabic is offered for the current country comes from the existing policy (allowedLanguageCodes: the published
 //     country -> language mapping from the admin dashboard, active country = account, else device / login selection, else India);
@@ -21,7 +21,7 @@ import 'remote/remote_translation_service.dart';
 /// can never drift apart.
 const double kHeaderCircleSize = 40;
 
-/// OffrO brand green used by the switch.
+/// OffrO brand green used by the switch's letter.
 const Color kLanguageSwitchGreen = Color(0xFF3E5F55);
 
 /// The language a tap on the switch moves to, or null when the switch must not be shown (Arabic is not allowed for the country).
@@ -79,12 +79,17 @@ class _LanguageSwitchButtonState extends State<LanguageSwitchButton> {
                 width: widget.size,
                 height: widget.size,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(color: kLanguageSwitchGreen, shape: BoxShape.circle),
+                // exactly the notification bell's circle: same size, solid white, same hairline border
+                decoration: BoxDecoration(
+                  color: OffroColors.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: OffroColors.border),
+                ),
                 child: Text(
                   toArabic ? 'ع' : 'E',
                   textScaler: TextScaler.noScaling, // a fixed-size glyph in a fixed-size circle: never overflows on large text settings
                   style: TextStyle(
-                    color: Colors.white,
+                    color: kLanguageSwitchGreen,
                     fontFamily: toArabic ? OffroFonts.arabic : OffroFonts.sans, // an Arabic-supporting font for ع
                     fontSize: toArabic ? 22 : 17,
                     fontWeight: FontWeight.w700,

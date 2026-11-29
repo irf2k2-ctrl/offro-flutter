@@ -21,6 +21,9 @@ import 'firebase_options.dart';
 import 'core/constants/app_constants.dart';
 import 'core/utils/image_url.dart';
 import 'core/utils/category_counts.dart';
+import 'core/utils/category_count_spotlight.dart';
+import 'screens/home/widgets/category_count_spotlight_host.dart';
+import 'screens/home/widgets/category_tile_icon.dart';
 import 'core/utils/geo.dart';
 import 'core/utils/navigation.dart';
 import 'core/utils/store_hours.dart';
@@ -2456,6 +2459,7 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
                                       child: Padding(
                                     padding: const EdgeInsets.only(top: 28),
                                     child: _CategoryChipsRow(
+                                      active: _navIdx == 0,
                                       cats: _richCats,
                                       stores: _stores,
                                       token: widget.token,
@@ -7095,8 +7099,8 @@ OffroTone _categoryTone(String name) {
 }
 
 /// Home categories: a fixed 4-column grid (no horizontal scrolling). Always 8 categories
-/// (zero-store ones fill the gaps), each with its store count in a small
-/// red pill (white number) at the top-right. The 8 categories with the most stores are shown (2 rows x 4), highest first;
+/// (zero-store ones fill the gaps). A tile's store count is not drawn permanently: now and then ONE random tile swaps its icon for
+/// its count (white number in a dark-brown circle) for about 2 seconds ([CategoryCountSpotlight]). The 8 categories with the most stores are shown (2 rows x 4), highest first;
 /// "See All" next to the heading opens the full Categories screen. Tile look (shape, colours, icons, text)
 /// is unchanged.
 class _CategoryChipsRow extends StatefulWidget {
@@ -7106,8 +7110,12 @@ class _CategoryChipsRow extends StatefulWidget {
   final double? userLat;
   final double? userLng;
   final String? selectedCity;
+
+  /// Whether the Home tab is the one on screen; the count animation runs only then.
+  final bool active;
   const _CategoryChipsRow(
-      {required this.cats,
+      {this.active = true,
+      required this.cats,
       required this.stores,
       required this.token,
       this.userLat,
@@ -7119,9 +7127,6 @@ class _CategoryChipsRow extends StatefulWidget {
 }
 
 class _CategoryChipsRowState extends State<_CategoryChipsRow> {
-  /// Store-count pill: red fill, white number (only the pill's colours; counts and layout are unchanged).
-  static const Color _countPillRed = Color(0xFFD32F2F);
-
   @override
   Widget build(BuildContext context) {
     final names = <String>[];
@@ -7137,6 +7142,14 @@ class _CategoryChipsRowState extends State<_CategoryChipsRow> {
     final shown = topCategoriesByStoreCount(all);
     final rows = chunkRows(shown);
 
+    return CategorySpotlightHost(
+      active: widget.active,
+      tileCount: shown.length,
+      builder: (context, spotlight) => _grid(context, rows, spotlight),
+    );
+  }
+
+  Widget _grid(BuildContext context, List<List<CategoryCount>> rows, CategoryCountSpotlight spotlight) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       OffroSectionTitle(
         eyebrow: context.l10n.homeCategoriesEyebrow,
@@ -7162,7 +7175,7 @@ class _CategoryChipsRowState extends State<_CategoryChipsRow> {
               for (var c = 0; c < kCategoryColumns; c++)
                 Expanded(
                   child: c < rows[r].length
-                      ? _tile(context, rows[r][c])
+                      ? _tile(context, rows[r][c], r * kCategoryColumns + c, spotlight)
                       : const SizedBox.shrink(),
                 ),
             ]),
@@ -7172,7 +7185,7 @@ class _CategoryChipsRowState extends State<_CategoryChipsRow> {
     ]);
   }
 
-  Widget _tile(BuildContext context, CategoryCount cat) {
+  Widget _tile(BuildContext context, CategoryCount cat, int index, CategoryCountSpotlight spotlight) {
     final name = cat.name;
     final tone = _categoryTone(name);
     return GestureDetector(
@@ -7186,44 +7199,15 @@ class _CategoryChipsRowState extends State<_CategoryChipsRow> {
                   userLng: widget.userLng,
                   selectedCity: widget.selectedCity))),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Stack(clipBehavior: Clip.none, children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: tone.background,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: OffroIcon(OffroIcons.forCategory(name),
-                size: 24, color: tone.foreground),
+        ListenableBuilder(
+          listenable: spotlight,
+          builder: (context, _) => CategoryTileIcon(
+            background: tone.background,
+            count: cat.count,
+            showCount: spotlight.active == index,
+            icon: OffroIcon(OffroIcons.forCategory(name), size: 24, color: tone.foreground),
           ),
-          PositionedDirectional(
-            top: -4,
-            end: -6,
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 18),
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: _countPillRed,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: const [
-                  BoxShadow(
-                      color: Color(0x1F000000),
-                      blurRadius: 3,
-                      offset: Offset(0, 1))
-                ],
-              ),
-              child: Text(categoryCountLabel(cat.count),
-                  style: OffroText.caption.copyWith(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      height: 1.2,
-                      color: Colors.white)),
-            ),
-          ),
-        ]),
+        ),
         const SizedBox(height: 8),
         Text(localizedCategoryName(context, name),
             maxLines: 1,
