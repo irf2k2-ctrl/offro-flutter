@@ -22,6 +22,7 @@ import 'package:video_player/video_player.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart' show Placemark, placemarkFromCoordinates;
 import '../../core/constants/app_constants.dart';
 import '../../core/design/design.dart' show OffroBottomNav, OffroNavVariant, OffroColors, OffroText, OffroRadii, OffroShadows, OffroSpacing, OffroButton, OffroCard, OffroIcons, OffroIcon, OffroIconData, OffroTones;
 import '../../core/constants/india_locations.dart';
@@ -32,6 +33,7 @@ import '../../core/models/offro_location.dart';
 import '../../core/services/location_service.dart';
 import '../../core/services/location_store.dart';
 import '../../core/services/merchant_store_logic.dart';
+import '../../core/services/gps_city_resolver.dart';
 import '../../core/phone/phone_country.dart' show PhoneCountry, kDefaultPhoneCountry, phoneCountryByIso;
 import '../../core/phone/phone_input.dart' show checkPhoneInput, maxPhoneInputLength, splitE164;
 import '../../core/services/prefs_service.dart';
@@ -3695,7 +3697,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
         _locDenied    = false;
         _locMsg       = "";
       });
-      await _reverseGeocode(pos.latitude, pos.longitude);
+      await _reverseGeocode(pos.latitude, pos.longitude, gps: true);
     } catch (e) {
       if (mounted) setState(() {
         _locLoading = false;
@@ -3705,15 +3707,41 @@ class _AddEditStoreState extends State<AddEditStorePage> {
   }
 
   // ── Reverse geocode: fill state/city/area/address from lat/lng ──
-  Future<void> _reverseGeocode(double lat, double lng) async {
+  // [gps] = the "Current Location" button: the city is then cross-checked (resolveGpsCity) so a neighbourhood never lands in City.
+  Future<void> _reverseGeocode(double lat, double lng, {bool gps = false}) async {
     try {
       final res = await Api.reverseGeocode(lat, lng);
       if (!mounted || res.containsKey('error')) return;
+      GpsCityResult? gpsCity;
+      if (gps) {
+        Placemark? pm;
+        try {
+          final marks = await placemarkFromCoordinates(lat, lng).timeout(const Duration(seconds: 5));
+          if (marks.isNotEmpty) pm = marks.first;
+        } catch (_) {}
+        if (!mounted) return;
+        String f(String? v) => (v ?? '').trim();
+        gpsCity = resolveGpsCity(
+          GpsCityInputs(
+            backendCity: f(res['city']?.toString()),
+            backendArea: f(res['area']?.toString()),
+            deviceLocality: f(pm?.locality),
+            deviceSubLocality: f(pm?.subLocality),
+            deviceSubAdminArea: f(pm?.subAdministrativeArea),
+            deviceAdminArea: f(pm?.administrativeArea),
+          ),
+          trustUnverifiedServerCity: !_intl,
+          isKnownCity: (n) => _intl
+              ? matchCountryCity(n, _countryCities) != null
+              : kIndiaCities.values.any((l) => l.any((c) => c.toLowerCase() == n.toLowerCase())),
+        );
+      }
       if (otherCountryOfPlace(placeIso: res['country']?.toString(), accountIso: _acctIso) != null) { _rejectForeignLocation(); return; }
       setState(() {
         final st = res['state']?.toString() ?? '';
-        final ct = res['city']?.toString() ?? '';
-        final ar = res['area']?.toString() ?? '';
+        final ct = gpsCity != null ? (gpsCity.city ?? '') : (res['city']?.toString() ?? '');
+        var ar = res['area']?.toString() ?? '';
+        if (gpsCity != null && ar.isEmpty) ar = gpsCity.demotedToArea;
         final ad = res['address']?.toString() ?? '';
         // Case-insensitive state match
         final matchedState = st.isNotEmpty
@@ -3728,6 +3756,8 @@ class _AddEditStoreState extends State<AddEditStorePage> {
           final matchedCity = cities.firstWhere(
               (c) => c.toLowerCase() == ct.toLowerCase(), orElse: () => '');
           _selCity = matchedCity.isNotEmpty ? matchedCity : ct;
+        } else if (gpsCity != null && gpsCity.rejectedBackendCity) {
+          _selCity = null; // only a neighbourhood was found: leave City empty for the merchant, never fill it with the area
         }
         if (ar.isNotEmpty) _area.text = ar;
         if (ad.isNotEmpty) _addr.text = ad;
