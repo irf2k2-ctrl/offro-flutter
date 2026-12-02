@@ -15,6 +15,7 @@ import 'package:geolocator/geolocator.dart';
 import '../constants/india_locations.dart';
 import '../models/offro_location.dart';
 import 'api_service.dart';
+import 'city_list_logic.dart';
 import 'location_store.dart';
 
 enum LocationAccess {
@@ -125,21 +126,45 @@ class LocationService {
   // ── Supported cities ────────────────────────────────────────────────────
   /// Cities OffrO currently supports (GET /cities, admin-managed).
   /// Returns an empty list when the request fails.
-  static Future<List<SupportedCity>> fetchSupportedCities() async {
+  ///
+  /// [country] = the signed-in account's country (ISO): the server returns only that country's cities. null (guest / country unknown)
+  /// keeps the long-standing unfiltered request.
+  static Future<List<SupportedCity>> fetchSupportedCities({String? country, String? lang}) async =>
+      (await fetchSupportedCitiesResult(country: country, lang: lang)).cities;
+
+  /// Like [fetchSupportedCities] but says whether the request worked: `ok == false` is a failure (offline, server error), while
+  /// `ok == true` with no cities means the server really has none for that country.
+  static Future<SupportedCitiesResult> fetchSupportedCitiesResult({String? country, String? lang}) async {
     try {
-      final raw = await Api.getCities().timeout(const Duration(seconds: 10));
-      final out = <SupportedCity>[];
-      final seen = <String>{};
-      for (final c in raw) {
-        if (c is! Map) continue;
-        final name = (c['name'] ?? '').toString().trim();
-        if (name.isEmpty || !seen.add(name.toLowerCase())) continue;
-        out.add(SupportedCity(name: name, state: stateForCity(name)));
-      }
-      return out;
+      final raw = await Api.getCitiesStrict(country: country, lang: lang).timeout(const Duration(seconds: 10));
+      return SupportedCitiesResult(parseSupportedCities(raw, country: country), true);
     } catch (_) {
-      return const [];
+      return const SupportedCitiesResult([], false);
     }
+  }
+
+  /// GET /cities payload -> cities (see [parseCityList]).
+  static List<SupportedCity> parseSupportedCities(List raw, {String? country}) => parseCityList(raw,
+      stateFor: usesBundledIndiaReference(country) ? stateForCity : (_) => '');
+
+  /// {language: name} from the City Master payload; anything that is not a non-blank string is dropped.
+  static Map<String, String> parseCityNames(dynamic raw) => parseCityNameMap(raw);
+
+  /// The bundled reference data ([kIndiaCities]) belongs to ONE country. It is shown to that country's accounts and, exactly as before,
+  /// to guests / unresolved accounts (the long-standing behaviour); an account of any other country never sees it.
+  static const String bundledReferenceCountry = 'IN';
+  static bool usesBundledIndiaReference(String? country) {
+    final c = (country ?? '').trim().toUpperCase();
+    return c.isEmpty || c == bundledReferenceCountry;
+  }
+
+  /// The cities offered for [country]: the bundled India list merged with the server cities for India / unknown; for every other
+  /// country ONLY the server's (already country-filtered) cities.
+  static List<SupportedCity> citiesFor(String? country, List<SupportedCity> supported) {
+    if (usesBundledIndiaReference(country)) return allIndiaCities(supported);
+    final out = [...supported];
+    out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return out;
   }
 
   static bool isSupported(String city, List<SupportedCity> supported) {
@@ -147,6 +172,30 @@ class LocationService {
     if (c.isEmpty) return false;
     return supported.any((s) => s.name.toLowerCase() == c);
   }
+
+  /// 'IN' when [city] is in the bundled India reference data, else '' (unknown). Used only to give the long-standing Indian locations
+  /// (saved before locations carried a country) their country; nothing outside that table is ever assumed to be Indian.
+  static String bundledCountryForCity(String city) => stateForCity(city).isNotEmpty ? bundledReferenceCountry : '';
+
+  /// The country of a city the user picked from the city list. [listCountry] is the account country the list was loaded for (the server
+  /// returns only that country's cities); for a guest / unknown account (null) the list is the bundled India reference plus server
+  /// cities, so only a city of that reference is known to be Indian and any other is left unknown.
+  static String countryForSelection(String? listCountry, String city) {
+    final c = (listCountry ?? '').trim().toUpperCase();
+    return c.isNotEmpty ? c : bundledCountryForCity(city);
+  }
+
+  /// The country of a reverse-geocoded fix: the backend's verified answer, else the device geocoder's ISO code, else '' (unknown).
+  /// Never the account's country and never a default.
+  @visibleForTesting
+  static String fixCountryOf(String? backendCountry, String? placemarkIso) {
+    final b = (backendCountry ?? '').trim();
+    return (b.isNotEmpty ? b : (placemarkIso ?? '').trim()).toUpperCase();
+  }
+
+  /// The bundled state table is India's: it may fill a missing state only for a fix in India or one whose country is not known.
+  @visibleForTesting
+  static bool bundledStateAllowedFor(String fixCountry) => fixCountry.isEmpty || fixCountry == bundledReferenceCountry;
 
   /// State for a city name, from the bundled India reference data.
   static String stateForCity(String city) {
@@ -165,10 +214,12 @@ class LocationService {
   static List<SupportedCity> allIndiaCities(List<SupportedCity> supported) {
     final out = <SupportedCity>[];
     final seen = <String>{};
+    final byName = {for (final s in supported) s.name.toLowerCase(): s};   // server city of the same name: keep its id and translations
     kIndiaCities.forEach((state, cities) {
       for (final c in cities) {
         if (seen.add('${c.toLowerCase()}|${state.toLowerCase()}')) {
-          out.add(SupportedCity(name: c, state: state));
+          final s = byName[c.toLowerCase()];
+          out.add(SupportedCity(name: c, state: state, id: s?.id ?? '', names: s?.names ?? const {}));
         }
       }
     });
@@ -391,6 +442,8 @@ class LocationService {
     final bCity = _canon(s(backend['city']));
     final bArea = s(backend['area']);
     final bState = s(backend['state']);
+    // The country of THIS fix: the backend's verified reverse geocode first, then the device geocoder's ISO code. Never the account's.
+    final fixCountry = fixCountryOf(s(backend['country']), s(pm?.isoCountryCode));
 
     // City: first RECOGNISED Indian city among locality → district → backend.
     // Android's "locality" is sometimes a ward/town inside the city, so a
@@ -423,17 +476,26 @@ class LocationService {
 
     // State: geocoder's state when it describes THIS city; else the bundled data.
     var state = (agrees && bState.isNotEmpty) ? bState : (pmAgrees ? pmState : '');
-    if (state.isEmpty) state = stateForCity(city);
+    // The bundled table is India's: use it only when the fix is (or may be) in India, never to label another country's city.
+    if (state.isEmpty && bundledStateAllowedFor(fixCountry)) state = stateForCity(city);
 
     return OffroLocation(
       locality: locality,
       area: area,
       city: city,
       state: state,
+      country: fixCountry,
       lat: pos.latitude,
       lng: pos.longitude,
       source: LocationSource.gps,
       updatedAt: DateTime.now(),
     );
   }
+}
+
+/// Outcome of GET /cities: the cities, and whether the request itself worked.
+class SupportedCitiesResult {
+  final List<SupportedCity> cities;
+  final bool ok;
+  const SupportedCitiesResult(this.cities, this.ok);
 }

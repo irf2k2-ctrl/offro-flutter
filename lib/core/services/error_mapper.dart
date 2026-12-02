@@ -24,6 +24,11 @@
 // see call sites for the established pattern. Nothing here suppresses or
 // removes any existing debug logging.
 
+import '../../l10n/gen/app_localizations.dart';
+import 'payment_outcome.dart';
+
+export 'payment_outcome.dart';
+
 /// Maps any caught error/exception to a short, friendly, customer-safe
 /// message. Never returns raw technical text (exception class names,
 /// stack traces, certificate details, URLs, hostnames, file paths,
@@ -32,7 +37,8 @@
 /// requirement) is preserved as-is rather than replaced.
 String friendlyError(
   Object e, {
-  String fallback = "Something went wrong. Please try again.",
+  String fallback = _kDefaultFallback,
+  AppLocalizations? l10n, // pass context.l10n to get the message in the app language; null = English (unchanged)
 }) {
   final raw = e.toString();
 
@@ -51,12 +57,12 @@ String friendlyError(
     'No address associated with hostname',
     'ClientException', // package:http's own network-failure wrapper
   ])) {
-    return "We couldn't connect to OffrO right now. Please check your internet connection and try again.";
+    return l10n?.errConnect ?? "We couldn't connect to OffrO right now. Please check your internet connection and try again.";
   }
 
   // ── B) Timeout ────────────────────────────────────────────────────────
   if (_containsAny(raw, const ['TimeoutException', 'timed out', 'Timeout'])) {
-    return "OffrO is taking too long to respond. Please try again in a moment.";
+    return l10n?.errTimeout ?? "OffrO is taking too long to respond. Please try again in a moment.";
   }
 
   // ── C) Invalid / non-JSON / server response ──────────────────────────
@@ -71,23 +77,31 @@ String friendlyError(
     'Gateway Timeout',
     'Service Unavailable',
   ])) {
-    return "OffrO is temporarily unavailable. Please try again in a moment.";
+    return l10n?.errUnavailable ?? "OffrO is temporarily unavailable. Please try again in a moment.";
   }
 
   // ── D) Auth / session ─────────────────────────────────────────────────
   if (_looksLikeAuthError(raw)) {
-    return "Your session has expired. Please log in again.";
+    return l10n?.errSession ?? "Your session has expired. Please log in again.";
   }
 
   // ── E) Clean business message — preserve verbatim ────────────────────
   final cleaned = raw.replaceFirst(RegExp(r'^Exception:\s*'), '').trim();
   if (_looksLikeCleanBusinessMessage(cleaned)) {
+    if (l10n != null) {
+      // Messages written by the app's own API layer (not by the backend) have a translation.
+      if (cleaned == 'Network error. Please check your connection and try again.') return l10n.errApiNetwork;
+      if (cleaned == 'Unexpected response from server.' || cleaned == 'Unexpected response.') return l10n.errApiUnexpected;
+    }
     return cleaned;
   }
 
   // ── F) Empty / unknown / still-technical → generic fallback ─────────
+  if (l10n != null && fallback == _kDefaultFallback) return l10n.errGeneric;
   return fallback;
 }
+
+const String _kDefaultFallback = "Something went wrong. Please try again.";
 
 bool _containsAny(String haystack, List<String> needles) {
   final lower = haystack.toLowerCase();
@@ -174,13 +188,51 @@ bool _looksLikeCleanBusinessMessage(String cleaned) {
 /// Maps a Razorpay PaymentFailureResponse.message to a customer-safe
 /// string. Never exposes gateway codes, SDK internals, or raw bank/network
 /// technical output.
-String friendlyRazorpayError(String? message) {
-  final m = (message ?? '').trim();
+String friendlyRazorpayError(String? message, {AppLocalizations? l10n}) {
+  final m = razorpayMessageText(message);
   if (m.isEmpty) {
-    return "Payment could not be completed. Please try again.";
+    return l10n?.errPayNoMessage ?? "Payment could not be completed. Please try again.";
   }
   if (_looksLikeCleanBusinessMessage(m)) {
     return m;
   }
-  return "We couldn't complete your payment. Please try again.";
+  return l10n?.errPayGeneric ?? "We couldn't complete your payment. Please try again.";
+}
+
+
+// ── Payment outcome classifier (Phase 5) ─────────────────────────────────
+//
+// The Razorpay SDK reports a user pressing back/cancel as a *failure* event whose message is often the literal text "undefined" (or a
+// JSON blob whose description is "undefined"), which used to be shown as "Payment failed: undefined". These helpers turn any such
+// event into one of four outcomes with one friendly message each. Nothing here ever marks a payment as paid: success only comes from
+// the SDK success event followed by the server's signature verification.
+
+/// The one message shown for a Razorpay failure event. Never raw gateway/SDK text, never "undefined".
+String paymentFailureMessage({int? code, String? message, AppLocalizations? l10n}) {
+  switch (classifyPaymentFailure(code: code, message: message)) {
+    case PaymentOutcome.cancelled:
+      return l10n?.errPayCancelled ?? "Payment cancelled. You haven't been charged. You can try again whenever you're ready.";
+    case PaymentOutcome.pending:
+      return l10n?.errPayPending ?? "We haven't received confirmation of your payment yet. Please check again shortly before paying a second time.";
+    case PaymentOutcome.network:
+      return l10n?.errPayNetwork ?? "Payment couldn't be completed because of a connection problem. Please check your internet and try again.";
+    case PaymentOutcome.failed:
+      final clean = razorpayMessageText(message);
+      final friendly = friendlyRazorpayError(clean, l10n: l10n);
+      // A clean bank/gateway sentence is kept ("Card declined by your bank"); anything else is the generic text.
+      return clean.isEmpty ? (l10n?.errPayGeneric ?? "We couldn't complete your payment. Please try again.")
+          : (l10n != null ? l10n.bizPaymentFailedMsg(friendly) : "Payment failed: $friendly");
+  }
+}
+
+/// The message for an error raised while the app confirms a payment with the server AFTER the gateway accepted it
+/// (network / timeout / server trouble => "not confirmed yet"; anything else keeps the normal friendly mapping).
+String paymentVerifyErrorMessage(Object e, {AppLocalizations? l10n}) {
+  final friendly = friendlyError(e, l10n: l10n);
+  final transient = friendly == (l10n?.errConnect ?? "We couldn't connect to OffrO right now. Please check your internet connection and try again.") ||
+      friendly == (l10n?.errTimeout ?? "OffrO is taking too long to respond. Please try again in a moment.") ||
+      friendly == (l10n?.errUnavailable ?? "OffrO is temporarily unavailable. Please try again in a moment.");
+  return transient
+      ? (l10n?.errPayPending ?? "We haven't received confirmation of your payment yet. Please check again shortly before paying a second time.")
+      : friendly;
 }

@@ -5,8 +5,26 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../constants/app_constants.dart';
+import '../l10n/category_names.dart';
+import '../l10n/language_policy.dart';
+import '../l10n/locale_controller.dart';
+import '../l10n/phone/phone_country.dart';
+import '../pricing/country_money.dart';
+import 'country_query.dart';
+import 'otp_proof.dart';
 
 class Api {
+  /// Legal / information documents (Terms, Privacy, Refund, KYC, About Us, Merchant Terms): the app asks for the document in the
+  /// language it is showing. English (and anything unknown) keeps the request EXACTLY as it always was (no `lang`). For another
+  /// language the server answers with that language's PUBLISHED translation, or with the English text when there is none, so the
+  /// customer never sees an empty page. The server also validates the code; nothing here can reach another environment.
+  static String withDocLang(String path, String lang) {
+    final code = lang.trim().toLowerCase();
+    if (code.isEmpty || code == 'en' || !RegExp(r'^[a-z]{2,3}$').hasMatch(code)) return path;
+    return path.contains('?') ? '$path&lang=$code' : '$path?lang=$code';
+  }
+  static String _docPath(String path) => withDocLang(path, LocaleController.instance.locale.languageCode);
+
   static Map<String,String> _h(String? token) => {
     "Content-Type": "application/json",
     if (token != null) "Authorization": "Bearer $token",
@@ -36,7 +54,12 @@ class Api {
     } catch (_) {
       throw Exception("Invalid server response (HTTP ${r.statusCode})");
     }
-    if (r.statusCode >= 400) throw Exception(d["detail"] ?? "Error ${r.statusCode}");
+    if (r.statusCode >= 400) {
+      final code = apiDetailCode(d["detail"]);
+      final msg = apiDetailText(d["detail"], fallback: "Error ${r.statusCode}");
+      if (code != null) throw ApiException(msg, code: code, status: r.statusCode);
+      throw Exception(msg);
+    }
     return d;
   }
 
@@ -61,13 +84,18 @@ class Api {
       // outside of a catch that could swallow our own throw, so a clean
       // `detail` always reaches the caller.
       String? detail;
+      String? detailCode;
       try {
         final d = json.decode(r.body);
-        if (d is Map && d["detail"] != null) detail = d["detail"].toString();
+        if (d is Map && d["detail"] != null) {
+          detail = apiDetailText(d["detail"], fallback: "");   // {"code","message"} -> the message, never a raw Map
+          detailCode = apiDetailCode(d["detail"]);
+        }
       } catch (_) {
         detail = null; // non-JSON error body — fall through to a safe message below
       }
       if (detail != null && detail.isNotEmpty) {
+        if (detailCode != null) throw ApiException(detail, code: detailCode, status: r.statusCode);
         throw Exception(detail);
       }
       throw Exception("HTTP ${r.statusCode}");
@@ -135,7 +163,7 @@ class Api {
     } catch (_) {
       throw Exception("Invalid server response (HTTP ${r.statusCode})");
     }
-    if (r.statusCode >= 400) throw Exception(d["detail"] ?? "Error (${r.statusCode})");
+    if (r.statusCode >= 400) throw Exception(apiDetailText(d["detail"], fallback: "Error (${r.statusCode})"));
     return d;
   }
 
@@ -153,17 +181,42 @@ class Api {
     } catch (_) {
       throw Exception("Invalid server response (HTTP ${r.statusCode})");
     }
-    if (r.statusCode >= 400) throw Exception(d["detail"] ?? "Error (${r.statusCode})");
+    if (r.statusCode >= 400) throw Exception(apiDetailText(d["detail"], fallback: "Error (${r.statusCode})"));
     return d;
   }
 
   // ── User ──
-  static Future<Map<String,dynamic>> loginUser(String phone) => _post("/user/account-login", {"phone": phone});
+  /// D2: login never sends a phone on its own. It carries the OTP proof (taken once from OtpProofStore) or, for switch-mode / session
+  /// restore, the existing session token. The server rejects anything else (401 / 426).
+  static Future<Map<String,dynamic>> _login(String path, String phone, String? country, Map<String,dynamic>? otpProof, String? sessionToken) {
+    final proof = otpProof ?? OtpProofStore.take();
+    return _post(path, {
+      "phone": phone,
+      if (country != null) "country": country,
+      if (proof != null) "otp_proof": proof,
+    }, token: proof == null ? sessionToken : null);
+  }
+
+  static Future<Map<String,dynamic>> loginUser(String phone, {String? country, Map<String,dynamic>? otpProof, String? sessionToken}) =>
+      _login("/user/account-login", phone, country, otpProof, sessionToken);
 
   /// Unified account login — checks users + merchants, returns one token + is_merchant flag
-  static Future<Map<String,dynamic>> loginAccount(String phone) => _post("/user/account-login", {"phone": phone});
-  static Future<Map<String,dynamic>> registerUser(String name, String phone) =>
-      _post("/user/register", {"name": name, "phone": phone, "city": ""});
+  static Future<Map<String,dynamic>> loginAccount(String phone, {String? country, Map<String,dynamic>? otpProof, String? sessionToken}) =>
+      _login("/user/account-login", phone, country, otpProof, sessionToken);
+  /// Version id of the registration checkbox wording. MUST match
+  /// REGISTRATION_CONSENT_VERSION in the backend (services/wa_consent.py).
+  static const String registrationConsentVersion = "reg-wa-2026-11-18";
+  static Future<Map<String,dynamic>> registerUser(String name, String phone,
+          {bool consent = false, bool whatsappConsent = false, String? country}) =>
+      _post("/user/register", {
+        "name": name, "phone": phone, "city": "",
+        if (country != null) "country": country,
+        if (consent) "consent": true,
+        if (consent && whatsappConsent) ...{
+          "whatsapp_consent": true,
+          "consent_version": registrationConsentVersion,
+        },
+      });
   /// Check if phone is already registered as a user.
   /// Round 9 FIX: previously swallowed EVERY failure (including a network
   /// drop, a timeout, or a malformed server response) into `false`, which
@@ -173,9 +226,9 @@ class Api {
   /// server-availability failure is rethrown so the caller can show a
   /// proper connection/server error instead; only a real, successful
   /// "not registered" response from the backend returns false.
-  static Future<bool> checkUserPhone(String phone) async {
+  static Future<bool> checkUserPhone(String phone, {String? country}) async {
     try {
-      final d = await _post("/user/check-phone", {"phone": phone});
+      final d = await _post("/user/check-phone", {"phone": phone, if (country != null) "country": country});
       return d["registered"] == true;
     } catch (e) {
       final s = e.toString();
@@ -195,9 +248,9 @@ class Api {
 
   /// Check phone in BOTH users + merchants collections.
   /// Returns {"registered": bool, "role": "user"|"merchant"|"both"|"none"}
-  static Future<Map<String, dynamic>> checkPhoneFull(String phone) async {
+  static Future<Map<String, dynamic>> checkPhoneFull(String phone, {String? country}) async {
     try {
-      final d = await _post("/user/check-phone", {"phone": phone});
+      final d = await _post("/user/check-phone", {"phone": phone, if (country != null) "country": country});
       return {
         "registered": d["registered"] == true,
         "role": d["role"]?.toString() ?? (d["registered"] == true ? "user" : "none"),
@@ -243,11 +296,13 @@ class Api {
       rethrow;
     }
   }
-  static Future<Map<String,dynamic>> loginMerchant(String phone) => _post("/merchant/login", {"phone": phone});
+  static Future<Map<String,dynamic>> loginMerchant(String phone, {String? country, Map<String,dynamic>? otpProof, String? sessionToken}) =>
+      _login("/merchant/login", phone, country, otpProof, sessionToken);
   /// Unified login — same OTP flow, returns merchant token via /user/merchant-login
-  static Future<Map<String,dynamic>> loginMerchantUnified(String phone) => _post("/merchant/login", {"phone": phone});
-  static Future<Map<String,dynamic>> registerMerchant(String name, String phone, String city, String area) =>
-      _post("/merchant/register", {"name": name, "phone": phone, "city": city, "area": area});
+  static Future<Map<String,dynamic>> loginMerchantUnified(String phone, {String? country, Map<String,dynamic>? otpProof, String? sessionToken}) =>
+      _login("/merchant/login", phone, country, otpProof, sessionToken);
+  static Future<Map<String,dynamic>> registerMerchant(String name, String phone, String city, String area, {String? country}) =>
+      _post("/merchant/register", {"name": name, "phone": phone, "city": city, "area": area, if (country != null) "country": country});
   static Future<List> getMerchantStores(String token) async {
     try { return await _get("/merchant/stores", token: token); } catch (_) { return []; }
   }
@@ -258,11 +313,14 @@ class Api {
     } catch (_) { return null; }
   }
 
+  /// The app language for geocoded place details: 'ar' when the app is in Arabic, otherwise 'en' (the server accepts only these two).
+  static String _geoLang() => LocaleController.instance.locale.languageCode.toLowerCase() == 'ar' ? 'ar' : 'en';
+
   static Future<Map<String,dynamic>> resolveMapsLink(String url) async {
     try {
       final encoded = Uri.encodeQueryComponent(url);
       final r = await http.get(
-        Uri.parse("$kBaseUrl/resolve-maps-link?url=$encoded"),
+        Uri.parse("$kBaseUrl/resolve-maps-link?url=$encoded&lang=${_geoLang()}"),
       ).timeout(const Duration(seconds: 15));
       final d = json.decode(r.body);
       if (d is Map) return Map<String,dynamic>.from(d);
@@ -275,7 +333,7 @@ class Api {
   static Future<Map<String,dynamic>> reverseGeocode(double lat, double lng) async {
     try {
       final r = await http.get(
-        Uri.parse("$kBaseUrl/reverse-geocode?lat=$lat&lng=$lng"),
+        Uri.parse("$kBaseUrl/reverse-geocode?lat=$lat&lng=$lng&lang=${_geoLang()}"),
       ).timeout(const Duration(seconds: 10));
       final d = json.decode(r.body);
       if (d is Map) return Map<String,dynamic>.from(d);
@@ -306,12 +364,20 @@ class Api {
       throw Exception("Invalid server response (HTTP ${r.statusCode})");
     }
     if (r.statusCode >= 400) {
-      throw Exception(d is Map ? (d["detail"] ?? "Error") : "Error");
+      throw Exception(d is Map ? apiDetailText(d["detail"], fallback: "Error") : "Error");
     }
     return Map<String,dynamic>.from(d as Map);
   }
+  /// The last country-pricing error the server returned (pricing / tax / price not configured, country inactive), or null. The pricing
+  /// screens show it instead of any price, so a country without configured pricing never sees India's numbers.
+  static String? pricingError;
+  static void _notePricing(Object e) {
+    pricingError = (e is ApiException && e.code != null) ? pricingErrorText(e.code, e.message) : null;
+  }
+
   static Future<List> getPlans(String token) async {
-    try { return await _get("/merchant/plans", token: token); } catch (_) { return []; }
+    pricingError = null;
+    try { return await _get("/merchant/plans", token: token); } catch (e) { _notePricing(e); return []; }
   }
   static Future<Map<String,dynamic>> initiateSubscription(String token, Map body) =>
       _post("/merchant/subscribe", body, token: token);
@@ -326,7 +392,7 @@ class Api {
     try { return await _get("/merchant/transactions", token: token); } catch (_) { return []; }
   }
   static Future<String> getMerchantTerms() async {
-    try { final d = await _get("/merchant/terms"); return d["content"] ?? ""; } catch (_) { return ""; }
+    try { final d = await _get(_docPath("/merchant/terms")); return d["content"] ?? ""; } catch (_) { return ""; }
   }
   static Future<Map<String,dynamic>?> acceptMerchantTerms(String token) async {
     try { return Map<String,dynamic>.from(await _post("/merchant/accept-terms", {"version": "1.0"}, token: token)); } catch (_) { return null; }
@@ -370,11 +436,13 @@ class Api {
     final String? cleanCity = (city != null && city.trim().isNotEmpty && city != "Detecting...") ? city.trim() : null;
     if (cleanCity != null) p.add("city=${Uri.encodeComponent(cleanCity)}");
     if (category != null && category != "All") p.add("category=${Uri.encodeComponent(category)}");
+    final _cq = countryQueryValue(customerCountry);
+    if (_cq.isNotEmpty) p.add("country=$_cq");
     final url = "/stores?" + p.join("&");
     // FIX: category must be in cache key — without it all categories return the same cached list
     final String _catSfx = (category != null && category != 'All' && category!.isNotEmpty)
         ? ':${category!.toLowerCase()}' : '';
-    final cacheKey = "stores:${cleanCity?.toLowerCase() ?? 'all'}$_catSfx";
+    final cacheKey = "stores:${cleanCity?.toLowerCase() ?? 'all'}$_catSfx${countryCacheSuffix(customerCountry)}";
     if (kDebugMode) debugPrint("[OFFRO] fetchStores URL: $kBaseUrl$url");
     if (kDebugMode) debugPrint("[OFFRO] city param: $cleanCity | cacheKey: $cacheKey");
     if (_isCacheValid(cacheKey)) {
@@ -405,7 +473,7 @@ class Api {
     // Only use cache if it has actual data (not empty)
     if (_isCacheValid(cacheKey)) {
       final cached = List<dynamic>.from(_apiCache[cacheKey]);
-      if (cached.isNotEmpty) return cached;
+      if (cached.isNotEmpty) { CategoryNames.register(cached); return cached; }
     }
     // Try authenticated merchant endpoint first (if token provided), then public fallbacks
     final paths = token != null
@@ -422,6 +490,7 @@ class Api {
           }).toList();
         }
         if (result.isNotEmpty) {
+          CategoryNames.register(result);   // translations for the category names shown anywhere in the app
           _apiCache[cacheKey] = result;
           _apiCacheTime[cacheKey] = DateTime.now();
           return result;
@@ -457,10 +526,10 @@ class Api {
     }
   }
   static Future<String> fetchTerms(String type) async {
-    try { final d = await _get("/terms/$type"); return d["content"] ?? ""; } catch (_) { return ""; }
+    try { final d = await _get(_docPath("/terms/$type")); return d["content"] ?? ""; } catch (_) { return ""; }
   }
   static Future<String> fetchPolicy(String type) async {
-    try { final d = await _get("/policy/$type"); return d["content"] ?? ""; } catch (_) { return ""; }
+    try { final d = await _get(_docPath("/policy/$type")); return d["content"] ?? ""; } catch (_) { return ""; }
   }
   static Future<Map<String,dynamic>> getSocialLinks() async {
     try { return Map<String,dynamic>.from(await _get("/social")); } catch(_){ return {}; }
@@ -493,14 +562,14 @@ class Api {
     try { return Map<String,dynamic>.from(await _get("/merchant/me", token: token)); } catch(_) { return null; }
   }
   static Future<String> getAboutUs() async {
-    try { final d = await _get("/about"); return d["content"] ?? ""; } catch (_) { return ""; }
+    try { final d = await _get(_docPath("/about")); return d["content"] ?? ""; } catch (_) { return ""; }
   }
   // ── Public Products ──
   static Future<List> getPublicProducts({String city = ''}) async {
     // Reads from Admin Dashboard → Products module (gift_vouchers + products collections)
     final cityParam = city.trim().isNotEmpty ? "?city=${Uri.encodeComponent(city.trim())}" : "";
     try {
-      final raw = await _get("/products-public$cityParam").timeout(const Duration(seconds: 10));
+      final raw = await _get(withCountryQuery("/products-public$cityParam", customerCountry)).timeout(const Duration(seconds: 10));
       if (raw is List) return raw;
     } catch (_) {}
     return [];
@@ -513,7 +582,7 @@ class Api {
     // visible error on the Home Screen.
     final cityParam = city.trim().isNotEmpty ? "?city=${Uri.encodeComponent(city.trim())}" : "";
     try {
-      final raw = await _get("/influencers$cityParam").timeout(const Duration(seconds: 10));
+      final raw = await _get(withCountryQuery("/influencers$cityParam", customerCountry)).timeout(const Duration(seconds: 10));
       if (raw is List) return raw;
     } catch (_) {}
     return [];
@@ -529,14 +598,14 @@ class Api {
 
   static Future<List<Map<String,dynamic>>> fetchPublicProducts({String city = ''}) async {
     // Reads from Admin Dashboard → Products module (gift_vouchers + products collections)
-    final cacheKey = "public_products_${city.trim().toLowerCase()}";
+    final cacheKey = "public_products_${city.trim().toLowerCase()}${countryCacheSuffix(customerCountry)}";
     if (_isCacheValid(cacheKey)) {
       final cached = _apiCache[cacheKey];
       if (cached is List && cached.isNotEmpty) return List<Map<String,dynamic>>.from(cached);
     }
     final cityParam = city.trim().isNotEmpty ? "?city=${Uri.encodeComponent(city.trim())}" : "";
     try {
-      final raw = await _get("/products-public$cityParam").timeout(const Duration(seconds: 10));
+      final raw = await _get(withCountryQuery("/products-public$cityParam", customerCountry)).timeout(const Duration(seconds: 10));
       List items = raw is List ? raw : [];
       if (items.isNotEmpty) {
         final result = items
@@ -552,11 +621,30 @@ class Api {
   }
 
   static Future<List> getSliders() async {
-    try { return await _get("/promo-sliders"); } catch(_) { return []; }
+    try { return await _get(withCountryQuery("/promo-sliders", customerCountry)); } catch(_) { return []; }
   }
 
-  static Future<List> getCities() async {
-    try { return await _get("/cities"); } catch(_) { return []; }
+  /// Path of the cities request. With no arguments it is the plain "/cities" every older build used. [country] (the signed-in account's ISO
+  /// country) makes the SERVER return only that country's cities; [lang] asks for translated display names (the app also translates locally).
+  static String citiesPath({String? country, String? lang}) {
+    final q = <String>[];
+    final c = (country ?? '').trim().toUpperCase();
+    final l = (lang ?? '').trim();
+    if (c.isNotEmpty) q.add('country=${Uri.encodeQueryComponent(c)}');
+    if (l.isNotEmpty) q.add('lang=${Uri.encodeQueryComponent(l)}');
+    return q.isEmpty ? '/cities' : '/cities?${q.join('&')}';
+  }
+
+  static Future<List> getCities({String? country, String? lang}) async {
+    try { return await getCitiesStrict(country: country, lang: lang); } catch(_) { return []; }
+  }
+
+  /// Same request, but a failure is thrown instead of being turned into [] - so the Location screen can tell "the server has no cities
+  /// for this country" (an empty list) from "the request failed" (an error).
+  static Future<List> getCitiesStrict({String? country, String? lang}) async {
+    final r = await _get(citiesPath(country: country, lang: lang));
+    if (r is! List) throw Exception('Invalid server response');
+    return r;
   }
 
   /// Fetch default fallback images — tries /admin/default-images then /default-images
@@ -566,20 +654,56 @@ class Api {
   static DateTime? _prefetchedAt;
   /// Last session's /default-images payload (loaded from Prefs in main()).
   static Map<String,dynamic> cachedHeroDefaults = {};
+  /// The signed-in customer's country (ISO, derived from the account phone). Sent to /default-images so the server returns the
+  /// images mapped to that country. Unknown (guest / not signed in) -> nothing is sent -> the server returns the unmapped
+  /// (All countries) images, i.e. exactly what older apps always received.
+  static String? customerCountry;
+  static void setCustomerCountryFromPhone(String? phone) {
+    customerCountry = countryIsoForPhone(phone);
+    // The same country drives the language policy (Customer, Merchant and Influencer share this phone), see language_policy.dart.
+    ActiveCountry.instance.setAccount(customerCountry);
+  }
+  /// Path of the default-images request for [country]: plain "/default-images" when the country is unknown.
+  static String defaultImagesPath([String? country]) {
+    final iso = (country ?? customerCountry ?? '').trim().toUpperCase();
+    return iso.isEmpty ? "/default-images" : "/default-images?country=${Uri.encodeQueryComponent(iso)}";
+  }
+  /// Is [city] inside OffrO's service area (an active city of the account's country)? true / false from the server, null when it could not
+  /// be determined (network, old server) - the caller then treats it as "not known", never as "supported".
+  static Future<bool?> cityInServiceArea(String city, {String? country}) async {
+    final iso = (country ?? customerCountry ?? '').trim().toUpperCase();
+    final path = "/city-status?city=${Uri.encodeQueryComponent(city.trim())}${iso.isEmpty ? '' : '&country=${Uri.encodeQueryComponent(iso)}'}";
+    // One retry: a single slow/failed call must not turn a served city into "No Service Area".
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final raw = await _get(path).timeout(const Duration(seconds: 6));
+        if (raw is Map && raw['supported'] is bool) return raw['supported'] as bool;
+      } catch (_) {}
+    }
+    return null;
+  }
+  static String _prefetchedCountry = '';
   static void prefetchDefaultImages() {
     _prefetchedAt = DateTime.now();
+    _prefetchedCountry = (customerCountry ?? '').trim().toUpperCase();
     _prefetchedDefaults = getDefaultImages();
   }
-  /// One-shot: returns the prefetched request if it is recent, else null.
-  static Future<Map<String,dynamic>>? takePrefetchedDefaults() {
+  @visibleForTesting
+  static void debugSetPrefetchedDefaults(Future<Map<String,dynamic>> f, {String country = ''}) {
+    _prefetchedDefaults = f; _prefetchedAt = DateTime.now(); _prefetchedCountry = country;
+  }
+  /// One-shot: returns the prefetched request if it is recent, else null. When [country] is given, a prefetch that was made for a
+  /// DIFFERENT country is not handed out (it would hold another country's images).
+  static Future<Map<String,dynamic>>? takePrefetchedDefaults({String? country}) {
     final f = _prefetchedDefaults, t = _prefetchedAt;
     _prefetchedDefaults = null; _prefetchedAt = null;
     if (f == null || t == null || DateTime.now().difference(t) > const Duration(minutes: 2)) return null;
+    if (country != null && country.trim().toUpperCase() != _prefetchedCountry) return null;
     return f;
   }
 
-  static Future<Map<String,dynamic>> getDefaultImages() async {
-    for (final path in ["/default-images"]) {
+  static Future<Map<String,dynamic>> getDefaultImages({String? country}) async {
+    for (final path in [defaultImagesPath(country)]) {
       try {
         final raw = await _get(path).timeout(const Duration(seconds: 8));
         if (raw is Map && raw.isNotEmpty) {
@@ -595,7 +719,7 @@ class Api {
   static Future<List<Map<String,dynamic>>> getAdminBanners() async {
     // Reads from Admin Dashboard → Banners module (db.banners collection)
     try {
-      final raw = await _get("/admin-banners").timeout(const Duration(seconds: 15));
+      final raw = await _get(withCountryQuery("/admin-banners", customerCountry)).timeout(const Duration(seconds: 15));
       if (raw is List) return (raw as List).map((e) => Map<String,dynamic>.from(e as Map)).toList();
     } catch (e) { if (kDebugMode) debugPrint("[OFFRO] getAdminBanners error: $e"); }
     return [];
@@ -605,13 +729,15 @@ class Api {
       _post("/discount/validate", {"code": code, if (scope != null) "checkout_scope": scope});
 
   // Merchant-authenticated discount code validation (Item 6)
-  static Future<Map<String,dynamic>> validateDiscountCode(String token, String code, {String? scope}) =>
-      _post("/merchant/discounts/validate", {"code": code, if (scope != null) "checkout_scope": scope}, token: token);
+  /// [preTax] = the pre-discount, pre-tax amount on screen: lets the server refuse (at Apply) a code that would leave a payable amount
+  /// below the minimum for a non-India merchant. Order creation re-checks it authoritatively.
+  static Future<Map<String,dynamic>> validateDiscountCode(String token, String code, {String? scope, double? preTax}) =>
+      _post("/merchant/discounts/validate", {"code": code, if (scope != null) "checkout_scope": scope, if (preTax != null && preTax > 0) "pre_tax_amount": preTax}, token: token);
 
   // Check merchant phone registered before sending OTP (Item 8)
-  static Future<bool> checkMerchantPhone(String phone) async {
+  static Future<bool> checkMerchantPhone(String phone, {String? country}) async {
     try {
-      final d = await _post("/merchant/check-phone", {"phone": phone});
+      final d = await _post("/merchant/check-phone", {"phone": phone, if (country != null) "country": country});
       return d["ok"] == true;
     } catch (_) { return false; }
   }
@@ -865,8 +991,12 @@ class Api {
     } catch(_) { return []; }
   }
 
-  static Future<Map<String,dynamic>> getBannerPricing(String token) async =>
-    Map<String,dynamic>.from(await _get("/merchant/banners/pricing", token: token));
+  static Future<Map<String,dynamic>> getBannerPricing(String token) async {
+    pricingError = null;
+    try {
+      return Map<String,dynamic>.from(await _get("/merchant/banners/pricing", token: token));
+    } catch (e) { _notePricing(e); rethrow; }
+  }
 
   /// Uploads a banner video (data:video/mp4;base64,…) to the CDN before payment;
   /// returns {url, media_type, thumb}. Longer timeout than other calls (up to 10 MB).
@@ -932,8 +1062,9 @@ class Api {
         if (storeId != null && storeId.isNotEmpty) "store_id=${Uri.encodeComponent(storeId)}",
       ];
       final q = qp.isEmpty ? "" : "?${qp.join('&')}";
+      pricingError = null;
       return Map<String,dynamic>.from(await _get("/merchant/products/slots$q", token: token));
-    } catch (_) { return null; }
+    } catch (e) { _notePricing(e); return null; }
   }
 
   // ── Creator Collaborations ──────────────────────────────────────────────

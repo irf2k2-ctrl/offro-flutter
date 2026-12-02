@@ -20,10 +20,12 @@ import 'package:geolocator/geolocator.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/models/offro_location.dart';
 import '../../core/services/api_service.dart';
+import '../../core/services/city_list_logic.dart';
 import '../../core/services/location_service.dart';
 import '../../core/services/location_store.dart';
 import 'location_access_card.dart';
 import '../../core/design/offro_tokens.dart' show OffroColors;
+import '../../core/l10n/l10n.dart';
 
 class LocationScreen extends StatefulWidget {
   final LocationMode mode;
@@ -50,7 +52,11 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
   List<SupportedCity> _supported = const []; // OffrO-active cities (/cities)
   List<SupportedCity> _cities = const [];    // cities shown in the list
   bool _citiesLoading = true;
+  bool _citiesFailed = false;   // the /cities request itself failed (offline / server error); false + no cities = the country simply has none yet
   late Future<void> _citiesFuture;
+  String? _loadedCountry;     // the account country the list was loaded for (null = guest / unknown)
+  bool _reloadQueued = false;
+  String _lang = '';           // app language the names are shown in (read in build, so a language change re-renders the list)
 
   LocationAccess? _access;
   OffroLocation? _detected;
@@ -97,15 +103,22 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
 
   // ── data ────────────────────────────────────────────────────────────────
   Future<void> _loadCities() async {
-    if (mounted) setState(() => _citiesLoading = true);
-    final list = await LocationService.fetchSupportedCities();
+    // The account's registered phone country (one account = one country for Customer, Merchant and Influencer modes). null = guest.
+    final country = Api.customerCountry;
+    _loadedCountry = country;
+    if (mounted) setState(() { _citiesLoading = true; _citiesFailed = false; });
+    final res = await LocationService.fetchSupportedCitiesResult(country: country, lang: _lang);
+    final list = res.cities;
     if (!mounted) return;
+    if (country != Api.customerCountry) return;      // the account changed while loading: a newer load is already queued
     setState(() {
       _supported = list;
-      // ONE shared list for Customer AND Merchant: every Indian city (with
-      // its state). OffrO stores or not — Home's No-Store state handles empty cities.
-      _cities = LocationService.allIndiaCities(list);
+      // ONE shared list for Customer AND Merchant, for THIS country only: India (and guests, as before) = the bundled India reference
+      // merged with the server cities; any other country = the server's cities for that country. OffrO stores or not -
+      // Home's No-Store state handles empty cities.
+      _cities = LocationService.citiesFor(country, list);
       _citiesLoading = false;
+      _citiesFailed = !res.ok;
     });
   }
 
@@ -153,7 +166,7 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
         _autoSelect = false;
         setState(() {
           _detecting = false;
-          _detectError = "Couldn't get a precise GPS fix. Move to an open area or check your signal.";
+          _detectError = context.l10n.locGpsFailed;
         });
         return;
       }
@@ -168,7 +181,7 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
       _detecting = false;
       _detected = loc;
       _detectedAt = loc == null ? null : DateTime.now();
-      _detectError = loc == null ? "Got your position but couldn't identify the city." : '';
+      _detectError = loc == null ? context.l10n.locCityUnknown : '';
     });
     // 3. The user asked for the current location → apply it right now.
     if (loc != null && _autoSelect) {
@@ -202,13 +215,13 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
         return;
       case LocationAccess.serviceOff:
         await _settingsDialog(
-          message: "Your device's location services are turned off. Please turn them on in settings.",
+          message: context.l10n.locServicesOff,
           onGo: LocationService.openDeviceLocationSettings,
         );
         return;
       case LocationAccess.permissionDeniedForever:
         await _settingsDialog(
-          message: "Location permission is turned off for OffrO. Please allow it in app settings.",
+          message: context.l10n.locPermissionOff,
           onGo: LocationService.openAppSettings,
         );
         return;
@@ -222,17 +235,17 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
           _detect(fresh: true);
         } else if (res == LocationAccess.permissionDeniedForever) {
           await _settingsDialog(
-            message: "Location permission is turned off for OffrO. Please allow it in app settings.",
+            message: context.l10n.locPermissionOff,
             onGo: LocationService.openAppSettings,
           );
         } else if (res == LocationAccess.serviceOff) {
           await _settingsDialog(
-            message: "Your device's location services are turned off. Please turn them on in settings.",
+            message: context.l10n.locServicesOff,
             onGo: LocationService.openDeviceLocationSettings,
           );
         } else {
-          setState(() => _note = "Location permission wasn't allowed. Tap the card to try again, "
-              "or choose a city below.");
+          setState(() => _note = context.l10n.locPermissionDenied
+              );
         }
         return;
     }
@@ -242,11 +255,11 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Location not detected'),
+        title: Text(ctx.l10n.locNotDetected),
         content: Text(message),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Go to settings')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.l10n.locGoToSettings)),
         ],
       ),
     );
@@ -263,9 +276,9 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('City not supported yet'),
-          content: Text("OffrO isn't available in ${loc.city} yet. Please choose another city from the list."),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+          title: Text(ctx.l10n.locCityUnsupportedTitle),
+          content: Text(ctx.l10n.locCityUnsupportedBody(loc.city)),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l10n.commonOk))],
         ),
       );
       return;
@@ -286,6 +299,7 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
   Future<void> _selectCity(SupportedCity c) => _select(OffroLocation(
         city: c.name,
         state: c.state,
+        country: LocationService.countryForSelection(_loadedCountry, c.name),
         source: LocationSource.manual,
         updatedAt: DateTime.now(),
       ));
@@ -294,6 +308,7 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
         area: area,
         city: c.name,
         state: c.state,
+        country: LocationService.countryForSelection(_loadedCountry, c.name),
         source: LocationSource.manual,
         updatedAt: DateTime.now(),
       ));
@@ -301,6 +316,17 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
   // ── UI ──────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
+    // Names follow the app language: Localizations changes when the language is switched, which rebuilds this screen (no re-fetch needed:
+    // every city carries its translations, and the selected city is still the canonical one).
+    _lang = Localizations.localeOf(context).languageCode;
+    // The account's country changed since the list was loaded (e.g. a different account signed in): load that country's cities.
+    if (_loadedCountry != Api.customerCountry && !_reloadQueued && !_citiesLoading) {
+      _reloadQueued = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _reloadQueued = false;
+        if (mounted) _citiesFuture = _loadCities();
+      });
+    }
     return PopScope(
       canPop: !widget.mandatory,
       child: Scaffold(
@@ -308,7 +334,7 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
         body: SafeArea(
           child: Column(children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 0),
               child: Row(children: [
                 if (!widget.mandatory)
                   IconButton(
@@ -317,7 +343,7 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
                   )
                 else
                   const SizedBox(width: 16, height: 48),
-                const Text('Location', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: OffroColors.text)),
+                Text(context.l10n.locTitle, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: OffroColors.text)),
               ]),
             ),
             Padding(
@@ -330,7 +356,7 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
                   if (_query.length >= 2) _loadAreasOnce();
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search city, area or locality',
+                  hintText: context.l10n.locSearchHint,
                   hintStyle: const TextStyle(color: OffroColors.textMuted),
                   prefixIcon: const Icon(Icons.search_rounded, color: OffroColors.textMuted),
                   suffixIcon: _query.isEmpty
@@ -395,17 +421,25 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
         child: Center(child: CircularProgressIndicator(color: kPrimary, strokeWidth: 2.5)),
       )];
     }
+    if (_cities.isEmpty && !_citiesFailed) {
+      // The request worked and the server has no cities for this country yet: say so (no retry button, there is nothing to retry).
+      return [Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Text(context.l10n.locNoCitiesYet,
+            textAlign: TextAlign.center, style: TextStyle(color: OffroColors.textMuted, fontSize: 13.5)),
+      )];
+    }
     if (_cities.isEmpty) {
       return [Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Column(children: [
-          const Text("Couldn't load cities. Check your connection and try again.",
+          Text(context.l10n.locCitiesLoadFailed,
               textAlign: TextAlign.center, style: TextStyle(color: OffroColors.textMuted, fontSize: 13.5)),
           const SizedBox(height: 10),
           OutlinedButton(
             onPressed: () { _citiesFuture = _loadCities(); },
             style: OutlinedButton.styleFrom(foregroundColor: kPrimary, side: const BorderSide(color: kPrimary)),
-            child: const Text('Try again'),
+            child: Text(context.l10n.locTryAgain),
           ),
         ]),
       )];
@@ -413,50 +447,43 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
     return const [];
   }
 
+  // Top-up for Popular Cities: part of the bundled India reference, so it is used ONLY with that reference (India / guest), never for another country.
   static const _metros = ['Mumbai', 'New Delhi', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune'];
 
-  /// OffrO-active cities first, topped up with major metros (no labels).
-  List<SupportedCity> _popular() {
-    final out = <SupportedCity>[];
-    bool has(String n) => out.any((e) => e.name.toLowerCase() == n.toLowerCase());
-    for (final c in _supported) {
-      if (out.length >= 6) break;
-      final match = _cities.where((x) => x.name.toLowerCase() == c.name.toLowerCase());
-      out.add(match.isNotEmpty ? match.first : c);
-    }
-    for (final m in _metros) {
-      if (out.length >= 6) break;
-      if (has(m)) continue;
-      final match = _cities.where((x) => x.name == m);
-      if (match.isNotEmpty) out.add(match.first);
-    }
-    return out;
-  }
+  /// Admin-flagged Popular cities in their order; India keeps its legacy rule until one is flagged (see popularCities).
+  List<SupportedCity> _popular() => popularCities(
+        server: _supported,
+        shown: _cities,
+        legacyIndia: LocationService.usesBundledIndiaReference(_loadedCountry),
+        metros: _metros,
+      );
 
   List<Widget> _browseSections() {
     final status = _citiesStatus();
     if (status.isNotEmpty) return status;
     final popular = _popular();
-    final all = [..._cities]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final all = sortCitiesForLang(_cities, _lang);
     return [
-      const Text('Popular cities', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: OffroColors.text)),
-      const SizedBox(height: 12),
-      LayoutBuilder(builder: (ctx, c) {
-        final w = (c.maxWidth - 20) / 3;
-        return Wrap(spacing: 10, runSpacing: 10, children: [
-          for (final p in popular)
-            SizedBox(width: w, child: _CityTile(
-              name: p.name,
-              selected: _isCurrentCity(p.name, p.state),
-              onTap: () => _selectCity(p),
-            )),
-        ]);
-      }),
-      const SizedBox(height: 24),
-      const Text('All cities', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: OffroColors.text)),
+      if (popular.isNotEmpty) ...[
+        Text(context.l10n.locPopularCities, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: OffroColors.text)),
+        const SizedBox(height: 12),
+        LayoutBuilder(builder: (ctx, c) {
+          final w = (c.maxWidth - 20) / 3;
+          return Wrap(spacing: 10, runSpacing: 10, children: [
+            for (final p in popular)
+              SizedBox(width: w, child: _CityTile(
+                name: p.labelFor(_lang),
+                selected: _isCurrentCity(p.name, p.state),
+                onTap: () => _selectCity(p),
+              )),
+          ]);
+        }),
+        const SizedBox(height: 24),
+      ],
+      Text(context.l10n.locAllCities, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: OffroColors.text)),
       const SizedBox(height: 4),
       for (final c in all) _CityRow(
-        title: c.name,
+        title: c.labelFor(_lang),
         subtitle: c.state,
         selected: _isCurrentCity(c.name, c.state),
         onTap: () => _selectCity(c),
@@ -468,9 +495,9 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
     final status = _citiesStatus();
     if (status.isNotEmpty) return status;
     final q = _query.toLowerCase();
-    final cityHits = _cities.where((c) =>
-        c.name.toLowerCase().contains(q) || c.state.toLowerCase().contains(q)).toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    // Search matches the shown (translated) name, the English name and the state; selection still uses the canonical city.
+    final cityHits = sortCitiesForLang(_cities.where((c) =>
+        c.labelFor(_lang).toLowerCase().contains(q) || c.name.toLowerCase().contains(q) || c.state.toLowerCase().contains(q)), _lang);
     final areaHits = <MapEntry<String, SupportedCity>>[];
     for (final c in _cities) {
       for (final a in (_areas[c.name] ?? const <String>[])) {
@@ -479,18 +506,18 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
     }
     final out = <Widget>[];
     if (cityHits.isNotEmpty) {
-      out.add(const Text('Cities', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: OffroColors.text)));
+      out.add(Text(context.l10n.locCities, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: OffroColors.text)));
       for (final c in cityHits) {
-        out.add(_CityRow(title: c.name, subtitle: c.state, selected: _isCurrentCity(c.name, c.state), onTap: () => _selectCity(c)));
+        out.add(_CityRow(title: c.labelFor(_lang), subtitle: c.state, selected: _isCurrentCity(c.name, c.state), onTap: () => _selectCity(c)));
       }
     }
     if (areaHits.isNotEmpty) {
       out.add(const SizedBox(height: 16));
-      out.add(const Text('Areas', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: OffroColors.text)));
+      out.add(Text(context.l10n.locAreas, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: OffroColors.text)));
       for (final h in areaHits.take(40)) {
         out.add(_CityRow(
           title: h.key,
-          subtitle: [h.value.name, h.value.state].where((e) => e.isNotEmpty).join(', '),
+          subtitle: [h.value.labelFor(_lang), h.value.state].where((e) => e.isNotEmpty).join(', '),
           selected: false,
           onTap: () => _selectArea(h.key, h.value),
         ));
@@ -504,9 +531,9 @@ class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObse
       ));
     }
     if (out.isEmpty) {
-      out.add(const Padding(
+      out.add(Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: Text('No matching places found.',
+        child: Center(child: Text(context.l10n.locNoMatch,
             style: TextStyle(color: OffroColors.textMuted, fontSize: 13.5))),
       ));
     }

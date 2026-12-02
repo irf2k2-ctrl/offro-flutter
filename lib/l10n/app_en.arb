@@ -1,0 +1,6604 @@
+{
+  "@@locale": "en",
+  "otpEyebrow": "VERIFICATION",
+  "@otpEyebrow": {
+    "description": "Small label above the OTP heading",
+    "x-screen": "otp"
+  },
+  "otpTitleLead": "Verify your",
+  "@otpTitleLead": {
+    "description": "OTP heading, first part (plain)",
+    "x-screen": "otp"
+  },
+  "otpTitleAccent": "number",
+  "@otpTitleAccent": {
+    "description": "OTP heading, accent part",
+    "x-screen": "otp"
+  },
+  "otpSentTo": "We sent a 4-digit OTP to\n{phone}",
+  "@otpSentTo": {
+    "description": "OTP explanation; {phone} is the number the code was sent to",
+    "x-screen": "otp",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpVerifyButton": "Verify OTP",
+  "@otpVerifyButton": {
+    "description": "Primary button on the OTP screen",
+    "x-screen": "otp"
+  },
+  "otpDidntReceive": "Didn't receive OTP?",
+  "@otpDidntReceive": {
+    "description": "Text before the resend link",
+    "x-screen": "otp"
+  },
+  "otpResendIn": "Resend in {seconds}s",
+  "@otpResendIn": {
+    "description": "Countdown before resend is available; {seconds} is a number of seconds",
+    "x-screen": "otp",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResendAction": "Resend OTP",
+  "@otpResendAction": {
+    "description": "Resend link",
+    "x-screen": "otp"
+  },
+  "otpSmsFallback": "Send code by SMS instead",
+  "@otpSmsFallback": {
+    "description": "Link that requests the code by SMS (non-India countries)",
+    "x-screen": "otp"
+  },
+  "roleEyebrow": "MAKE OFFRO YOURS",
+  "@roleEyebrow": {
+    "description": "Small label above the role chooser heading",
+    "x-screen": "role"
+  },
+  "roleTitleLead": "How will you use",
+  "@roleTitleLead": {
+    "description": "Role chooser heading, first part",
+    "x-screen": "role"
+  },
+  "roleTitleBrand": "OffrO?",
+  "@roleTitleBrand": {
+    "description": "Role chooser heading, brand part (accent)",
+    "x-screen": "role"
+  },
+  "roleSubtitle": "Choose your starting space. You can add another role later from your profile.",
+  "@roleSubtitle": {
+    "description": "Role chooser explanation",
+    "x-screen": "role",
+    "x-max-length": 160
+  },
+  "roleCustomer": "Customer",
+  "@roleCustomer": {
+    "description": "Role name: customer",
+    "x-screen": "role"
+  },
+  "roleCustomerDesc": "Discover places, products and local offers",
+  "@roleCustomerDesc": {
+    "description": "Customer role description",
+    "x-screen": "role",
+    "x-max-length": 100
+  },
+  "roleMerchant": "Merchant",
+  "@roleMerchant": {
+    "description": "Role name: merchant",
+    "x-screen": "role"
+  },
+  "roleMerchantDesc": "Grow your business and manage your storefront",
+  "@roleMerchantDesc": {
+    "description": "Merchant role description",
+    "x-screen": "role",
+    "x-max-length": 100
+  },
+  "roleInfluencer": "Influencer",
+  "@roleInfluencer": {
+    "description": "Role name: influencer",
+    "x-screen": "role"
+  },
+  "roleInfluencerDesc": "Create local stories and collaborate with brands",
+  "@roleInfluencerDesc": {
+    "description": "Influencer role description",
+    "x-screen": "role",
+    "x-max-length": 100
+  },
+  "roleRemember": "Remember my choice",
+  "@roleRemember": {
+    "description": "Checkbox label",
+    "x-screen": "role"
+  },
+  "roleRememberHint": "You can change this anytime from Profile",
+  "@roleRememberHint": {
+    "description": "Checkbox hint",
+    "x-screen": "role",
+    "x-max-length": 100
+  },
+  "roleEnterCustomer": "Enter as Customer",
+  "@roleEnterCustomer": {
+    "description": "Button label",
+    "x-screen": "role"
+  },
+  "roleEnterMerchant": "Enter as Merchant",
+  "@roleEnterMerchant": {
+    "description": "Button label",
+    "x-screen": "role"
+  },
+  "roleEnterInfluencer": "Enter as Influencer",
+  "@roleEnterInfluencer": {
+    "description": "Button label",
+    "x-screen": "role"
+  },
+  "roleSelectPrompt": "Select a role to continue",
+  "@roleSelectPrompt": {
+    "description": "Button label when no role is selected",
+    "x-screen": "role"
+  },
+  "switchTitleLead": "Switch",
+  "@switchTitleLead": {
+    "description": "Switch-mode heading, first part",
+    "x-screen": "switch_mode"
+  },
+  "switchTitleAccent": "mode",
+  "@switchTitleAccent": {
+    "description": "Switch-mode heading, accent part",
+    "x-screen": "switch_mode"
+  },
+  "switchCurrently": "You are currently in {mode} mode",
+  "@switchCurrently": {
+    "description": "Shows the active mode; {mode} is the role name (Customer / Merchant / Influencer)",
+    "x-screen": "switch_mode",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "switchCustomerSubtitle": "Browse stores, products and offers",
+  "@switchCustomerSubtitle": {
+    "description": "Customer mode description",
+    "x-screen": "switch_mode",
+    "x-max-length": 100
+  },
+  "switchMerchantSubtitle": "Manage store, products and banners",
+  "@switchMerchantSubtitle": {
+    "description": "Merchant mode description",
+    "x-screen": "switch_mode",
+    "x-max-length": 100
+  },
+  "switchInfluencerSubtitle": "Manage your influencer profile",
+  "@switchInfluencerSubtitle": {
+    "description": "Influencer mode description",
+    "x-screen": "switch_mode",
+    "x-max-length": 100
+  },
+  "loginBadge": "LOCAL, MADE EASY",
+  "@loginBadge": {
+    "description": "Badge on the login hero",
+    "x-screen": "login"
+  },
+  "loginWelcomeEyebrow": "WELCOME TO YOUR NEIGHBOURHOOD",
+  "@loginWelcomeEyebrow": {
+    "description": "Small label above the login heading",
+    "x-screen": "login"
+  },
+  "loginHeroLead": "Find more to",
+  "@loginHeroLead": {
+    "description": "Login heading, first part",
+    "x-screen": "login"
+  },
+  "loginHeroAccent": "love",
+  "@loginHeroAccent": {
+    "description": "Login heading, accent word",
+    "x-screen": "login"
+  },
+  "loginHeroTail": ", nearby.",
+  "@loginHeroTail": {
+    "description": "Login heading, last part",
+    "x-screen": "login"
+  },
+  "loginHeroBody": "Local stores, thoughtful offers and people worth discovering—all in one place.",
+  "@loginHeroBody": {
+    "description": "Login hero description",
+    "x-screen": "login",
+    "x-max-length": 160
+  },
+  "loginTabLogin": "Login",
+  "@loginTabLogin": {
+    "description": "Tab label",
+    "x-screen": "login"
+  },
+  "loginTabRegister": "Register",
+  "@loginTabRegister": {
+    "description": "Tab label",
+    "x-screen": "login"
+  },
+  "loginYourName": "Your name",
+  "@loginYourName": {
+    "description": "Field label",
+    "x-screen": "login"
+  },
+  "loginNameHint": "Enter your full name",
+  "@loginNameHint": {
+    "description": "Field placeholder",
+    "x-screen": "login"
+  },
+  "loginMobile": "Mobile number",
+  "@loginMobile": {
+    "description": "Field label",
+    "x-screen": "login"
+  },
+  "loginGetCode": "Get verification code",
+  "@loginGetCode": {
+    "description": "Primary button (login)",
+    "x-screen": "login"
+  },
+  "loginRegisterGetCode": "Register & get verification code",
+  "@loginRegisterGetCode": {
+    "description": "Primary button (register)",
+    "x-screen": "login"
+  },
+  "loginOr": "OR",
+  "@loginOr": {
+    "description": "Divider between the primary button and guest button",
+    "x-screen": "login"
+  },
+  "loginGuest": "Continue as guest",
+  "@loginGuest": {
+    "description": "Guest button",
+    "x-screen": "login"
+  },
+  "loginFollow": "FOLLOW THE LOCAL STORY",
+  "@loginFollow": {
+    "description": "Label above the social links",
+    "x-screen": "login"
+  },
+  "onboardingSkip": "Skip",
+  "@onboardingSkip": {
+    "description": "Skip button",
+    "x-screen": "onboarding"
+  },
+  "onboardingSlide1Title": "Discover Local Deals",
+  "@onboardingSlide1Title": {
+    "description": "Slide 1 title (fallback slide)",
+    "x-screen": "onboarding"
+  },
+  "onboardingSlide1Subtitle": "Find the best offers from stores near you",
+  "@onboardingSlide1Subtitle": {
+    "description": "Slide 1 subtitle (fallback slide)",
+    "x-screen": "onboarding",
+    "x-max-length": 120
+  },
+  "onboardingSlide2Title": "Earn Reward Points",
+  "@onboardingSlide2Title": {
+    "description": "Slide 2 title (fallback slide)",
+    "x-screen": "onboarding"
+  },
+  "onboardingSlide2Subtitle": "Every visit earns you points you can redeem",
+  "@onboardingSlide2Subtitle": {
+    "description": "Slide 2 subtitle (fallback slide)",
+    "x-screen": "onboarding",
+    "x-max-length": 120
+  },
+  "onboardingSlide3Title": "Get Gift Vouchers",
+  "@onboardingSlide3Title": {
+    "description": "Slide 3 title (fallback slide)",
+    "x-screen": "onboarding"
+  },
+  "onboardingSlide3Subtitle": "Redeem your points for gift vouchers",
+  "@onboardingSlide3Subtitle": {
+    "description": "Slide 3 subtitle (fallback slide)",
+    "x-screen": "onboarding",
+    "x-max-length": 120
+  },
+  "countryPickerTitle": "Select country",
+  "@countryPickerTitle": {
+    "description": "Title of the country picker sheet",
+    "x-screen": "phone"
+  },
+  "profileGroupActivity": "My activity",
+  "@profileGroupActivity": {
+    "description": "Profile section title",
+    "x-screen": "profile"
+  },
+  "profileGroupAccount": "Account",
+  "@profileGroupAccount": {
+    "description": "Profile section title",
+    "x-screen": "profile"
+  },
+  "profileGroupLanguage": "Language",
+  "@profileGroupLanguage": {
+    "description": "Profile section title",
+    "x-screen": "profile"
+  },
+  "profileGroupLegal": "About & legal",
+  "@profileGroupLegal": {
+    "description": "Profile section title",
+    "x-screen": "profile"
+  },
+  "profileGroupSession": "Session",
+  "@profileGroupSession": {
+    "description": "Profile section title",
+    "x-screen": "profile"
+  },
+  "profileGuestBadge": "Browsing as guest",
+  "@profileGuestBadge": {
+    "description": "Badge under the name for guests",
+    "x-screen": "profile"
+  },
+  "profileMemberBadge": "OffrO member",
+  "@profileMemberBadge": {
+    "description": "Badge under the name for members",
+    "x-screen": "profile"
+  },
+  "languageRowLabel": "App language",
+  "@languageRowLabel": {
+    "description": "Row label that opens the language chooser",
+    "x-screen": "language"
+  },
+  "languageSheetTitle": "Choose language",
+  "@languageSheetTitle": {
+    "description": "Title of the language chooser",
+    "x-screen": "language"
+  },
+  "languageSheetNote": "The app stays in English until you choose another language.",
+  "@languageSheetNote": {
+    "description": "Note in the language chooser",
+    "x-screen": "language",
+    "x-max-length": 120
+  },
+  "languageNameEn": "English",
+  "@languageNameEn": {
+    "description": "Native name of English (same in every language)",
+    "x-screen": "language"
+  },
+  "languageNameAr": "العربية",
+  "@languageNameAr": {
+    "description": "Native name of Arabic (same in every language)",
+    "x-screen": "language"
+  },
+  "languageButtonSemantics": "Change language",
+  "@languageButtonSemantics": {
+    "description": "Accessibility label of the language button",
+    "x-screen": "language"
+  },
+  "profileEyebrow": "Your OffrO",
+  "@profileEyebrow": {
+    "description": "Eyebrow above the Profile title",
+    "x-screen": "profile"
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "Profile screen title",
+    "x-screen": "profile"
+  },
+  "profileStatSaved": "Saved",
+  "@profileStatSaved": {
+    "description": "Profile statistic label",
+    "x-screen": "profile"
+  },
+  "profileStatPoints": "Points",
+  "@profileStatPoints": {
+    "description": "Profile statistic label",
+    "x-screen": "profile"
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation: Home tab",
+    "x-screen": "nav"
+  },
+  "navExplore": "Explore",
+  "@navExplore": {
+    "description": "Bottom navigation: Explore tab",
+    "x-screen": "nav"
+  },
+  "navDeals": "Deals",
+  "@navDeals": {
+    "description": "Bottom navigation: Deals tab",
+    "x-screen": "nav"
+  },
+  "navRewards": "Rewards",
+  "@navRewards": {
+    "description": "Bottom navigation: Rewards tab",
+    "x-screen": "nav"
+  },
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Bottom navigation: Profile tab",
+    "x-screen": "nav"
+  },
+  "navInvoices": "Invoices",
+  "@navInvoices": {
+    "description": "Bottom navigation (merchant): Invoices tab",
+    "x-screen": "nav"
+  },
+  "navActivity": "Activity",
+  "@navActivity": {
+    "description": "Bottom navigation (merchant): Activity tab",
+    "x-screen": "nav"
+  },
+  "navOpportunities": "Opportunities",
+  "@navOpportunities": {
+    "description": "Bottom navigation (influencer): Opportunities tab",
+    "x-screen": "nav"
+  },
+  "homeExploring": "Exploring",
+  "@homeExploring": {
+    "description": "Home header: small label above the selected location",
+    "x-screen": "home"
+  },
+  "homeSelectLocation": "Select location",
+  "@homeSelectLocation": {
+    "description": "Home header: shown when no location is chosen yet",
+    "x-screen": "home"
+  },
+  "homeSearchHint": "Search stores, products or services",
+  "@homeSearchHint": {
+    "description": "Home search bar placeholder",
+    "x-screen": "home"
+  },
+  "homeViewArrow": "View →",
+  "@homeViewArrow": {
+    "description": "Small pill on the hero strip; the arrow points in reading direction",
+    "x-screen": "home"
+  },
+  "homeHeroBadge": "LOCAL DEALS & STORES",
+  "@homeHeroBadge": {
+    "description": "City hero card: small badge",
+    "x-screen": "home"
+  },
+  "homeExploreLead": "Explore",
+  "@homeExploreLead": {
+    "description": "City hero card heading, first word; the city name follows on the next line",
+    "x-screen": "home"
+  },
+  "homeHeroSubtitle": "Discover stores, deals & local favorites",
+  "@homeHeroSubtitle": {
+    "description": "City hero card subtitle",
+    "x-screen": "home"
+  },
+  "homeDiscoverStores": "Discover stores",
+  "@homeDiscoverStores": {
+    "description": "City hero card button",
+    "x-screen": "home"
+  },
+  "homeYourCity": "Your City",
+  "@homeYourCity": {
+    "description": "City hero card: fallback name when no city is known",
+    "x-screen": "home"
+  },
+  "homeDealEndsToday": "Ends today",
+  "@homeDealEndsToday": {
+    "description": "Deal card: ends today",
+    "x-screen": "home"
+  },
+  "homeDealOneDayLeft": "1 day left",
+  "@homeDealOneDayLeft": {
+    "description": "Deal card: one day left",
+    "x-screen": "home"
+  },
+  "homeDealDaysLeft": "{days} days left",
+  "@homeDealDaysLeft": {
+    "description": "Deal card: several days left; {days} is a number",
+    "x-screen": "home",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "homeExclusiveEyebrow": "Made for OffrO members",
+  "@homeExclusiveEyebrow": {
+    "description": "Exclusive deals section: small label",
+    "x-screen": "home"
+  },
+  "homeExclusiveTitle": "Exclusive deals",
+  "@homeExclusiveTitle": {
+    "description": "Exclusive deals section title",
+    "x-screen": "home"
+  },
+  "homeViewAll": "View all",
+  "@homeViewAll": {
+    "description": "Section action: View all",
+    "x-screen": "home"
+  },
+  "homeDealOffer": "Offer",
+  "@homeDealOffer": {
+    "description": "Deal card badge when there is no percentage",
+    "x-screen": "home"
+  },
+  "homePercentOff": "{percent}% off",
+  "@homePercentOff": {
+    "description": "Discount badge; {percent} is a number",
+    "x-screen": "home",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRewardsBadge": "OFFRO REWARDS",
+  "@homeRewardsBadge": {
+    "description": "Home rewards card: small badge",
+    "x-screen": "home"
+  },
+  "homePointsSuffix": "points",
+  "@homePointsSuffix": {
+    "description": "Home rewards card: word after the points number",
+    "x-screen": "home"
+  },
+  "homeRewardsTapToView": "Tap to view and redeem your rewards",
+  "@homeRewardsTapToView": {
+    "description": "Home rewards card: hint when the user has points",
+    "x-screen": "home"
+  },
+  "homeRewardsEarnHint": "Visit stores to start earning points",
+  "@homeRewardsEarnHint": {
+    "description": "Home rewards card: hint when the user has no points",
+    "x-screen": "home"
+  },
+  "homeCategoriesEyebrow": "Find what you need",
+  "@homeCategoriesEyebrow": {
+    "description": "Categories section: small label",
+    "x-screen": "home"
+  },
+  "homeCategoriesTitle": "Explore categories",
+  "@homeCategoriesTitle": {
+    "description": "Categories section title",
+    "x-screen": "home"
+  },
+  "homeSeeAll": "See All",
+  "@homeSeeAll": {
+    "description": "Section action: See All",
+    "x-screen": "home"
+  },
+  "homeSeeAllLower": "See all",
+  "@homeSeeAllLower": {
+    "description": "Section action: See all (stores)",
+    "x-screen": "home"
+  },
+  "catBakery": "Bakery",
+  "@catBakery": {
+    "description": "Category name shown to the user: Bakery",
+    "x-screen": "home"
+  },
+  "catAutomobile": "Automobile",
+  "@catAutomobile": {
+    "description": "Category name shown to the user: Automobile",
+    "x-screen": "home"
+  },
+  "catRestaurant": "Restaurant",
+  "@catRestaurant": {
+    "description": "Category name shown to the user: Restaurant",
+    "x-screen": "home"
+  },
+  "catGrocery": "Grocery",
+  "@catGrocery": {
+    "description": "Category name shown to the user: Grocery",
+    "x-screen": "home"
+  },
+  "homeProductsEyebrow": "Across local stores",
+  "@homeProductsEyebrow": {
+    "description": "Products section: small label",
+    "x-screen": "home"
+  },
+  "homeProductsTitle": "Products near you",
+  "@homeProductsTitle": {
+    "description": "Products section title",
+    "x-screen": "home"
+  },
+  "homeBrowseAll": "Browse all",
+  "@homeBrowseAll": {
+    "description": "Products section action",
+    "x-screen": "home"
+  },
+  "homeFavoriteSaveFailed": "Couldn't save favorite: {error}",
+  "@homeFavoriteSaveFailed": {
+    "description": "Error snackbar when a favourite could not be saved; {error} is the reason",
+    "x-screen": "home",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNearbyEyebrow": "Around your neighbourhood",
+  "@homeNearbyEyebrow": {
+    "description": "Nearby stores section: small label",
+    "x-screen": "home"
+  },
+  "homeStoresNearTitle": "Stores near you",
+  "@homeStoresNearTitle": {
+    "description": "Nearby stores section title",
+    "x-screen": "home"
+  },
+  "homeNearbyStoresTitle": "Nearby Stores",
+  "@homeNearbyStoresTitle": {
+    "description": "Title of the full nearby stores list",
+    "x-screen": "home"
+  },
+  "homeBadgeNew": "NEW",
+  "@homeBadgeNew": {
+    "description": "Store badge: new store",
+    "x-screen": "home"
+  },
+  "homeOfferInline": "Offer · {offer}",
+  "@homeOfferInline": {
+    "description": "Store card offer line; {offer} is the offer text",
+    "x-screen": "home",
+    "placeholders": {
+      "offer": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOpenNow": "Open now",
+  "@homeOpenNow": {
+    "description": "Store status: open",
+    "x-screen": "home"
+  },
+  "homeClosed": "Closed",
+  "@homeClosed": {
+    "description": "Store status: closed",
+    "x-screen": "home"
+  },
+  "homeDistanceAny": "Any distance",
+  "@homeDistanceAny": {
+    "description": "Distance filter chip: any distance",
+    "x-screen": "home"
+  },
+  "homeDistanceUnder": "Under {km} km",
+  "@homeDistanceUnder": {
+    "description": "Distance filter chip; {km} is a number of kilometres",
+    "x-screen": "home",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoStoresWithin": "No stores within {km} km",
+  "@homeNoStoresWithin": {
+    "description": "Empty state when no store is within the radius; {km} is a number",
+    "x-screen": "home",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTryLargerRadius": "Try a larger radius or tap Any distance",
+  "@homeTryLargerRadius": {
+    "description": "Empty state hint; it names the Any distance chip",
+    "x-screen": "home"
+  },
+  "homeExploreAreasTitle": "Explore Areas",
+  "@homeExploreAreasTitle": {
+    "description": "Explore areas section title",
+    "x-screen": "home"
+  },
+  "homeExploreAreasSubtitle": "Discover great places nearby",
+  "@homeExploreAreasSubtitle": {
+    "description": "Explore areas section subtitle",
+    "x-screen": "home"
+  },
+  "homeViewAllArrow": "View all →",
+  "@homeViewAllArrow": {
+    "description": "Explore areas action; the arrow points in reading direction",
+    "x-screen": "home"
+  },
+  "homeStoreWord": "Store",
+  "@homeStoreWord": {
+    "description": "Explore areas card: label under the store count",
+    "x-screen": "home"
+  },
+  "homeFeatureRewards": "My Rewards",
+  "@homeFeatureRewards": {
+    "description": "Name of the Rewards feature inside the 'please login to use ...' message",
+    "x-screen": "home"
+  },
+  "homeBackToHome": "Back to Home",
+  "@homeBackToHome": {
+    "description": "Home error screen: button",
+    "x-screen": "home"
+  },
+  "homeContactSupport": "Contact Support",
+  "@homeContactSupport": {
+    "description": "Home error screen: button",
+    "x-screen": "home"
+  },
+  "homeNoInternet": "No internet connection",
+  "@homeNoInternet": {
+    "description": "Home error screen: title when offline",
+    "x-screen": "home"
+  },
+  "homeCheckConnection": "Check your connection and try again",
+  "@homeCheckConnection": {
+    "description": "Home error screen: hint when offline",
+    "x-screen": "home"
+  },
+  "homeServerSlow": "Server taking too long",
+  "@homeServerSlow": {
+    "description": "Home error screen: title on timeout",
+    "x-screen": "home"
+  },
+  "homeColdStart": "Cold start — please wait a moment and retry",
+  "@homeColdStart": {
+    "description": "Home error screen: hint on timeout",
+    "x-screen": "home"
+  },
+  "homeCouldntLoadStores": "Couldn't load stores",
+  "@homeCouldntLoadStores": {
+    "description": "Home error screen: title when stores failed to load",
+    "x-screen": "home"
+  },
+  "homePleaseTryAgain": "Please try again",
+  "@homePleaseTryAgain": {
+    "description": "Home error screen: hint",
+    "x-screen": "home"
+  },
+  "homeCouldntLoadPage": "Couldn't load this page",
+  "@homeCouldntLoadPage": {
+    "description": "Home error screen: title when the page content failed to load",
+    "x-screen": "home"
+  },
+  "commonRetry": "Retry",
+  "@commonRetry": {
+    "description": "Generic button: retry",
+    "x-screen": "common"
+  },
+  "commonTryAgain": "Try Again",
+  "@commonTryAgain": {
+    "description": "Generic button: try again",
+    "x-screen": "common"
+  },
+  "homePromoTitle": "Featured Banners",
+  "@homePromoTitle": {
+    "description": "Promo banners section title",
+    "x-screen": "home"
+  },
+  "homePromoSubtitle": "Latest offers from our stores",
+  "@homePromoSubtitle": {
+    "description": "Promo banners section subtitle",
+    "x-screen": "home"
+  },
+  "timeAm": "AM",
+  "@timeAm": {
+    "description": "Clock suffix before noon",
+    "x-screen": "home"
+  },
+  "timePm": "PM",
+  "@timePm": {
+    "description": "Clock suffix after noon",
+    "x-screen": "home"
+  },
+  "storeClosesAt": "Closes {time}",
+  "@storeClosesAt": {
+    "description": "Store status sub-label; {time} is a clock time such as 9 PM",
+    "x-screen": "home",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeOpensAt": "Opens {time}",
+  "@storeOpensAt": {
+    "description": "Store status sub-label; {time} is a clock time such as 9 AM",
+    "x-screen": "home",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeJustOpened": "JUST OPENED",
+  "@badgeJustOpened": {
+    "description": "Store badge",
+    "x-screen": "home"
+  },
+  "badgeNewlyAdded": "NEWLY ADDED",
+  "@badgeNewlyAdded": {
+    "description": "Store badge",
+    "x-screen": "home"
+  },
+  "badgeNewlyOpened": "NEWLY OPENED",
+  "@badgeNewlyOpened": {
+    "description": "Store badge",
+    "x-screen": "home"
+  },
+  "badgeTrending": "TRENDING",
+  "@badgeTrending": {
+    "description": "Store badge",
+    "x-screen": "home"
+  },
+  "badgePopular": "POPULAR",
+  "@badgePopular": {
+    "description": "Store badge",
+    "x-screen": "home"
+  },
+  "badgeTopRated": "TOP RATED",
+  "@badgeTopRated": {
+    "description": "Store badge",
+    "x-screen": "home"
+  },
+  "badgeMustVisit": "MUST VISIT",
+  "@badgeMustVisit": {
+    "description": "Store badge",
+    "x-screen": "home"
+  },
+  "badgeLimitedOffer": "LIMITED OFFER",
+  "@badgeLimitedOffer": {
+    "description": "Store badge",
+    "x-screen": "home"
+  },
+  "homeLoginRequiredTitle": "Login Required",
+  "@homeLoginRequiredTitle": {
+    "description": "Guest prompt: title",
+    "x-screen": "home"
+  },
+  "homeLoginRequiredBody": "Please login or register to use {feature}.",
+  "@homeLoginRequiredBody": {
+    "description": "Guest prompt: body; {feature} is the name of the feature, e.g. My Rewards",
+    "x-screen": "home",
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLoginRegister": "Login / Register",
+  "@homeLoginRegister": {
+    "description": "Guest prompt: primary button",
+    "x-screen": "home"
+  },
+  "homeMaybeLater": "Maybe later",
+  "@homeMaybeLater": {
+    "description": "Guest prompt: dismiss button",
+    "x-screen": "home"
+  },
+  "homeUnableToConnect": "Unable to connect. Please check your internet connection and try again.",
+  "@homeUnableToConnect": {
+    "description": "Snackbar when a refresh failed because the device is offline",
+    "x-screen": "home"
+  },
+  "homeRefreshFailed": "Couldn't refresh stores. Please try again.",
+  "@homeRefreshFailed": {
+    "description": "Snackbar when the stores could not be refreshed",
+    "x-screen": "home"
+  },
+  "profileFavourites": "My Favourites",
+  "@profileFavourites": {
+    "description": "Profile menu item",
+    "x-screen": "profile"
+  },
+  "profileFavouritesNote": "Stores you saved",
+  "@profileFavouritesNote": {
+    "description": "Profile menu note",
+    "x-screen": "profile"
+  },
+  "profileRewardsNote": "Reward points and vouchers",
+  "@profileRewardsNote": {
+    "description": "Profile menu note",
+    "x-screen": "profile"
+  },
+  "profileScanHistory": "Scan History",
+  "@profileScanHistory": {
+    "description": "Profile menu item and screen title",
+    "x-screen": "profile"
+  },
+  "profileScanHistoryNote": "Points earned at stores",
+  "@profileScanHistoryNote": {
+    "description": "Profile menu note",
+    "x-screen": "profile"
+  },
+  "profileNotifications": "Notifications",
+  "@profileNotifications": {
+    "description": "Profile menu item and screen title",
+    "x-screen": "profile"
+  },
+  "profileNotificationsNote": "Offers, rewards and account updates",
+  "@profileNotificationsNote": {
+    "description": "Profile menu note",
+    "x-screen": "profile"
+  },
+  "profileSwitchMode": "Switch Mode",
+  "@profileSwitchMode": {
+    "description": "Profile menu item",
+    "x-screen": "profile"
+  },
+  "profileSwitchModeNote": "Switch between User & Merchant",
+  "@profileSwitchModeNote": {
+    "description": "Profile menu note",
+    "x-screen": "profile"
+  },
+  "profileContact": "Contact Offro",
+  "@profileContact": {
+    "description": "Profile menu item",
+    "x-screen": "profile"
+  },
+  "profileContactNote": "Chat with us on WhatsApp",
+  "@profileContactNote": {
+    "description": "Profile menu note",
+    "x-screen": "profile"
+  },
+  "profileAboutUs": "About Us",
+  "@profileAboutUs": {
+    "description": "Profile menu item and dialog title",
+    "x-screen": "profile"
+  },
+  "profileAboutFallback": "Offro connects local stores with customers through deals and loyalty points.",
+  "@profileAboutFallback": {
+    "description": "About dialog text shown when the admin has not set one",
+    "x-screen": "profile"
+  },
+  "profileTerms": "Terms & Conditions",
+  "@profileTerms": {
+    "description": "Profile menu item and dialog title",
+    "x-screen": "profile"
+  },
+  "profilePrivacy": "Privacy Policy",
+  "@profilePrivacy": {
+    "description": "Profile menu item",
+    "x-screen": "profile"
+  },
+  "profilePrivacyNote": "Includes delete account",
+  "@profilePrivacyNote": {
+    "description": "Profile menu note",
+    "x-screen": "profile"
+  },
+  "profileRefund": "Refund Policy",
+  "@profileRefund": {
+    "description": "Profile menu item and dialog title",
+    "x-screen": "profile"
+  },
+  "profileLogout": "Logout",
+  "@profileLogout": {
+    "description": "Profile menu item",
+    "x-screen": "profile"
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Generic button",
+    "x-screen": "common"
+  },
+  "commonClose": "Close",
+  "@commonClose": {
+    "description": "Generic button",
+    "x-screen": "common"
+  },
+  "commonAll": "All",
+  "@commonAll": {
+    "description": "Filter chip: everything",
+    "x-screen": "common"
+  },
+  "notifClearTitle": "Clear All Notifications?",
+  "@notifClearTitle": {
+    "description": "Dialog title",
+    "x-screen": "notif"
+  },
+  "notifClearBody": "This will permanently remove all your notifications.",
+  "@notifClearBody": {
+    "description": "Dialog text",
+    "x-screen": "notif"
+  },
+  "notifClearAll": "Clear All",
+  "@notifClearAll": {
+    "description": "Button",
+    "x-screen": "notif"
+  },
+  "notifEmptyTitle": "No notifications yet",
+  "@notifEmptyTitle": {
+    "description": "Empty state title",
+    "x-screen": "notif"
+  },
+  "notifEmptyBody": "You'll see deals and alerts here",
+  "@notifEmptyBody": {
+    "description": "Empty state text",
+    "x-screen": "notif"
+  },
+  "timeAgoJustNow": "just now",
+  "@timeAgoJustNow": {
+    "description": "Relative time",
+    "x-screen": "notif"
+  },
+  "timeAgoMinutes": "{n}m ago",
+  "@timeAgoMinutes": {
+    "description": "Relative time; {n} is a number of minutes",
+    "x-screen": "notif",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAgoHours": "{n}h ago",
+  "@timeAgoHours": {
+    "description": "Relative time; {n} is a number of hours",
+    "x-screen": "notif",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAgoDays": "{n}d ago",
+  "@timeAgoDays": {
+    "description": "Relative time; {n} is a number of days",
+    "x-screen": "notif",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAgoWeeks": "{n}w ago",
+  "@timeAgoWeeks": {
+    "description": "Relative time; {n} is a number of weeks",
+    "x-screen": "notif",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "searchStoresIn": "Search stores in {city}...",
+  "@searchStoresIn": {
+    "description": "Search field hint; {city} is the city name",
+    "x-screen": "search",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoResults": "No results for '{q}'",
+  "@searchNoResults": {
+    "description": "Empty state; {q} is what the user typed",
+    "x-screen": "search",
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoResultsDq": "No results for \"{q}\"",
+  "@searchNoResultsDq": {
+    "description": "Empty state; {q} is what the user typed",
+    "x-screen": "search",
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoStores": "No stores yet",
+  "@searchNoStores": {
+    "description": "Empty state",
+    "x-screen": "search"
+  },
+  "searchStoreAreaOffer": "Search store, area, offer...",
+  "@searchStoreAreaOffer": {
+    "description": "Search field hint",
+    "x-screen": "search"
+  },
+  "catSearchStores": "Search {category} stores...",
+  "@catSearchStores": {
+    "description": "Search field hint; {category} is a category name",
+    "x-screen": "categories",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "catNoStoresFound": "No {category} stores found",
+  "@catNoStoresFound": {
+    "description": "Empty state; {category} is a category name",
+    "x-screen": "categories",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "catFoundButNone": "Found {count} store(s) in this city, but none matched \"{category}\".",
+  "@catFoundButNone": {
+    "description": "Empty state detail; {count} is a number, {category} a category name",
+    "x-screen": "categories",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "catCategoriesFound": "Categories found: {list}",
+  "@catCategoriesFound": {
+    "description": "Empty state detail; {list} is a comma separated list",
+    "x-screen": "categories",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "catCategoriesTitle": "Categories",
+  "@catCategoriesTitle": {
+    "description": "Screen title",
+    "x-screen": "categories"
+  },
+  "catSearchCategories": "Search categories...",
+  "@catSearchCategories": {
+    "description": "Search field hint",
+    "x-screen": "categories"
+  },
+  "catNoCategories": "No categories found",
+  "@catNoCategories": {
+    "description": "Empty state",
+    "x-screen": "categories"
+  },
+  "catAllCategories": "All categories",
+  "@catAllCategories": {
+    "description": "Screen title",
+    "x-screen": "categories"
+  },
+  "dealsEndingSoon": "Ending soon",
+  "@dealsEndingSoon": {
+    "description": "Filter chip",
+    "x-screen": "deals"
+  },
+  "dealExpired": "Expired",
+  "@dealExpired": {
+    "description": "Deal status",
+    "x-screen": "deals"
+  },
+  "dealEndsInOneDay": "Ends in 1 day",
+  "@dealEndsInOneDay": {
+    "description": "Deal status",
+    "x-screen": "deals"
+  },
+  "dealEndsInDays": "Ends in {days} days",
+  "@dealEndsInDays": {
+    "description": "Deal status; {days} is a number",
+    "x-screen": "deals",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "dealLocalBadge": "LOCAL DEAL",
+  "@dealLocalBadge": {
+    "description": "Deal card badge when the deal has no category",
+    "x-screen": "deals"
+  },
+  "dealAvailableInStore": "AVAILABLE IN STORE",
+  "@dealAvailableInStore": {
+    "description": "Deal card footer",
+    "x-screen": "deals"
+  },
+  "dealsEyebrow": "Fresh around you",
+  "@dealsEyebrow": {
+    "description": "Screen header: small label",
+    "x-screen": "deals"
+  },
+  "dealsTitle": "Local deals",
+  "@dealsTitle": {
+    "description": "Screen header title",
+    "x-screen": "deals"
+  },
+  "dealsSubtitleCity": "Member-only prices and limited offers from verified businesses in {city}.",
+  "@dealsSubtitleCity": {
+    "description": "Screen header subtitle; {city} is the city",
+    "x-screen": "deals",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dealsSubtitleNearby": "Member-only prices and limited offers from verified businesses nearby.",
+  "@dealsSubtitleNearby": {
+    "description": "Screen header subtitle",
+    "x-screen": "deals"
+  },
+  "dealsSearch": "Search deals, stores or areas",
+  "@dealsSearch": {
+    "description": "Search field hint",
+    "x-screen": "deals"
+  },
+  "dealsThisWeek": "THIS WEEK",
+  "@dealsThisWeek": {
+    "description": "Count banner label",
+    "x-screen": "deals"
+  },
+  "dealsNoneActive": "No active deals right now",
+  "@dealsNoneActive": {
+    "description": "Empty state",
+    "x-screen": "deals"
+  },
+  "dealsNoMatch": "No deals match your search",
+  "@dealsNoMatch": {
+    "description": "Empty state when a search has no match",
+    "x-screen": "deals"
+  },
+  "areasTitle": "All Areas",
+  "@areasTitle": {
+    "description": "Screen title",
+    "x-screen": "areas"
+  },
+  "areasSearch": "Search areas...",
+  "@areasSearch": {
+    "description": "Search field hint",
+    "x-screen": "areas"
+  },
+  "areasNone": "No areas available",
+  "@areasNone": {
+    "description": "Empty state",
+    "x-screen": "areas"
+  },
+  "areaSearchIn": "Search in {area}...",
+  "@areaSearchIn": {
+    "description": "Search field hint; {area} is the area name",
+    "x-screen": "areas",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "areaStoresOne": "1 store in {area}",
+  "@areaStoresOne": {
+    "description": "Count line, exactly one store; {area} is the area name",
+    "x-screen": "areas",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "areaStoresMany": "{count} stores in {area}",
+  "@areaStoresMany": {
+    "description": "Count line; {count} is a number, {area} the area name",
+    "x-screen": "areas",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "areaNoStores": "No stores found",
+  "@areaNoStores": {
+    "description": "Empty state",
+    "x-screen": "areas"
+  },
+  "storeSeeAllStores": "See All\nStores",
+  "@storeSeeAllStores": {
+    "description": "Last card of a store carousel (two lines)",
+    "x-screen": "areas"
+  },
+  "unitMeter": "m",
+  "@unitMeter": {
+    "description": "Distance unit: metres",
+    "x-screen": "common"
+  },
+  "unitKm": "km",
+  "@unitKm": {
+    "description": "Distance unit: kilometres",
+    "x-screen": "common"
+  },
+  "ptsOnVisit": "{points} pts on visit",
+  "@ptsOnVisit": {
+    "description": "Store card: points earned per visit; {points} is a number",
+    "x-screen": "search",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "storeOpenNowCaps": "Open Now",
+  "@storeOpenNowCaps": {
+    "description": "Store card status pill",
+    "x-screen": "store"
+  },
+  "badgeNewStore": "NEW STORE",
+  "@badgeNewStore": {
+    "description": "Store badge",
+    "x-screen": "store"
+  },
+  "offSuffix": "{amount} off",
+  "@offSuffix": {
+    "description": "Discount badge; {amount} is the amount such as 20%",
+    "x-screen": "product",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prodTitleFallback": "Product",
+  "@prodTitleFallback": {
+    "description": "Name shown when a product has no title",
+    "x-screen": "product"
+  },
+  "prodListedBy": "Listed by",
+  "@prodListedBy": {
+    "description": "Product page: small label above the store name",
+    "x-screen": "product"
+  },
+  "prodViewStore": "View store",
+  "@prodViewStore": {
+    "description": "Product page: link to the store",
+    "x-screen": "product"
+  },
+  "prodStoreInactive": "Store Currently Inactive",
+  "@prodStoreInactive": {
+    "description": "Product page: notice",
+    "x-screen": "product"
+  },
+  "prodDetails": "Product details",
+  "@prodDetails": {
+    "description": "Product page: section title",
+    "x-screen": "product"
+  },
+  "prodRateReview": "Rate & Review",
+  "@prodRateReview": {
+    "description": "Product page: section title",
+    "x-screen": "product"
+  },
+  "prodTapToRate": "Tap to rate",
+  "@prodTapToRate": {
+    "description": "Rating prompt",
+    "x-screen": "product"
+  },
+  "ratingPoor": "Poor",
+  "@ratingPoor": {
+    "description": "Star rating word",
+    "x-screen": "product"
+  },
+  "ratingFair": "Fair",
+  "@ratingFair": {
+    "description": "Star rating word",
+    "x-screen": "product"
+  },
+  "ratingGood": "Good",
+  "@ratingGood": {
+    "description": "Star rating word",
+    "x-screen": "product"
+  },
+  "ratingGreat": "Great",
+  "@ratingGreat": {
+    "description": "Star rating word",
+    "x-screen": "product"
+  },
+  "ratingExcellent": "Excellent",
+  "@ratingExcellent": {
+    "description": "Star rating word",
+    "x-screen": "product"
+  },
+  "prodShareExperience": "Share your experience with this product...",
+  "@prodShareExperience": {
+    "description": "Review field hint",
+    "x-screen": "product"
+  },
+  "prodSubmitReview": "Submit Review",
+  "@prodSubmitReview": {
+    "description": "Button",
+    "x-screen": "product"
+  },
+  "prodThanksReview": "Thanks for your review!",
+  "@prodThanksReview": {
+    "description": "Message after a review was sent",
+    "x-screen": "product"
+  },
+  "reviewLoginRequired": "Please log in to submit a review.",
+  "@reviewLoginRequired": {
+    "description": "Snackbar",
+    "x-screen": "product"
+  },
+  "reviewSubmitted": "Review submitted! Thank you.",
+  "@reviewSubmitted": {
+    "description": "Snackbar",
+    "x-screen": "product"
+  },
+  "reviewSessionExpired": "Your session has expired. Please log in again to submit a review.",
+  "@reviewSessionExpired": {
+    "description": "Snackbar",
+    "x-screen": "product"
+  },
+  "prodAllProducts": "All products",
+  "@prodAllProducts": {
+    "description": "Screen title",
+    "x-screen": "product"
+  },
+  "prodNoProducts": "No products found",
+  "@prodNoProducts": {
+    "description": "Empty state",
+    "x-screen": "product"
+  },
+  "prodSearch": "Search products...",
+  "@prodSearch": {
+    "description": "Search field hint",
+    "x-screen": "product"
+  },
+  "prodSeller": "Seller: {name}",
+  "@prodSeller": {
+    "description": "Product card line; {name} is the store name",
+    "x-screen": "product",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prodBestSeller": "BEST SELLER",
+  "@prodBestSeller": {
+    "description": "Product card badge",
+    "x-screen": "product"
+  },
+  "monthJan": "Jan",
+  "@monthJan": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthFeb": "Feb",
+  "@monthFeb": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthMar": "Mar",
+  "@monthMar": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthApr": "Apr",
+  "@monthApr": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthMay": "May",
+  "@monthMay": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthJun": "Jun",
+  "@monthJun": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthJul": "Jul",
+  "@monthJul": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthAug": "Aug",
+  "@monthAug": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthSep": "Sep",
+  "@monthSep": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthOct": "Oct",
+  "@monthOct": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthNov": "Nov",
+  "@monthNov": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "monthDec": "Dec",
+  "@monthDec": {
+    "description": "Month name used in short dates",
+    "x-screen": "common"
+  },
+  "errGeneric": "Something went wrong. Please try again.",
+  "@errGeneric": {
+    "description": "Generic error message",
+    "x-screen": "error"
+  },
+  "errConnect": "We couldn't connect to OffrO right now. Please check your internet connection and try again.",
+  "@errConnect": {
+    "description": "Error: no connection",
+    "x-screen": "error"
+  },
+  "errTimeout": "OffrO is taking too long to respond. Please try again in a moment.",
+  "@errTimeout": {
+    "description": "Error: timeout",
+    "x-screen": "error"
+  },
+  "errUnavailable": "OffrO is temporarily unavailable. Please try again in a moment.",
+  "@errUnavailable": {
+    "description": "Error: server problem",
+    "x-screen": "error"
+  },
+  "errSession": "Your session has expired. Please log in again.",
+  "@errSession": {
+    "description": "Error: login expired",
+    "x-screen": "error"
+  },
+  "errApiNetwork": "Network error. Please check your connection and try again.",
+  "@errApiNetwork": {
+    "description": "Error text produced by the app's API layer",
+    "x-screen": "error"
+  },
+  "errApiUnexpected": "Unexpected response from server.",
+  "@errApiUnexpected": {
+    "description": "Error text produced by the app's API layer",
+    "x-screen": "error"
+  },
+  "profileGuestName": "Guest",
+  "@profileGuestName": {
+    "description": "Name shown on the identity card for a guest",
+    "x-screen": "profile"
+  },
+  "profileSupportNote": "Need to update your profile? Contact support, we will help you right away.",
+  "@profileSupportNote": {
+    "description": "Note below the identity card",
+    "x-screen": "profile"
+  },
+  "favEyebrow": "Saved for later",
+  "@favEyebrow": {
+    "description": "Screen header eyebrow",
+    "x-screen": "favourites"
+  },
+  "favPlacesOne": "1 place you love, all in one spot.",
+  "@favPlacesOne": {
+    "description": "Header description, exactly one favourite",
+    "x-screen": "favourites"
+  },
+  "favPlacesMany": "{count} places you love, all in one spot.",
+  "@favPlacesMany": {
+    "description": "Header description; {count} is a number",
+    "x-screen": "favourites",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "favEmptyTitle": "No favourites yet",
+  "@favEmptyTitle": {
+    "description": "Empty state title",
+    "x-screen": "favourites"
+  },
+  "favEmptyBody": "Tap the heart on any store to save it here",
+  "@favEmptyBody": {
+    "description": "Empty state body",
+    "x-screen": "favourites"
+  },
+  "qrTitle": "Scan Store QR",
+  "@qrTitle": {
+    "description": "Scanner screen title",
+    "x-screen": "qr"
+  },
+  "qrInvalid": "❌ Invalid QR",
+  "@qrInvalid": {
+    "description": "Snackbar when the scanned code is not a store code",
+    "x-screen": "qr"
+  },
+  "qrPointsAdded": "Points Added!",
+  "@qrPointsAdded": {
+    "description": "Dialog title after a successful scan",
+    "x-screen": "qr"
+  },
+  "qrDone": "Done!",
+  "@qrDone": {
+    "description": "Fallback message when the server sends none",
+    "x-screen": "qr"
+  },
+  "qrRefreshedNote": "🔐 Store QR has been refreshed for security.",
+  "@qrRefreshedNote": {
+    "description": "Dialog note below the server message",
+    "x-screen": "qr"
+  },
+  "qrGreat": "Great!",
+  "@qrGreat": {
+    "description": "Dialog button",
+    "x-screen": "qr"
+  },
+  "qrPointAt": "Point at store QR code",
+  "@qrPointAt": {
+    "description": "Scanner hint",
+    "x-screen": "qr"
+  },
+  "exploreYourCity": "your city",
+  "@exploreYourCity": {
+    "description": "Fallback when the city is unknown",
+    "x-screen": "explore"
+  },
+  "exploreDiscover": "Discover {city}",
+  "@exploreDiscover": {
+    "description": "Eyebrow; {city} is the city name",
+    "x-screen": "explore",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreTitle": "Explore nearby",
+  "@exploreTitle": {
+    "description": "Screen title",
+    "x-screen": "explore"
+  },
+  "exploreDesc": "Find independent businesses, useful services and local favourites around you.",
+  "@exploreDesc": {
+    "description": "Screen description",
+    "x-screen": "explore"
+  },
+  "exploreSearchHint": "Search stores, categories or areas",
+  "@exploreSearchHint": {
+    "description": "Search field hint",
+    "x-screen": "explore"
+  },
+  "exploreSearchNote": "Searches business names, store categories and neighbourhoods.",
+  "@exploreSearchNote": {
+    "description": "Small note below the search field",
+    "x-screen": "explore"
+  },
+  "exploreByArea": "Explore by area",
+  "@exploreByArea": {
+    "description": "Section eyebrow",
+    "x-screen": "explore"
+  },
+  "exploreNeighbourhoodsIn": "Neighbourhoods in {city}",
+  "@exploreNeighbourhoodsIn": {
+    "description": "Section title; {city} is the city name",
+    "x-screen": "explore",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreAroundYou": "Around you",
+  "@exploreAroundYou": {
+    "description": "Results eyebrow",
+    "x-screen": "explore"
+  },
+  "exploreNeighbourhood": "Neighbourhood",
+  "@exploreNeighbourhood": {
+    "description": "Results eyebrow when an area is selected",
+    "x-screen": "explore"
+  },
+  "explorePlacesOne": "1 place nearby",
+  "@explorePlacesOne": {
+    "description": "Results title, exactly one place",
+    "x-screen": "explore"
+  },
+  "explorePlacesMany": "{count} places nearby",
+  "@explorePlacesMany": {
+    "description": "Results title; {count} is a number",
+    "x-screen": "explore",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreStoresInArea": "Stores in {area}",
+  "@exploreStoresInArea": {
+    "description": "Results title when an area is selected; {area} is the area name",
+    "x-screen": "explore",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreNoMatchTitle": "No matching stores yet",
+  "@exploreNoMatchTitle": {
+    "description": "Empty state title",
+    "x-screen": "explore"
+  },
+  "exploreNoMatchBody": "Try another business name, category or neighbourhood.",
+  "@exploreNoMatchBody": {
+    "description": "Empty state body",
+    "x-screen": "explore"
+  },
+  "exploreOffer": "Offer · {offer}",
+  "@exploreOffer": {
+    "description": "Store card offer line; {offer} is the offer text",
+    "x-screen": "explore",
+    "placeholders": {
+      "offer": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreStoreOne": "1 store",
+  "@exploreStoreOne": {
+    "description": "Area card count, exactly one",
+    "x-screen": "explore"
+  },
+  "exploreStoreMany": "{count} stores",
+  "@exploreStoreMany": {
+    "description": "Area card count; {count} is a number",
+    "x-screen": "explore",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "walletDone": "Done",
+  "@walletDone": {
+    "description": "Snackbar fallback after redeeming when the server sends no message",
+    "x-screen": "wallet"
+  },
+  "walletBadge": "REWARD POINTS",
+  "@walletBadge": {
+    "description": "Balance card badge",
+    "x-screen": "wallet"
+  },
+  "walletBalance": "Available balance",
+  "@walletBalance": {
+    "description": "Balance card label",
+    "x-screen": "wallet"
+  },
+  "walletPointsWord": "points",
+  "@walletPointsWord": {
+    "description": "Word shown after the balance number",
+    "x-screen": "wallet"
+  },
+  "walletRedeem": "Redeem",
+  "@walletRedeem": {
+    "description": "Button",
+    "x-screen": "wallet"
+  },
+  "walletVoucherRate": "{points} pts = {amount} voucher",
+  "@walletVoucherRate": {
+    "description": "Balance card footnote; {points} is a number, {amount} the voucher value with its currency (from the country reward settings)",
+    "x-screen": "wallet",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletReadyToRedeem": "Ready to redeem",
+  "@walletReadyToRedeem": {
+    "description": "Balance card status",
+    "x-screen": "wallet"
+  },
+  "walletToGo": "{points} pts to go",
+  "@walletToGo": {
+    "description": "Balance card status; {points} is a number",
+    "x-screen": "wallet",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "walletPtsOnly": "{points} pts",
+  "@walletPtsOnly": {
+    "description": "Voucher card cost; {points} is a number",
+    "x-screen": "wallet",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "walletVoucherDesc": "Promotional Gift Voucher",
+  "@walletVoucherDesc": {
+    "description": "Voucher card description",
+    "x-screen": "wallet"
+  },
+  "walletVoucherDescPartners": "Promotional Gift Voucher · {partners}",
+  "@walletVoucherDescPartners": {
+    "description": "Voucher card description when the country has voucher partners; {partners} is a list of names",
+    "x-screen": "wallet",
+    "placeholders": {
+      "partners": {
+        "type": "String"
+      }
+    }
+  },
+  "walletRewardsUnavailable": "Gift voucher redemption isn't available for your country yet.",
+  "@walletRewardsUnavailable": {
+    "description": "Voucher card text when the country has no reward settings",
+    "x-screen": "wallet"
+  },
+  "walletEarnMore": "Earn {points} more points",
+  "@walletEarnMore": {
+    "description": "Disabled redeem button; {points} is a number",
+    "x-screen": "wallet",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "walletHowTitle": "How rewards work",
+  "@walletHowTitle": {
+    "description": "Card title",
+    "x-screen": "wallet"
+  },
+  "walletHowLine1": "Redeem {points} Reward Points for a {amount} Promotional Gift Voucher.",
+  "@walletHowLine1": {
+    "description": "Rewards rule; {points} is a number, {amount} the voucher value with its currency",
+    "x-screen": "wallet",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletHowLine2": "Gift voucher delivery: 3-5 business days.",
+  "@walletHowLine2": {
+    "description": "Rewards rule",
+    "x-screen": "wallet"
+  },
+  "walletHowLine3": "Reward points never expire.",
+  "@walletHowLine3": {
+    "description": "Rewards rule",
+    "x-screen": "wallet"
+  },
+  "walletHowDisclaimer": "Reward points are promotional loyalty points. They cannot be purchased, transferred, or exchanged for cash.",
+  "@walletHowDisclaimer": {
+    "description": "Rewards disclaimer",
+    "x-screen": "wallet"
+  },
+  "walletRecent": "Recent activity",
+  "@walletRecent": {
+    "description": "Section title",
+    "x-screen": "wallet"
+  },
+  "walletNoScansHint": "No scans yet — points you earn at stores will show up here.",
+  "@walletNoScansHint": {
+    "description": "Empty state",
+    "x-screen": "wallet"
+  },
+  "walletEarnedOn": "Earned · {date}",
+  "@walletEarnedOn": {
+    "description": "Activity row; {date} is a formatted date",
+    "x-screen": "wallet",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "walletEyebrow": "Your local loyalty",
+  "@walletEyebrow": {
+    "description": "Screen eyebrow",
+    "x-screen": "wallet"
+  },
+  "walletTitle": "Rewards",
+  "@walletTitle": {
+    "description": "Screen title",
+    "x-screen": "wallet"
+  },
+  "walletDesc": "Every local purchase gets you closer to something good.",
+  "@walletDesc": {
+    "description": "Screen description",
+    "x-screen": "wallet"
+  },
+  "walletVouchersEyebrow": "Ready to use",
+  "@walletVouchersEyebrow": {
+    "description": "Section eyebrow",
+    "x-screen": "wallet"
+  },
+  "walletVouchersTitle": "Your vouchers",
+  "@walletVouchersTitle": {
+    "description": "Section title",
+    "x-screen": "wallet"
+  },
+  "walletViewHistory": "View history",
+  "@walletViewHistory": {
+    "description": "Section action",
+    "x-screen": "wallet"
+  },
+  "scanHistoryTitle": "Scan History",
+  "@scanHistoryTitle": {
+    "description": "Scan history screen title",
+    "x-screen": "wallet"
+  },
+  "scanHistoryEmpty": "No scans yet",
+  "@scanHistoryEmpty": {
+    "description": "Scan history empty state",
+    "x-screen": "wallet"
+  },
+  "walletPtsPlus": "+{points} pts",
+  "@walletPtsPlus": {
+    "description": "Scan history points chip; {points} is a number",
+    "x-screen": "wallet",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "storeTabAbout": "About",
+  "@storeTabAbout": {
+    "description": "Store page tab",
+    "x-screen": "store"
+  },
+  "storeTabProducts": "Products",
+  "@storeTabProducts": {
+    "description": "Store page tab",
+    "x-screen": "store"
+  },
+  "storeTabReviews": "Reviews",
+  "@storeTabReviews": {
+    "description": "Store page tab",
+    "x-screen": "store"
+  },
+  "storeTabRewards": "Rewards",
+  "@storeTabRewards": {
+    "description": "Store page tab",
+    "x-screen": "store"
+  },
+  "storeScanEarn": "Scan & Earn {points} pts",
+  "@storeScanEarn": {
+    "description": "Bottom bar button; {points} is a number",
+    "x-screen": "store",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "storeScanCardTitle": "Scan the store QR",
+  "@storeScanCardTitle": {
+    "description": "Scan card title",
+    "x-screen": "store"
+  },
+  "storeScanCardBody": "Verify your visit/purchase and earn {points} reward points.",
+  "@storeScanCardBody": {
+    "description": "Scan card body; {points} is a number",
+    "x-screen": "store",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "storeScanQr": "Scan QR",
+  "@storeScanQr": {
+    "description": "Scan card button",
+    "x-screen": "store"
+  },
+  "storeRewardsSoon": "Rewards coming soon",
+  "@storeRewardsSoon": {
+    "description": "Rewards tab empty state",
+    "x-screen": "store"
+  },
+  "storeEarnPointsTitle": "Earn Reward Points",
+  "@storeEarnPointsTitle": {
+    "description": "Rewards card title",
+    "x-screen": "store"
+  },
+  "storeEarnPointsBody": "Scan QR after purchase to earn {points} pts",
+  "@storeEarnPointsBody": {
+    "description": "Rewards card body; {points} is a number",
+    "x-screen": "store",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "storeYourPoints": "Your Points: {points}",
+  "@storeYourPoints": {
+    "description": "Rewards card; {points} is a number",
+    "x-screen": "store",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "storeShowLess": "Show less",
+  "@storeShowLess": {
+    "description": "About section toggle",
+    "x-screen": "store"
+  },
+  "storeReadMore": "Read more →",
+  "@storeReadMore": {
+    "description": "About section toggle",
+    "x-screen": "store"
+  },
+  "storeOpenWord": "Open",
+  "@storeOpenWord": {
+    "description": "Opening-hours status",
+    "x-screen": "store"
+  },
+  "storeClosedWord": "Closed",
+  "@storeClosedWord": {
+    "description": "Opening-hours status",
+    "x-screen": "store"
+  },
+  "storeCostForTwo": "₹{amount} for two",
+  "@storeCostForTwo": {
+    "description": "About row; {amount} is a number",
+    "x-screen": "store",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeCostForTwoMoney": "{amount} for two",
+  "@storeCostForTwoMoney": {
+    "description": "About row; {amount} is a price that already carries its currency symbol or code",
+    "x-screen": "store",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeDineIn": "Dine-in available",
+  "@storeDineIn": {
+    "description": "About row",
+    "x-screen": "store"
+  },
+  "storeChipTrending": "Trending",
+  "@storeChipTrending": {
+    "description": "Highlight chip",
+    "x-screen": "store"
+  },
+  "storeChipJustOpened": "Just Opened",
+  "@storeChipJustOpened": {
+    "description": "Highlight chip",
+    "x-screen": "store"
+  },
+  "storeChipPopular": "Popular",
+  "@storeChipPopular": {
+    "description": "Highlight chip",
+    "x-screen": "store"
+  },
+  "storeOfferPct": "Offer · {pct}% off",
+  "@storeOfferPct": {
+    "description": "Offer pill on the store photo; {pct} is a number",
+    "x-screen": "store",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "storeCall": "Call",
+  "@storeCall": {
+    "description": "Action button",
+    "x-screen": "store"
+  },
+  "storeWhatsApp": "WhatsApp",
+  "@storeWhatsApp": {
+    "description": "Action button",
+    "x-screen": "store"
+  },
+  "storeDirections": "Directions",
+  "@storeDirections": {
+    "description": "Action button",
+    "x-screen": "store"
+  },
+  "storeExclusiveOne": "Exclusive on OffrO · 1 deal",
+  "@storeExclusiveOne": {
+    "description": "Offers eyebrow, exactly one deal",
+    "x-screen": "store"
+  },
+  "storeExclusiveMany": "Exclusive on OffrO · {count} deals",
+  "@storeExclusiveMany": {
+    "description": "Offers eyebrow; {count} is a number",
+    "x-screen": "store",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "storeExclusive": "Exclusive on OffrO",
+  "@storeExclusive": {
+    "description": "Offers eyebrow",
+    "x-screen": "store"
+  },
+  "storeDealsFromStore": "Deals from this store",
+  "@storeDealsFromStore": {
+    "description": "Offers section title",
+    "x-screen": "store"
+  },
+  "storeOffersSoon": "Offers coming soon",
+  "@storeOffersSoon": {
+    "description": "Offers empty state",
+    "x-screen": "store"
+  },
+  "storeDiscOff": "{pct}% OFF",
+  "@storeDiscOff": {
+    "description": "Deal chip; {pct} is a number",
+    "x-screen": "store",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "storeOffWord": "OFF",
+  "@storeOffWord": {
+    "description": "Deal card big discount label",
+    "x-screen": "store"
+  },
+  "prodsAvailableEyebrow": "PRODUCTS AVAILABLE AT THIS STORE",
+  "@prodsAvailableEyebrow": {
+    "description": "Products tab eyebrow",
+    "x-screen": "store"
+  },
+  "prodsFeatured": "Featured Products",
+  "@prodsFeatured": {
+    "description": "Products tab title",
+    "x-screen": "store"
+  },
+  "prodsTip": "Tip: Long-press a product image to view details and leave a review.",
+  "@prodsTip": {
+    "description": "Snackbar tip",
+    "x-screen": "store"
+  },
+  "prodRatingSubmitFailed": "Couldn't submit rating: {error}",
+  "@prodRatingSubmitFailed": {
+    "description": "Snackbar; {error} is the error text",
+    "x-screen": "store",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "prodValidTill": "Valid till {date}",
+  "@prodValidTill": {
+    "description": "Product sheet; {date} is the validity date text",
+    "x-screen": "store",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodYourRating": "Your Rating",
+  "@prodYourRating": {
+    "description": "Product sheet heading after rating",
+    "x-screen": "store"
+  },
+  "prodRateThis": "Rate this Product",
+  "@prodRateThis": {
+    "description": "Product sheet heading",
+    "x-screen": "store"
+  },
+  "prodReviewHint": "Write a short review (optional)",
+  "@prodReviewHint": {
+    "description": "Product sheet field hint",
+    "x-screen": "store"
+  },
+  "prodSubmitRating": "Submit Rating",
+  "@prodSubmitRating": {
+    "description": "Product sheet button",
+    "x-screen": "store"
+  },
+  "prodThanksRating": "Thanks for your rating! ⭐",
+  "@prodThanksRating": {
+    "description": "Product sheet message",
+    "x-screen": "store"
+  },
+  "prodGotIt": "Got it",
+  "@prodGotIt": {
+    "description": "Dialog button",
+    "x-screen": "store"
+  },
+  "revStoreNotFound": "Store not found. Cannot submit review.",
+  "@revStoreNotFound": {
+    "description": "Validation message",
+    "x-screen": "reviews"
+  },
+  "revSelectStar": "Please select a star rating",
+  "@revSelectStar": {
+    "description": "Validation message",
+    "x-screen": "reviews"
+  },
+  "revMin5": "Write at least 5 characters",
+  "@revMin5": {
+    "description": "Validation message",
+    "x-screen": "reviews"
+  },
+  "revSubmittedStar": "⭐ Review submitted! Thank you.",
+  "@revSubmittedStar": {
+    "description": "Snackbar",
+    "x-screen": "reviews"
+  },
+  "revUnavailable": "Store information unavailable.",
+  "@revUnavailable": {
+    "description": "Message",
+    "x-screen": "reviews"
+  },
+  "revEyebrow": "WHAT CUSTOMERS ARE SAYING",
+  "@revEyebrow": {
+    "description": "Section eyebrow",
+    "x-screen": "reviews"
+  },
+  "revTitle": "Reviews",
+  "@revTitle": {
+    "description": "Section title",
+    "x-screen": "reviews"
+  },
+  "revCountOne": "(1 review)",
+  "@revCountOne": {
+    "description": "Count, exactly one",
+    "x-screen": "reviews"
+  },
+  "revCountMany": "({count} reviews)",
+  "@revCountMany": {
+    "description": "Count; {count} is a number",
+    "x-screen": "reviews",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "revNoneTitle": "No reviews yet",
+  "@revNoneTitle": {
+    "description": "Empty state title",
+    "x-screen": "reviews"
+  },
+  "revYourReview": "Your Review",
+  "@revYourReview": {
+    "description": "Card title",
+    "x-screen": "reviews"
+  },
+  "revEdit": "Edit",
+  "@revEdit": {
+    "description": "Button",
+    "x-screen": "reviews"
+  },
+  "revWrite": "Write a review…",
+  "@revWrite": {
+    "description": "Field hint",
+    "x-screen": "reviews"
+  },
+  "revShareExp": "Share your experience…",
+  "@revShareExp": {
+    "description": "Field hint",
+    "x-screen": "reviews"
+  },
+  "revSubmit": "Submit",
+  "@revSubmit": {
+    "description": "Button",
+    "x-screen": "reviews"
+  },
+  "revNoneDot": "No reviews yet.",
+  "@revNoneDot": {
+    "description": "Empty state",
+    "x-screen": "reviews"
+  },
+  "revBeFirst": "Be the first to review.",
+  "@revBeFirst": {
+    "description": "Empty state",
+    "x-screen": "reviews"
+  },
+  "revViewAll": "View all reviews →",
+  "@revViewAll": {
+    "description": "Link",
+    "x-screen": "reviews"
+  },
+  "revAllTitle": "All Reviews",
+  "@revAllTitle": {
+    "description": "Sheet title",
+    "x-screen": "reviews"
+  },
+  "revAnonymous": "Anonymous",
+  "@revAnonymous": {
+    "description": "Name shown when the reviewer has none",
+    "x-screen": "reviews"
+  },
+  "storeDealWord": "Deal",
+  "@storeDealWord": {
+    "description": "Small deal badge on a store card when there is no percentage",
+    "x-screen": "store"
+  },
+  "storeNewStoreTitle": "New Store",
+  "@storeNewStoreTitle": {
+    "description": "Store card badge",
+    "x-screen": "store"
+  },
+  "storeDistAwayM": "{n}m away",
+  "@storeDistAwayM": {
+    "description": "Store card distance; {n} is a number of metres",
+    "x-screen": "store",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "storeDistAwayKm": "{n}km away",
+  "@storeDistAwayKm": {
+    "description": "Store card distance; {n} is a number of kilometres",
+    "x-screen": "store",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "locGpsFailed": "Couldn't get a precise GPS fix. Move to an open area or check your signal.",
+  "@locGpsFailed": {
+    "description": "Error text under the location card",
+    "x-screen": "location"
+  },
+  "locCityUnknown": "Got your position but couldn't identify the city.",
+  "@locCityUnknown": {
+    "description": "Error text under the location card",
+    "x-screen": "location"
+  },
+  "locServicesOff": "Your device's location services are turned off. Please turn them on in settings.",
+  "@locServicesOff": {
+    "description": "Dialog message",
+    "x-screen": "location"
+  },
+  "locPermissionOff": "Location permission is turned off for OffrO. Please allow it in app settings.",
+  "@locPermissionOff": {
+    "description": "Dialog message",
+    "x-screen": "location"
+  },
+  "locPermissionDenied": "Location permission wasn't allowed. Tap the card to try again, or choose a city below.",
+  "@locPermissionDenied": {
+    "description": "Note under the location card",
+    "x-screen": "location"
+  },
+  "locNotDetected": "Location not detected",
+  "@locNotDetected": {
+    "description": "Dialog title",
+    "x-screen": "location"
+  },
+  "locGoToSettings": "Go to settings",
+  "@locGoToSettings": {
+    "description": "Dialog button",
+    "x-screen": "location"
+  },
+  "locCityUnsupportedTitle": "City not supported yet",
+  "@locCityUnsupportedTitle": {
+    "description": "Dialog title",
+    "x-screen": "location"
+  },
+  "locCityUnsupportedBody": "OffrO isn't available in {city} yet. Please choose another city from the list.",
+  "@locCityUnsupportedBody": {
+    "description": "Dialog body; {city} is a city name",
+    "x-screen": "location",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "commonOk": "OK",
+  "@commonOk": {
+    "description": "Dialog button",
+    "x-screen": "common"
+  },
+  "locTitle": "Location",
+  "@locTitle": {
+    "description": "Screen title",
+    "x-screen": "location"
+  },
+  "locSearchHint": "Search city, area or locality",
+  "@locSearchHint": {
+    "description": "Search field hint",
+    "x-screen": "location"
+  },
+  "locCitiesLoadFailed": "Couldn't load cities. Check your connection and try again.",
+  "@locCitiesLoadFailed": {
+    "description": "Error text",
+    "x-screen": "location"
+  },
+  "locNoCitiesYet": "No cities are available for your country yet.",
+  "@locNoCitiesYet": {
+    "description": "Empty state when the server returns no cities for the country",
+    "x-screen": "location"
+  },
+  "locTryAgain": "Try again",
+  "@locTryAgain": {
+    "description": "Button",
+    "x-screen": "location"
+  },
+  "locPopularCities": "Popular cities",
+  "@locPopularCities": {
+    "description": "Section title",
+    "x-screen": "location"
+  },
+  "locAllCities": "All cities",
+  "@locAllCities": {
+    "description": "Section title",
+    "x-screen": "location"
+  },
+  "locCities": "Cities",
+  "@locCities": {
+    "description": "Search results heading",
+    "x-screen": "location"
+  },
+  "locAreas": "Areas",
+  "@locAreas": {
+    "description": "Search results heading",
+    "x-screen": "location"
+  },
+  "locNoMatch": "No matching places found.",
+  "@locNoMatch": {
+    "description": "Empty state",
+    "x-screen": "location"
+  },
+  "legalEyebrow": "Legal",
+  "@legalEyebrow": {
+    "description": "Header eyebrow",
+    "x-screen": "legal"
+  },
+  "legalPrivacyTitle": "Privacy Policy",
+  "@legalPrivacyTitle": {
+    "description": "Screen title",
+    "x-screen": "legal"
+  },
+  "legalPrivacyUpdating": "Privacy policy content is being updated. Please check back later.",
+  "@legalPrivacyUpdating": {
+    "description": "Shown when the policy text is empty",
+    "x-screen": "legal"
+  },
+  "legalReadLess": "Read Less",
+  "@legalReadLess": {
+    "description": "Toggle",
+    "x-screen": "legal"
+  },
+  "legalReadMore": "Read More",
+  "@legalReadMore": {
+    "description": "Toggle",
+    "x-screen": "legal"
+  },
+  "legalAccountCaps": "ACCOUNT",
+  "@legalAccountCaps": {
+    "description": "Section label",
+    "x-screen": "legal"
+  },
+  "legalDeleteRequest": "Request to delete my account",
+  "@legalDeleteRequest": {
+    "description": "Row title",
+    "x-screen": "legal"
+  },
+  "legalDeleteRequestNote": "All your data will be permanently removed",
+  "@legalDeleteRequestNote": {
+    "description": "Row note",
+    "x-screen": "legal"
+  },
+  "delReasonUnused": "I no longer use the app",
+  "@delReasonUnused": {
+    "description": "Reason option",
+    "x-screen": "delete"
+  },
+  "delReasonPrivacy": "I have privacy concerns",
+  "@delReasonPrivacy": {
+    "description": "Reason option",
+    "x-screen": "delete"
+  },
+  "delReasonDuplicate": "I have a duplicate account",
+  "@delReasonDuplicate": {
+    "description": "Reason option",
+    "x-screen": "delete"
+  },
+  "delReasonNoisy": "Too many notifications or irrelevant content",
+  "@delReasonNoisy": {
+    "description": "Reason option",
+    "x-screen": "delete"
+  },
+  "delReasonOther": "Other",
+  "@delReasonOther": {
+    "description": "Reason option",
+    "x-screen": "delete"
+  },
+  "delEyebrow": "Account",
+  "@delEyebrow": {
+    "description": "Header eyebrow",
+    "x-screen": "delete"
+  },
+  "delTitle": "Delete Account",
+  "@delTitle": {
+    "description": "Screen title",
+    "x-screen": "delete"
+  },
+  "delWarning": "Once your account is deleted, your data cannot be retrieved. Signing up again will create a new account.",
+  "@delWarning": {
+    "description": "Warning banner",
+    "x-screen": "delete"
+  },
+  "delSelectReason": "Select a reason for deleting your account",
+  "@delSelectReason": {
+    "description": "Label above the reasons",
+    "x-screen": "delete"
+  },
+  "delSubmit": "Submit Delete Request",
+  "@delSubmit": {
+    "description": "Button",
+    "x-screen": "delete"
+  },
+  "delConfirmTitle": "Delete Account?",
+  "@delConfirmTitle": {
+    "description": "Dialog title",
+    "x-screen": "delete"
+  },
+  "delConfirmBody": "Your account will be marked for deletion. You will be logged out immediately and cannot log in again.\n\nOnce deleted, your data cannot be retrieved. Are you absolutely sure?",
+  "@delConfirmBody": {
+    "description": "Dialog body",
+    "x-screen": "delete"
+  },
+  "delConfirmYes": "Yes, Delete",
+  "@delConfirmYes": {
+    "description": "Dialog button",
+    "x-screen": "delete"
+  },
+  "delRequestedTitle": "Deletion Requested",
+  "@delRequestedTitle": {
+    "description": "Dialog title",
+    "x-screen": "delete"
+  },
+  "delRequestedBody": "Your account deletion request has been submitted. You have been logged out.",
+  "@delRequestedBody": {
+    "description": "Dialog body",
+    "x-screen": "delete"
+  },
+  "delSubmitFailed": "Failed to submit: {error}",
+  "@delSubmitFailed": {
+    "description": "Snackbar; {error} is the error text",
+    "x-screen": "delete",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loadStep1": "Locating your position...",
+  "@loadStep1": {
+    "description": "Loading screen step",
+    "x-screen": "loading"
+  },
+  "loadStep2": "Finding nearby deals...",
+  "@loadStep2": {
+    "description": "Loading screen step",
+    "x-screen": "loading"
+  },
+  "loadStep3": "Checking local stores...",
+  "@loadStep3": {
+    "description": "Loading screen step",
+    "x-screen": "loading"
+  },
+  "loadStep4": "Loading today's offers...",
+  "@loadStep4": {
+    "description": "Loading screen step",
+    "x-screen": "loading"
+  },
+  "catBrowseTitle": "Browse by Categories",
+  "@catBrowseTitle": {
+    "description": "Section title",
+    "x-screen": "categories"
+  },
+  "catView": "View",
+  "@catView": {
+    "description": "Tile label",
+    "x-screen": "categories"
+  },
+  "catPharmacy": "Pharmacy",
+  "@catPharmacy": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catFashion": "Fashion",
+  "@catFashion": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catBeauty": "Beauty",
+  "@catBeauty": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catElectronics": "Electronics",
+  "@catElectronics": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catEducation": "Education",
+  "@catEducation": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catHospital": "Hospital",
+  "@catHospital": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catCafe": "Cafe",
+  "@catCafe": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catFitness": "Fitness",
+  "@catFitness": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catJewelry": "Jewelry",
+  "@catJewelry": {
+    "description": "Category name",
+    "x-screen": "categories"
+  },
+  "catSubRestaurant": "500+ places",
+  "@catSubRestaurant": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubPharmacy": "Health essentials",
+  "@catSubPharmacy": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubFashion": "New arrivals",
+  "@catSubFashion": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubBeauty": "Skincare & more",
+  "@catSubBeauty": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubElectronics": "Trending gadgets",
+  "@catSubElectronics": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubEducation": "Learn & grow",
+  "@catSubEducation": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubHospital": "Healthcare near you",
+  "@catSubHospital": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubCafe": "Coffee & more",
+  "@catSubCafe": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubGrocery": "Fresh & daily",
+  "@catSubGrocery": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubFitness": "Stay strong",
+  "@catSubFitness": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubJewelry": "Precious finds",
+  "@catSubJewelry": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "catSubBakery": "Fresh baked daily",
+  "@catSubBakery": {
+    "description": "Category subtitle",
+    "x-screen": "categories"
+  },
+  "dealsActiveOne": "1 active deal for you",
+  "@dealsActiveOne": {
+    "description": "Deals header, exactly one deal",
+    "x-screen": "deals"
+  },
+  "dealsActiveMany": "{count} active deals for you",
+  "@dealsActiveMany": {
+    "description": "Deals header; {count} is a number",
+    "x-screen": "deals",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "areaCardStoreOne": "1 Store",
+  "@areaCardStoreOne": {
+    "description": "Area card count, exactly one",
+    "x-screen": "areas"
+  },
+  "areaCardStoreMany": "{count} Stores",
+  "@areaCardStoreMany": {
+    "description": "Area card count; {count} is a number",
+    "x-screen": "areas",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "storeDistAwaySpM": "{n} m away",
+  "@storeDistAwaySpM": {
+    "description": "Distance with a space; {n} is a number of metres",
+    "x-screen": "store",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "storeDistAwaySpKm": "{n} km away",
+  "@storeDistAwaySpKm": {
+    "description": "Distance with a space; {n} is a number of kilometres",
+    "x-screen": "store",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSpecialOffer": "Special Offer",
+  "@prodSpecialOffer": {
+    "description": "Fallback offer title in the product dialog",
+    "x-screen": "product"
+  },
+  "prodDownload": "Download",
+  "@prodDownload": {
+    "description": "Product dialog button",
+    "x-screen": "product"
+  },
+  "bizAdd": "Add",
+  "@bizAdd": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoStoresYetTapTo": "No stores yet — tap to add your first",
+  "@bizNoStoresYetTapTo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSubscribeYourStoreToCreate": "Subscribe your store to create banners.",
+  "@bizSubscribeYourStoreToCreate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoBannersYetPromoteYour": "No banners yet — promote your store",
+  "@bizNoBannersYetPromoteYour": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSubscribeYourStoreToAdd": "Subscribe your store to add products.",
+  "@bizSubscribeYourStoreToAdd": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoProductsYetAddYour": "No products yet — add your first product",
+  "@bizNoProductsYetAddYour": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMERCHANTWORKSPACE": "MERCHANT WORKSPACE",
+  "@bizMERCHANTWORKSPACE": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizWelcomeBack": "Welcome back",
+  "@bizWelcomeBack": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCouldnTLoadYourDashboard": "Couldn't load your dashboard",
+  "@bizCouldnTLoadYourDashboard": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLiveStores": "Live stores",
+  "@bizLiveStores": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLiveBanners": "Live banners",
+  "@bizLiveBanners": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLiveProducts": "Live products",
+  "@bizLiveProducts": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMANAGEYOURBUSINESS": "MANAGE YOUR BUSINESS",
+  "@bizMANAGEYOURBUSINESS": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMyStore": "My Store",
+  "@bizMyStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMyBanner": "My Banner",
+  "@bizMyBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMyProducts": "My Products",
+  "@bizMyProducts": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCreatorCollaborations": "Creator collaborations",
+  "@bizCreatorCollaborations": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBriefMatchAndManageLocal": "Brief, match and manage local creators",
+  "@bizBriefMatchAndManageLocal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSubscribeYourStoreToWork": "Subscribe your store to work with creators.",
+  "@bizSubscribeYourStoreToWork": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLocked": "Locked",
+  "@bizLocked": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizManage": "Manage",
+  "@bizManage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPromotions": "Promotions",
+  "@bizPromotions": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMyBanners": "My Banners",
+  "@bizMyBanners": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNewBanner": "New Banner",
+  "@bizNewBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCouldnTLoadBanners": "Couldn't load banners",
+  "@bizCouldnTLoadBanners": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoBannersYet": "No banners yet",
+  "@bizNoBannersYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToCreateYourFirst": "Tap + to create your first banner",
+  "@bizTapToCreateYourFirst": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizApprovedLive": "Approved — Live",
+  "@bizApprovedLive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRejected": "Rejected",
+  "@bizRejected": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRemovedByAdmin": "Removed by Admin",
+  "@bizRemovedByAdmin": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTurnedOff": "Turned Off",
+  "@bizTurnedOff": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPendingApproval": "Pending Approval",
+  "@bizPendingApproval": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSubmitted": "Submitted",
+  "@bizSubmitted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEditBannerTitle": "Edit Banner Title",
+  "@bizEditBannerTitle": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerTitle": "Banner title",
+  "@bizBannerTitle": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSave": "Save",
+  "@bizSave": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEditTitle": "Edit Title",
+  "@bizEditTitle": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTurnOffBanner": "Turn Off Banner?",
+  "@bizTurnOffBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTurnOnBanner": "Turn On Banner?",
+  "@bizTurnOnBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizThisBannerWillBeHidden": "This banner will be hidden from stores until you turn it back on.",
+  "@bizThisBannerWillBeHidden": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizThisBannerWillGoLive": "This banner will go live again in stores.",
+  "@bizThisBannerWillGoLive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTurnOff": "Turn Off",
+  "@bizTurnOff": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTurnOn": "Turn On",
+  "@bizTurnOn": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizExpiredChooseANewStart": "Expired · Choose a new start date",
+  "@bizExpiredChooseANewStart": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRenew": "Renew",
+  "@bizRenew": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRejectedCreateANewBanner": "Rejected · Create a new banner to resubmit",
+  "@bizRejectedCreateANewBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCreateNew": "Create new",
+  "@bizCreateNew": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRemovedByAdmin2": "Removed by admin",
+  "@bizRemovedByAdmin2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAwaitingAdminApproval": "Awaiting admin approval",
+  "@bizAwaitingAdminApproval": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizImageTooLargeMax2MB": "Image too large. Max 2MB.",
+  "@bizImageTooLargeMax2MB": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizVideoIsTooLargePlease": "Video is too large. Please select a video up to 10 MB.",
+  "@bizVideoIsTooLargePlease": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizVideoIsTooLongPlease": "Video is too long. Please select a video up to 15 seconds.",
+  "@bizVideoIsTooLongPlease": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCouldNotReadThisVideo": "Could not read this video. Please select another video.",
+  "@bizCouldNotReadThisVideo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCouldNotUploadTheVideo": "Could not upload the video. Please try again.",
+  "@bizCouldNotUploadTheVideo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizExistingBannerVideoWillBe": "Existing banner video will be reused",
+  "@bizExistingBannerVideoWillBe": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToReplace": "Tap to replace",
+  "@bizTapToReplace": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToSelectBannerVideo": "Tap to select banner video",
+  "@bizTapToSelectBannerVideo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "biz10801080px11": "📐 1080×1080px (1:1)",
+  "@biz10801080px11": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMax15Sec10MB": "Max 15 sec · 10 MB",
+  "@bizMax15Sec10MB": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerTitleRequired": "Banner title required",
+  "@bizBannerTitleRequired": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseSelectAStore": "Please select a store",
+  "@bizPleaseSelectAStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseSelectACity": "Please select a city",
+  "@bizPleaseSelectACity": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseSelectABannerVideo": "Please select a banner video",
+  "@bizPleaseSelectABannerVideo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseUploadABannerImage": "Please upload a banner image",
+  "@bizPleaseUploadABannerImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEnterNumberOfDaysMinimum": "Enter number of days (minimum 1)",
+  "@bizEnterNumberOfDaysMinimum": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizUntitledDeal": "Untitled deal",
+  "@bizUntitledDeal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizUntitledProduct": "Untitled product",
+  "@bizUntitledProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCTADestination": "CTA destination",
+  "@bizCTADestination": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizChooseWhereThisBannerShould": "Choose where this banner should take the customer.",
+  "@bizChooseWhereThisBannerShould": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSelectDeal": "Select Deal",
+  "@bizSelectDeal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSelectProduct": "Select Product",
+  "@bizSelectProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCustomersWillOpenTheSelected": "Customers will open the selected store.",
+  "@bizCustomersWillOpenTheSelected": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNothingSelectedYetTheBanner": "Nothing selected yet — the banner will open the store.",
+  "@bizNothingSelectedYetTheBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDiscountApplied": "✅ Discount applied!",
+  "@bizDiscountApplied": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPaymentGatewayNotConfiguredContact": "Payment gateway not configured. Contact support.",
+  "@bizPaymentGatewayNotConfiguredContact": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCouldNotOpenPaymentPlease": "Could not open payment. Please try again.",
+  "@bizCouldNotOpenPaymentPlease": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerOrderSummary": "Banner Order Summary",
+  "@bizBannerOrderSummary": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTitle": "Title",
+  "@bizTitle": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDuration": "Duration",
+  "@bizDuration": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPeriod": "Period",
+  "@bizPeriod": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRate": "Rate",
+  "@bizRate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBasePrice": "Base Price",
+  "@bizBasePrice": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDiscount": "Discount",
+  "@bizDiscount": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTotal": "Total",
+  "@bizTotal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizYourBannerWillBeSubmitted": "Your banner will be submitted for admin review after confirmation.",
+  "@bizYourBannerWillBeSubmitted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRazorpayCheckoutWillOpenBanner": "Razorpay checkout will open. Banner goes live after admin approval.",
+  "@bizRazorpayCheckoutWillOpenBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizConfirmSubmit": "Confirm Submit",
+  "@bizConfirmSubmit": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRenewBanner": "Renew Banner",
+  "@bizRenewBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCreateBanner": "Create Banner",
+  "@bizCreateBanner": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerTitle2": "Banner Title *",
+  "@bizBannerTitle2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEG50OFFAt": "e.g. 50% OFF at Raj Store",
+  "@bizEG50OFFAt": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSelectStore": "Select Store *",
+  "@bizSelectStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizUnnamedStore": "Unnamed Store",
+  "@bizUnnamedStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCityAutoFilledFromStore": "City auto-filled from store",
+  "@bizCityAutoFilledFromStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizImage": "Image",
+  "@bizImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizVideo": "Video",
+  "@bizVideo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToUploadBannerImage": "Tap to upload banner image",
+  "@bizTapToUploadBannerImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMax2MB": "📦 Max 2MB",
+  "@bizMax2MB": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDurationStartDate": "Duration & Start Date",
+  "@bizDurationStartDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNumberOfDays": "Number of Days",
+  "@bizNumberOfDays": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFromDate": "From Date",
+  "@bizFromDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizActivePeriod": "Active period:",
+  "@bizActivePeriod": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDiscountCode": "Discount Code",
+  "@bizDiscountCode": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizHaveAPromoCodeEnter": "Have a promo code? Enter it below.",
+  "@bizHaveAPromoCodeEnter": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEGOFFRO20": "e.g. OFFRO20",
+  "@bizEGOFFRO20": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizApply": "Apply",
+  "@bizApply": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProceedToCheckout": "Proceed to Checkout",
+  "@bizProceedToCheckout": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLive": "Live",
+  "@bizLive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFilterProducts": "Filter Products",
+  "@bizFilterProducts": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEditProduct": "Edit Product",
+  "@bizEditProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAnalytics": "Analytics",
+  "@bizAnalytics": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDeleteProduct": "Delete Product",
+  "@bizDeleteProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCatalogue": "Catalogue",
+  "@bizCatalogue": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFilter": "Filter",
+  "@bizFilter": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNewProduct": "New Product",
+  "@bizNewProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSearchProducts": "Search products…",
+  "@bizSearchProducts": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPending": "Pending",
+  "@bizPending": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCouldnTLoadProducts": "Couldn't load products",
+  "@bizCouldnTLoadProducts": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoProductsYet": "No products yet",
+  "@bizNoProductsYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoMatchingProducts": "No matching products",
+  "@bizNoMatchingProducts": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapNewProductToGet": "Tap + New Product to get started",
+  "@bizTapNewProductToGet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPaused": "Paused",
+  "@bizPaused": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFree": "Free",
+  "@bizFree": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPaid": "Paid",
+  "@bizPaid": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDeactivated": "Deactivated",
+  "@bizDeactivated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOn": "On",
+  "@bizOn": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOff": "Off",
+  "@bizOff": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOfferText": "Offer Text",
+  "@bizOfferText": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOriginalPrice": "Original Price",
+  "@bizOriginalPrice": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOfferPrice": "Offer Price",
+  "@bizOfferPrice": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductUpdated": "Product updated!",
+  "@bizProductUpdated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDeleteThisProduct": "Delete this product?",
+  "@bizDeleteThisProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductDeleted": "Product deleted.",
+  "@bizProductDeleted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLogoTooLargeMax1MB": "Logo too large. Max 1MB.",
+  "@bizLogoTooLargeMax1MB": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEnterACode": "Enter a code",
+  "@bizEnterACode": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductTitleRequired": "Product title required",
+  "@bizProductTitleRequired": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseSelectAStoreFor": "Please select a store for this product",
+  "@bizPleaseSelectAStoreFor": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseSelectACityFor": "Please select a city for this product",
+  "@bizPleaseSelectACityFor": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseUploadAProductImage": "Please upload a product image",
+  "@bizPleaseUploadAProductImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEnterTheNumberOfDays": "Enter the number of days (minimum 1)",
+  "@bizEnterTheNumberOfDays": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductOrderSummary": "Product Order Summary",
+  "@bizProductOrderSummary": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPrice": "Price",
+  "@bizPrice": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductWillGoToAdmin": "Product will go to admin review. No payment needed.",
+  "@bizProductWillGoToAdmin": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRazorpayOpensProductLiveAfter": "Razorpay opens. Product live after admin approval.",
+  "@bizRazorpayOpensProductLiveAfter": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSaveProduct": "Save Product",
+  "@bizSaveProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAddProduct": "Add Product",
+  "@bizAddProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductTitle": "Product Title *",
+  "@bizProductTitle": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEGRajStore50": "e.g. Raj Store ₹50 Off",
+  "@bizEGRajStore50": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEGGet50Off": "e.g. Get ₹50 off on orders above ₹299",
+  "@bizEGGet50Off": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDiscountIsAutoCalculatedFrom": "Discount is auto-calculated from prices",
+  "@bizDiscountIsAutoCalculatedFrom": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizUploadImage": "Upload Image",
+  "@bizUploadImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "biz400400px": "📐 400×400px",
+  "@biz400400px": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMax1MB": "📦 Max 1MB",
+  "@bizMax1MB": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizValidityDays": "Validity (Days)",
+  "@bizValidityDays": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStartDate": "Start date",
+  "@bizStartDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEndDate": "End date",
+  "@bizEndDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNumberOfDays2": "Number of days",
+  "@bizNumberOfDays2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLivePeriod": "Live period:",
+  "@bizLivePeriod": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFree0": "Free ({amount})",
+  "@bizFree0": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bizFreeProduct": "Free product",
+  "@bizFreeProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizYourBusiness": "Your business",
+  "@bizYourBusiness": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMyStores": "My Stores",
+  "@bizMyStores": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToAddYourFirst": "Tap + to add your first store",
+  "@bizTapToAddYourFirst": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizActive": "Active",
+  "@bizActive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDraft": "Draft",
+  "@bizDraft": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizInactive": "Inactive",
+  "@bizInactive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDeleted": "Deleted",
+  "@bizDeleted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRemoved": "Removed",
+  "@bizRemoved": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSubscribe": "Subscribe",
+  "@bizSubscribe": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAwaitingAdminApproval2": "Awaiting Admin Approval",
+  "@bizAwaitingAdminApproval2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizQR": "QR",
+  "@bizQR": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizGenQR": "Gen QR",
+  "@bizGenQR": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizShowThisToCustomersTo": "Show this to customers to earn points",
+  "@bizShowThisToCustomersTo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDeviceLocationIsTurnedOff": "Device location is turned off. Turn it on and try again.",
+  "@bizDeviceLocationIsTurnedOff": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizUnableToIdentifyTheExact": "Unable to identify the exact location from this Google Maps link. Please open Google Maps, drop a pin on the exact location, tap Share → Copy link, and try again.",
+  "@bizUnableToIdentifyTheExact": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCity": "City",
+  "@bizCity": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizState": "State",
+  "@bizState": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizArea": "Area",
+  "@bizArea": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPostalCode": "Postal code",
+  "@bizPostalCode": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLocationCaptured": "Location captured",
+  "@bizLocationCaptured": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizImageTooLargeMax2MB2": "Image too large. Max 2MB allowed.",
+  "@bizImageTooLargeMax2MB2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreNameRequired": "Store name required",
+  "@bizStoreNameRequired": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseSetTheStoreLocation": "Please set the store location using \"Use current location\" or a Google Maps link",
+  "@bizPleaseSetTheStoreLocation": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMobileNumberIsRequired": "Mobile number is required",
+  "@bizMobileNumberIsRequired": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEnterAValid10Digit": "Enter a valid 10-digit mobile number (starts with 6–9)",
+  "@bizEnterAValid10Digit": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreLocationOtherCountry": "This location is not in {country}. Your store must be in the country of your OffrO account.",
+  "@bizStoreLocationOtherCountry": {
+    "description": "Merchant Add/Edit Store: GPS or Maps returned a place in another country; {country} is the account's country name",
+    "x-screen": "merchant",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "bizStoreChooseCityFromList": "Please choose your city from the suggestions.",
+  "@bizStoreChooseCityFromList": {
+    "description": "Merchant Add/Edit Store: the city is not in the City Master list for the account's country",
+    "x-screen": "merchant"
+  },
+  "bizEditStore": "Edit Store",
+  "@bizEditStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAddStore": "Add Store",
+  "@bizAddStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreName": "Store Name *",
+  "@bizStoreName": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCategory": "Category",
+  "@bizCategory": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSelectCategory": "Select category",
+  "@bizSelectCategory": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreLocation": "Store location",
+  "@bizStoreLocation": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizUseGPSOrPasteA": "Use GPS or paste a Maps link.",
+  "@bizUseGPSOrPasteA": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizUseCurrentLocation": "Use current location",
+  "@bizUseCurrentLocation": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOrPasteGoogleMapsLink": "or paste Google Maps link",
+  "@bizOrPasteGoogleMapsLink": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPasteGoogleMapsLinkHere": "Paste Google Maps link here",
+  "@bizPasteGoogleMapsLinkHere": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizResolveLocation": "Resolve Location",
+  "@bizResolveLocation": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLatitude": "Latitude",
+  "@bizLatitude": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLongitude": "Longitude",
+  "@bizLongitude": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAutoFilledByGPSOr": "Auto-filled by GPS or Google Maps — you can edit any value. Edited values are saved as entered.",
+  "@bizAutoFilledByGPSOr": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPhone": "Phone",
+  "@bizPhone": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToChangeImage": "Tap to change image",
+  "@bizTapToChangeImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMainStoreImage": "Main Store Image",
+  "@bizMainStoreImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "biz800600px43": "📐 800×600px (4:3)",
+  "@biz800600px43": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizUploadLogoOptional": "Upload Logo [Optional]",
+  "@bizUploadLogoOptional": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToChangeLogo": "Tap to change logo",
+  "@bizTapToChangeLogo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToUploadLogo": "Tap to upload logo",
+  "@bizTapToUploadLogo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "biz200200px11": "📐 200×200px (1:1)",
+  "@biz200200px11": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreTimingsOptional": "Store Timings [Optional]",
+  "@bizStoreTimingsOptional": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOpeningTime": "Opening Time",
+  "@bizOpeningTime": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOpenAt": "Open at",
+  "@bizOpenAt": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizClosingTime": "Closing Time",
+  "@bizClosingTime": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCloseAt": "Close at",
+  "@bizCloseAt": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAboutThisStoreDescriptionShown": "About this store (description shown to customers)",
+  "@bizAboutThisStoreDescriptionShown": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSaveChanges": "Save Changes",
+  "@bizSaveChanges": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCreateStore": "Create Store",
+  "@bizCreateStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizConfirmingPayment": "Confirming payment...",
+  "@bizConfirmingPayment": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseWaitAMoment": "Please wait a moment",
+  "@bizPleaseWaitAMoment": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSubscriptionRequestSent": "Subscription Request Sent",
+  "@bizSubscriptionRequestSent": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPlan": "Plan",
+  "@bizPlan": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFrom": "From",
+  "@bizFrom": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTo": "To",
+  "@bizTo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTotalPayable": "Total Payable",
+  "@bizTotalPayable": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizYourSubscriptionRequestHasBeen": "✅  Your subscription request has been submitted.",
+  "@bizYourSubscriptionRequestHasBeen": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizConfirmPayment": "Confirm Payment",
+  "@bizConfirmPayment": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRazorpayCheckoutWillOpenAfter": "Razorpay checkout will open. After payment, admin will approve your store.",
+  "@bizRazorpayCheckoutWillOpenAfter": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPayNow": "Pay Now",
+  "@bizPayNow": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSubscribeStore": "Subscribe Store",
+  "@bizSubscribeStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSelectPlan": "Select Plan",
+  "@bizSelectPlan": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStartDate2": "Start Date",
+  "@bizStartDate2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizHaveADiscountCode": "Have a discount code?",
+  "@bizHaveADiscountCode": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEnterCode": "Enter code",
+  "@bizEnterCode": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDiscount2": "Discount:",
+  "@bizDiscount2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRemove": "Remove",
+  "@bizRemove": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProceedToPay": "Proceed to Pay",
+  "@bizProceedToPay": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRefresh": "Refresh",
+  "@bizRefresh": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoInvoicesYet": "No invoices yet",
+  "@bizNoInvoicesYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPullDownToRefresh": "Pull down to refresh",
+  "@bizPullDownToRefresh": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizShare": "Share",
+  "@bizShare": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDownloadPDF": "Download PDF",
+  "@bizDownloadPDF": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAccountRegistered": "Account registered",
+  "@bizAccountRegistered": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNewStoreCreated": "New store created",
+  "@bizNewStoreCreated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreProfileUpdated": "Store profile updated",
+  "@bizStoreProfileUpdated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreApproved": "Store approved",
+  "@bizStoreApproved": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreRejected": "Store rejected",
+  "@bizStoreRejected": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreSubscriptionActivated": "Store subscription activated",
+  "@bizStoreSubscriptionActivated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFreeSubscriptionActivated": "Free subscription activated",
+  "@bizFreeSubscriptionActivated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSubscriptionPaymentReceived": "Subscription payment received",
+  "@bizSubscriptionPaymentReceived": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerSubmitted": "Banner submitted",
+  "@bizBannerSubmitted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerApproved": "Banner approved",
+  "@bizBannerApproved": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerRejected": "Banner rejected",
+  "@bizBannerRejected": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerPaymentReceived": "Banner payment received",
+  "@bizBannerPaymentReceived": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductSubmitted": "Product submitted",
+  "@bizProductSubmitted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductApproved": "Product approved",
+  "@bizProductApproved": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductRejected": "Product rejected",
+  "@bizProductRejected": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductPaymentReceived": "Product payment received",
+  "@bizProductPaymentReceived": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPaymentReceived": "Payment received",
+  "@bizPaymentReceived": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFreePlanActivated": "Free plan activated",
+  "@bizFreePlanActivated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProfileUpdated": "Profile updated",
+  "@bizProfileUpdated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizQRCodeRegenerated": "QR code regenerated",
+  "@bizQRCodeRegenerated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPayment": "Payment",
+  "@bizPayment": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizApprovedLive2": "✅ Approved — Live",
+  "@bizApprovedLive2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRejected2": "❌ Rejected",
+  "@bizRejected2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPendingApproval2": "⏳ Pending Approval",
+  "@bizPendingApproval2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBusinessTimeline": "Business timeline",
+  "@bizBusinessTimeline": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoActivityYet": "No activity yet",
+  "@bizNoActivityYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMerchantAccount": "Merchant account",
+  "@bizMerchantAccount": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapPhotoToChange": "Tap photo to change",
+  "@bizTapPhotoToChange": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSwitchBetweenUserMerchantInfluencer": "Switch between User, Merchant & Influencer",
+  "@bizSwitchBetweenUserMerchantInfluencer": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizKYCPolicy": "KYC Policy",
+  "@bizKYCPolicy": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMerchantOffers": "Merchant offers",
+  "@bizMerchantOffers": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMyDeals": "My Deals",
+  "@bizMyDeals": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAddDeal": "Add Deal",
+  "@bizAddDeal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizYouNeedAnActiveStore": "You need an active store to add deals.",
+  "@bizYouNeedAnActiveStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoDealsYet": "No deals yet",
+  "@bizNoDealsYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAddDealsToAttractMore": "Add deals to attract more customers",
+  "@bizAddDealsToAttractMore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEditDeal": "Edit Deal",
+  "@bizEditDeal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDeleteDeal": "Delete Deal?",
+  "@bizDeleteDeal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDelete": "Delete",
+  "@bizDelete": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDealTitleIsRequired": "Deal title is required",
+  "@bizDealTitleIsRequired": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEndDateIsRequired": "End date is required",
+  "@bizEndDateIsRequired": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseAddAnImageBefore": "Please add an image before saving.",
+  "@bizPleaseAddAnImageBefore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDealUpdated": "Deal updated!",
+  "@bizDealUpdated": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDealAdded": "Deal added!",
+  "@bizDealAdded": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDealTitleEG20": "Deal Title (e.g. 20% off on all items)",
+  "@bizDealTitleEG20": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDescriptionOptional": "Description (optional)",
+  "@bizDescriptionOptional": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDealImage": "Deal Image",
+  "@bizDealImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTapToReplaceImage": "Tap to replace image",
+  "@bizTapToReplaceImage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMax2MBRequired": "📦 Max 2MB · Required",
+  "@bizMax2MBRequired": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSelectEndDate": "Select End Date",
+  "@bizSelectEndDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAllYourStoresProductsData": "All your stores, products & data will be permanently removed",
+  "@bizAllYourStoresProductsData": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizINoLongerRunMy": "I no longer run my business",
+  "@bizINoLongerRunMy": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTheAppIsNotWorking": "The app is not working properly for me",
+  "@bizTheAppIsNotWorking": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizOnceYourAccountIsDeleted": "Once your account is deleted, your stores, products, banners and data cannot be retrieved. Signing up again will create a new account.",
+  "@bizOnceYourAccountIsDeleted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizYourMerchantAccountWillBe": "Your merchant account will be marked for deletion. You will be logged out immediately and cannot log in again.\n\nOnce deleted, your stores, products and data cannot be retrieved. Are you absolutely sure?",
+  "@bizYourMerchantAccountWillBe": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizChecking": "Checking…",
+  "@bizChecking": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDiscountApplied2": "Discount applied!",
+  "@bizDiscountApplied2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizChooseALaterEndDate": "Choose a later end date (add at least 1 day)",
+  "@bizChooseALaterEndDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRenewedSuccessfully": "✅ Renewed successfully!",
+  "@bizRenewedSuccessfully": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRenewalSummary": "Renewal Summary",
+  "@bizRenewalSummary": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNewEndDate": "New end date",
+  "@bizNewEndDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizFreeRenewal": "Free renewal",
+  "@bizFreeRenewal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRenewFree": "Renew free",
+  "@bizRenewFree": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRenewed": "Renewed!",
+  "@bizRenewed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizRenewProduct": "Renew Product",
+  "@bizRenewProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizNoEndDate": "No end date",
+  "@bizNoEndDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizChooseHowLongTheProduct": "Choose how long the product stays live.",
+  "@bizChooseHowLongTheProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDaysToAdd": "Days to add",
+  "@bizDaysToAdd": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductAnalytics": "Product Analytics",
+  "@bizProductAnalytics": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizCouldnTLoadAnalytics": "Couldn't load analytics",
+  "@bizCouldnTLoadAnalytics": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPleaseCheckYourConnectionAnd": "Please check your connection and try again.",
+  "@bizPleaseCheckYourConnectionAnd": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPremiumListingAnalytics": "Premium Listing Analytics",
+  "@bizPremiumListingAnalytics": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizViews": "👁️ Views",
+  "@bizViews": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizShares": "🔗 Shares",
+  "@bizShares": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreVisits": "🛒 Store Visits",
+  "@bizStoreVisits": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizLastSeen": "📅 Last Seen",
+  "@bizLastSeen": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreVisitsCustomersWhoVisited": "Store Visits: customers who visited the store",
+  "@bizStoreVisitsCustomersWhoVisited": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizConversionRate": "Conversion Rate",
+  "@bizConversionRate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSimilarProducts": "Similar Products",
+  "@bizSimilarProducts": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPaymentSuccessful": "Payment Successful!",
+  "@bizPaymentSuccessful": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "payment"
+  },
+  "bizYourPurchaseIsNowPending": "Your purchase is now pending admin approval.",
+  "@bizYourPurchaseIsNowPending": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "payment"
+  },
+  "bizAdminWillReviewAndActivate": "Admin will review and activate your purchase within 24 hours.",
+  "@bizAdminWillReviewAndActivate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "payment"
+  },
+  "bizInfluencersAreComingSoon": "Influencers are coming soon ✨",
+  "@bizInfluencersAreComingSoon": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizWeReBringingLocalCreators": "We're bringing local creators and their recommendations to OffrO. Stay tuned!",
+  "@bizWeReBringingLocalCreators": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPeopleShapingTheCity": "People shaping the city",
+  "@bizPeopleShapingTheCity": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizLocalVoices": "Local Voices",
+  "@bizLocalVoices": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPleaseSelectAStarRating": "Please select a star rating first",
+  "@bizPleaseSelectAStarRating": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPleaseLogInToSubmit": "Please log in to submit a review",
+  "@bizPleaseLogInToSubmit": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPleaseWriteAtLeastA": "Please write at least a few words",
+  "@bizPleaseWriteAtLeastA": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizVERIFIEDLOCALVOICE": "VERIFIED LOCAL VOICE",
+  "@bizVERIFIEDLOCALVOICE": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizRating": "Rating",
+  "@bizRating": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizRateThisInfluencer": "Rate this influencer",
+  "@bizRateThisInfluencer": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizShareYourExperienceOptional": "Share your experience (optional)",
+  "@bizShareYourExperienceOptional": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizUpdateReview": "Update Review",
+  "@bizUpdateReview": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizCreatorAccount": "Creator account",
+  "@bizCreatorAccount": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizCREATORWORKSPACE": "CREATOR WORKSPACE",
+  "@bizCREATORWORKSPACE": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizProfileViews": "Profile views",
+  "@bizProfileViews": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSavedBy": "Saved by",
+  "@bizSavedBy": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizYourProfileIsLive": "Your profile is live",
+  "@bizYourProfileIsLive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizYourProfileIsnTLive": "Your profile isn't live yet",
+  "@bizYourProfileIsnTLive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizMerchantsAndCustomersCanDiscover": "Merchants and customers can discover you.",
+  "@bizMerchantsAndCustomersCanDiscover": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizOpenYourProfileToReview": "Open your profile to review and publish it.",
+  "@bizOpenYourProfileToReview": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizMATCHEDFORYOU": "MATCHED FOR YOU",
+  "@bizMATCHEDFORYOU": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizCampaignOpportunities": "Campaign opportunities",
+  "@bizCampaignOpportunities": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizINFLUENCERWORKSPACE": "INFLUENCER WORKSPACE",
+  "@bizINFLUENCERWORKSPACE": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizCreateYourLocalProfile": "Create your local profile.",
+  "@bizCreateYourLocalProfile": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizYouLlNeedAnInfluencer": "You'll need an Influencer profile to use the Influencer module — it's how customers and merchants discover you on OffrO.",
+  "@bizYouLlNeedAnInfluencer": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizAddInfluencerProfile": "+ Add influencer profile",
+  "@bizAddInfluencerProfile": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizNotAdded": "Not added",
+  "@bizNotAdded": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizContinuePublishingPayNow": "Continue Publishing / Pay Now",
+  "@bizContinuePublishingPayNow": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizMyProfile": "My profile",
+  "@bizMyProfile": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizBusinessDetails": "Business Details",
+  "@bizBusinessDetails": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizDisplayName": "Display Name",
+  "@bizDisplayName": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizBio": "Bio",
+  "@bizBio": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSocialPages": "Social Pages",
+  "@bizSocialPages": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPrimarySpecialty": "Primary Specialty",
+  "@bizPrimarySpecialty": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizNoSpecialtySelected": "No specialty selected",
+  "@bizNoSpecialtySelected": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizAccountDetails": "Account Details",
+  "@bizAccountDetails": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizDisable": "Disable",
+  "@bizDisable": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizEnable": "Enable",
+  "@bizEnable": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizHideYourProfileFromCustomers": "Hide your profile from customers",
+  "@bizHideYourProfileFromCustomers": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizMakeYourProfileVisibleAgain": "Make your profile visible again",
+  "@bizMakeYourProfileVisibleAgain": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSwitchToYourCustomerAccount": "Switch to your Customer account",
+  "@bizSwitchToYourCustomerAccount": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizYourProfileIsSavedAs": "Your profile is saved as a draft. Complete the one-time subscription payment from Edit Profile → Save & Publish to make it visible to customers.",
+  "@bizYourProfileIsSavedAs": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPaymentIsBeingProcessedIf": "Payment is being processed. If you completed a payment and this doesn't update, try Save & Publish again.",
+  "@bizPaymentIsBeingProcessedIf": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizYourLastSubscriptionPaymentAttempt": "Your last subscription payment attempt failed. Please try Save & Publish again to complete payment.",
+  "@bizYourLastSubscriptionPaymentAttempt": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizYourProfileIsNotYet": "Your profile is not yet published.",
+  "@bizYourProfileIsNotYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizDeleteInfluencerProfile": "Delete Influencer Profile?",
+  "@bizDeleteInfluencerProfile": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizAreYouSureYouWant": "Are you sure you want to delete your influencer profile? This action cannot be undone.",
+  "@bizAreYouSureYouWant": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizIfYouCreateANew": "If you create a new influencer profile in the future, a new subscription payment will be required.",
+  "@bizIfYouCreateANew": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizDeleteProfile": "Delete Profile",
+  "@bizDeleteProfile": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizREVIEWS": "REVIEWS",
+  "@bizREVIEWS": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizCreatorReviews": "Creator reviews",
+  "@bizCreatorReviews": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizNameIsRequired": "Name is required",
+  "@bizNameIsRequired": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPleaseSelectAState": "Please select a state",
+  "@bizPleaseSelectAState": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPleaseEnterAValid10": "Please enter a valid 10-digit mobile number.",
+  "@bizPleaseEnterAValid10": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizProfileImageIsRequiredTo": "Profile image is required to publish your influencer profile.",
+  "@bizProfileImageIsRequiredTo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizWeCouldnTConfirmYour": "We couldn't confirm your payment. If money was deducted, it will be verified shortly — please try Save & Publish again in a moment.",
+  "@bizWeCouldnTConfirmYour": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizCreatorIdentity": "Creator identity",
+  "@bizCreatorIdentity": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizEditProfile": "Edit profile",
+  "@bizEditProfile": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizAddProfile": "Add profile",
+  "@bizAddProfile": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizRequiredToPublish": "Required to publish",
+  "@bizRequiredToPublish": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizName": "Name *",
+  "@bizName": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizEGPriyaSharma": "e.g. Priya Sharma",
+  "@bizEGPriyaSharma": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSharingTheBestLocalFood": "Sharing the best local food, cafés, shops and great offers around your city.",
+  "@bizSharingTheBestLocalFood": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizState2": "State *",
+  "@bizState2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSelectState": "Select state",
+  "@bizSelectState": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizCity2": "City *",
+  "@bizCity2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSelectStateFirst": "Select state first",
+  "@bizSelectStateFirst": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSelectCity": "Select city",
+  "@bizSelectCity": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizPrimarySpecialtySelectOneOr": "Primary Specialty (select one or more)",
+  "@bizPrimarySpecialtySelectOneOr": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizNoCategoriesAvailable": "No categories available",
+  "@bizNoCategoriesAvailable": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "biz10DigitMobileNumber": "10-digit mobile number",
+  "@biz10DigitMobileNumber": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSocialLinks": "Social Links",
+  "@bizSocialLinks": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizInstagramURL": "Instagram URL",
+  "@bizInstagramURL": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizYouTubeURL": "YouTube URL",
+  "@bizYouTubeURL": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizFacebookURL": "Facebook URL",
+  "@bizFacebookURL": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSaveKeepAsDraft": "Save (keep as draft)",
+  "@bizSaveKeepAsDraft": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSavePublish": "Save & Publish",
+  "@bizSavePublish": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSavePublishPayToPublish": "Save & Publish (Pay to Publish)",
+  "@bizSavePublishPayToPublish": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizNoSubscriptionPaymentIsCurrently": "No subscription payment is currently required to publish your profile.",
+  "@bizNoSubscriptionPaymentIsCurrently": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSubscriptionFee": "Subscription Fee",
+  "@bizSubscriptionFee": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizDiscountCodeOptional": "Discount code (optional)",
+  "@bizDiscountCodeOptional": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizAOneTimePaymentYou": "A one-time payment — you won't be charged again for editing or re-publishing this profile.",
+  "@bizAOneTimePaymentYou": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizEnterADiscountCodeFirst": "Enter a discount code first",
+  "@bizEnterADiscountCodeFirst": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizSelectSpecialties": "Select specialties",
+  "@bizSelectSpecialties": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizCreateBrief": "Create brief",
+  "@bizCreateBrief": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizShareWhatYouNeedAnd": "Share what you need and where.",
+  "@bizShareWhatYouNeedAnd": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizInviteCreators": "Invite creators",
+  "@bizInviteCreators": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizLocalCreatorsInYourCity": "Local creators in your city see it.",
+  "@bizLocalCreatorsInYourCity": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizConfirmMatch": "Confirm match",
+  "@bizConfirmMatch": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizReviewWhoAcceptedAndConnect": "Review who accepted and connect.",
+  "@bizReviewWhoAcceptedAndConnect": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCreator": "Creator",
+  "@bizCreator": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCollaborations": "Collaborations",
+  "@bizCollaborations": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizWorkWithTrustedLocalCreators": "Work with trusted local creators.",
+  "@bizWorkWithTrustedLocalCreators": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCreateOneClearCampaignBrief": "Create one clear campaign brief, review matched creators and confirm a collaboration without managing conversations across multiple apps.",
+  "@bizCreateOneClearCampaignBrief": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizHowItWorks": "How it works",
+  "@bizHowItWorks": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCreateCampaignBrief": "Create campaign brief",
+  "@bizCreateCampaignBrief": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizYourCampaigns": "Your campaigns",
+  "@bizYourCampaigns": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCollaborationWorkspace": "Collaboration workspace",
+  "@bizCollaborationWorkspace": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizNoCampaignsYet": "No campaigns yet",
+  "@bizNoCampaignsYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCreateYourFirstCampaignBrief": "Create your first campaign brief to invite local creators.",
+  "@bizCreateYourFirstCampaignBrief": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizWhenShouldYouUseThis": "When should you use this?",
+  "@bizWhenShouldYouUseThis": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizUseCollaborationsForLaunchesVisits": "Use collaborations for launches, visits and creator content. Regular store updates and discounts belong in Banners or Deals instead.",
+  "@bizUseCollaborationsForLaunchesVisits": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizReviewProposals": "Review proposals",
+  "@bizReviewProposals": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCloseCampaign": "Close campaign?",
+  "@bizCloseCampaign": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCreatorsWillNoLongerBe": "Creators will no longer be able to accept this brief.",
+  "@bizCreatorsWillNoLongerBe": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizKeepOpen": "Keep open",
+  "@bizKeepOpen": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCampaign": "Campaign",
+  "@bizCampaign": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizProposals": "Proposals",
+  "@bizProposals": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCreatorsWhoAccepted": "Creators who accepted",
+  "@bizCreatorsWhoAccepted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizNoProposalsYet": "No proposals yet",
+  "@bizNoProposalsYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCreatorsInYourCityWill": "Creators in your city will appear here once they accept your brief.",
+  "@bizCreatorsInYourCityWill": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizClosing": "Closing…",
+  "@bizClosing": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCloseCampaign2": "Close campaign",
+  "@bizCloseCampaign2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizChatOnWhatsApp": "Chat on WhatsApp",
+  "@bizChatOnWhatsApp": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCouldnTOpenWhatsApp": "Couldn't open WhatsApp.",
+  "@bizCouldnTOpenWhatsApp": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizPleaseSelectAStore2": "Please select a store.",
+  "@bizPleaseSelectAStore2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizEnterACampaignTitleAt": "Enter a campaign title (at least 3 characters).",
+  "@bizEnterACampaignTitleAt": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizSelectACampaignObjective": "Select a campaign objective.",
+  "@bizSelectACampaignObjective": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizDescribeWhatTheCreatorShould": "Describe what the creator should communicate (at least 10 characters).",
+  "@bizDescribeWhatTheCreatorShould": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizSelectTheContentYouNeed": "Select the content you need.",
+  "@bizSelectTheContentYouNeed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizChooseAPublishByDate": "Choose a publish-by date.",
+  "@bizChooseAPublishByDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizChooseAVisitDateFor": "Choose a visit date for the store visit.",
+  "@bizChooseAVisitDateFor": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizVisitDateCanTBe": "Visit date can't be after the publish-by date.",
+  "@bizVisitDateCanTBe": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizBriefPublishedMatchingCreatorsCan": "Brief published. Matching creators can now see it.",
+  "@bizBriefPublishedMatchingCreatorsCan": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCampaignBrief": "Campaign brief",
+  "@bizCampaignBrief": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizAddAndActivateAStore": "Add and activate a store before creating a campaign brief.",
+  "@bizAddAndActivateAStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizSelectStore2": "Select store",
+  "@bizSelectStore2": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCampaignTitle": "Campaign title",
+  "@bizCampaignTitle": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizExampleSeasonalMenuLaunch": "Example: Seasonal menu launch",
+  "@bizExampleSeasonalMenuLaunch": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCampaignObjective": "Campaign objective",
+  "@bizCampaignObjective": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizSelectObjective": "Select objective",
+  "@bizSelectObjective": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizWhatShouldTheCreatorCommunicate": "What should the creator communicate?",
+  "@bizWhatShouldTheCreatorCommunicate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizKeyMessageExperienceAndDetails": "Key message, experience and details they should know...",
+  "@bizKeyMessageExperienceAndDetails": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizRequestedContent": "Requested content",
+  "@bizRequestedContent": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizVisitDate": "Visit date",
+  "@bizVisitDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizSelectDate": "Select date",
+  "@bizSelectDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizPublishBy": "Publish by",
+  "@bizPublishBy": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizPreferredCreatorSpeciality": "Preferred creator speciality",
+  "@bizPreferredCreatorSpeciality": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizSelectSpeciality": "Select speciality",
+  "@bizSelectSpeciality": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizNoPaymentProcessing": "No payment processing",
+  "@bizNoPaymentProcessing": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizOffrOConnectsYouWithCreators": "OffrO connects you with creators. Any compensation is agreed directly between you and the creator.",
+  "@bizOffrOConnectsYouWithCreators": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizPublishing": "Publishing…",
+  "@bizPublishing": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizPublishBrief": "Publish brief",
+  "@bizPublishBrief": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizMatchedLocally": "Matched locally",
+  "@bizMatchedLocally": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizReviewCollaborationRequestsFromReleva": "Review collaboration requests from relevant merchants in your city.",
+  "@bizReviewCollaborationRequestsFromReleva": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizNoCollaborationRequestsYet": "No collaboration requests yet",
+  "@bizNoCollaborationRequestsYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizRequestsFromMerchantsInYour": "Requests from merchants in your city will appear here.",
+  "@bizRequestsFromMerchantsInYour": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizAccepted": "Accepted",
+  "@bizAccepted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizDeclined": "Declined",
+  "@bizDeclined": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizNewCollaborationRequest": "New collaboration request",
+  "@bizNewCollaborationRequest": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizViewBrief": "View brief",
+  "@bizViewBrief": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizNoCampaignRequestsYet": "No campaign requests yet",
+  "@bizNoCampaignRequestsYet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizNewBriefsFromMerchantsIn": "New briefs from merchants in your city will appear here.",
+  "@bizNewBriefsFromMerchantsIn": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCollaborationAccepted": "Collaboration accepted.",
+  "@bizCollaborationAccepted": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizRequestDeclined": "Request declined.",
+  "@bizRequestDeclined": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCollaborationRequest": "Collaboration request",
+  "@bizCollaborationRequest": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizBrief": "Brief",
+  "@bizBrief": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizCompleteYourProfileSubscriptionTo": "Complete your profile subscription to accept collaborations.",
+  "@bizCompleteYourProfileSubscriptionTo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizObjective": "Objective",
+  "@bizObjective": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizMessage": "Message",
+  "@bizMessage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizPreferredSpeciality": "Preferred speciality",
+  "@bizPreferredSpeciality": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizThisCollaborationIsForPromotion": "This collaboration is for promotion on your Instagram. There is no in-app chat.",
+  "@bizThisCollaborationIsForPromotion": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizYouAcceptedThisCollaboration": "You accepted this collaboration",
+  "@bizYouAcceptedThisCollaboration": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizTheMerchantSContactNumber": "The merchant's contact number is not available.",
+  "@bizTheMerchantSContactNumber": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizContactTheMerchantToPlan": "Contact the merchant to plan your visit:",
+  "@bizContactTheMerchantToPlan": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizThisRequestIsNoLonger": "This request is no longer open.",
+  "@bizThisRequestIsNoLonger": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizPleaseWait": "Please wait…",
+  "@bizPleaseWait": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizAcceptCollaboration": "Accept collaboration",
+  "@bizAcceptCollaboration": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizDecline": "Decline",
+  "@bizDecline": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "collab"
+  },
+  "bizFreeSlotsUsedOf": "{used}/{limit} free slots used",
+  "@bizFreeSlotsUsedOf": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "bizWelcomeBackName": "Welcome back, {name}",
+  "@bizWelcomeBackName": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bizBannerSubmittedMsg": "✅ Banner submitted! {message}",
+  "@bizBannerSubmittedMsg": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "bizBannerFallbackDeal": "If this deal is later removed, the banner opens the store instead.",
+  "@bizBannerFallbackDeal": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannerFallbackProduct": "If this product is later removed, the banner opens the store instead.",
+  "@bizBannerFallbackProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPaymentFailedMsg": "Payment failed: {error}",
+  "@bizPaymentFailedMsg": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bizToggleFailed": "Toggle failed: {error}",
+  "@bizToggleFailed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bizFreeProductSlotsUsed": "{used} / {limit} free product slots used",
+  "@bizFreeProductSlotsUsed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "bizAdditionalProductsCharged": "Additional products are charged at {price} per day of validity.",
+  "@bizAdditionalProductsCharged": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDeleteProductBody": "\"{title}\" will be permanently removed and cannot be reactivated. Any payment already made for this product will not be refunded.",
+  "@bizDeleteProductBody": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bizThisProduct": "This product",
+  "@bizThisProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDeleteError": "Error deleting: {error}",
+  "@bizDeleteError": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bizCodeAppliedPct": "✅ Code applied — {value}% off!",
+  "@bizCodeAppliedPct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "bizCodeAppliedAmt": "✅ Code applied — {value} off!",
+  "@bizCodeAppliedAmt": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "bizMaxValidity": "Maximum validity is {days} days",
+  "@bizMaxValidity": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "bizProductSubmittedMsg": "✅ Product submitted! {message}",
+  "@bizProductSubmittedMsg": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "bizPaymentErrorMsg": "Payment error: {error}",
+  "@bizPaymentErrorMsg": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bizCouldNotOpenPayment": "Could not open payment. Please try again.",
+  "@bizCouldNotOpenPayment": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizMaxDays": "Maximum {days} days",
+  "@bizMaxDays": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "bizFreeSlotsRemaining": "You have {remaining} of {limit} free product slots remaining.",
+  "@bizFreeSlotsRemaining": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "bizFreeSlotsAllUsed": "You have used all {limit} free product slots.\nPrice is {price} per day + GST for the days you choose.",
+  "@bizFreeSlotsAllUsed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bizLocationUpdatedTo": "Location updated to {city}",
+  "@bizLocationUpdatedTo": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "bizCouldNotGetLocation": "Could not get location: {error}",
+  "@bizCouldNotGetLocation": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bizLocationPermissionNeeded": "Location permission is required for current location. Allow it and try again.",
+  "@bizLocationPermissionNeeded": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizSetStoreLocationFirst": "Please set the store's location using \"Use Current Location\" or a Google Maps link before creating the store.",
+  "@bizSetStoreLocationFirst": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoreLocationIncomplete": "The store location looks incomplete. Use \"Use Current Location\" or a Google Maps link to set a valid location.",
+  "@bizStoreLocationIncomplete": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPaymentCancelledOrFailed": "Payment cancelled or failed: {error}",
+  "@bizPaymentCancelledOrFailed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bizExternalWallet": "External wallet: {name}",
+  "@bizExternalWallet": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDiscountAppliedPct": "✅ {value}% discount applied!",
+  "@bizDiscountAppliedPct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDiscountAppliedAmt": "✅ {value} discount applied!",
+  "@bizDiscountAppliedAmt": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "bizSubmittedPayRep": "✅  Your subscription request has been submitted.\n\nPlease pay the amount to your Offro representative.\nThe admin will activate your store once payment is confirmed.",
+  "@bizSubmittedPayRep": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEndDateExceedsStore": "End date cannot exceed store expiry ({date})",
+  "@bizEndDateExceedsStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizCurrentEndDate": "Current end date: {date}",
+  "@bizCurrentEndDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizFreeSlotAvailable": "A free product slot is available ({used} of {limit} in use), so this renewal is free.",
+  "@bizFreeSlotAvailable": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "bizAllFreeSlotsUsedRenew": "You are using all {limit} free product slots. Renewing costs {price} per day added + GST.",
+  "@bizAllFreeSlotsUsedRenew": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bizViewersVisitedStore": "{pct}% of viewers visited the store (tapped Sold by)",
+  "@bizViewersVisitedStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "bizProductsExpiringOne": "1 product expiring soon — tap to renew",
+  "@bizProductsExpiringOne": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizProductsExpiringMany": "{n} products expiring soon — tap to renew",
+  "@bizProductsExpiringMany": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizMoreFromStore": "More from {store}",
+  "@bizMoreFromStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "bizThisStore": "this store",
+  "@bizThisStore": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPurchasePendingNamed": "Your \"{store}\" purchase is now pending admin approval.",
+  "@bizPurchasePendingNamed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "bizNoInfluencersInCity": "No influencers available in {city} yet",
+  "@bizNoInfluencersInCity": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "bizSeeAllCount": "See all ({count})",
+  "@bizSeeAllCount": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bizReviewsFor": "Reviews for {name}",
+  "@bizReviewsFor": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bizPublishByDate": "Publish by {date}",
+  "@bizPublishByDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizSeeAllRequests": "See all {count} requests",
+  "@bizSeeAllRequests": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDeclinedCanAccept": "You declined this request. You can still accept it while it is open.",
+  "@bizDeclinedCanAccept": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizDeclinedRequest": "You declined this request.",
+  "@bizDeclinedRequest": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "errPayNoMessage": "Payment could not be completed. Please try again.",
+  "@errPayNoMessage": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "errPayGeneric": "We couldn't complete your payment. Please try again.",
+  "@errPayGeneric": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "errPayCancelled": "Payment cancelled. You haven't been charged. You can try again whenever you're ready.",
+  "@errPayCancelled": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "errPayPending": "We haven't received confirmation of your payment yet. Please check again shortly before paying a second time.",
+  "@errPayPending": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "errPayNetwork": "Payment couldn't be completed because of a connection problem. Please check your internet and try again.",
+  "@errPayNetwork": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizStoresActiveOne": "1 Store • {active} Active",
+  "@bizStoresActiveOne": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "bizStoresActiveMany": "{count} Stores • {active} Active",
+  "@bizStoresActiveMany": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "bizNLive": "{n} Live",
+  "@bizNLive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizNPending": "{n} Pending",
+  "@bizNPending": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizSubmittedWord": "Submitted",
+  "@bizSubmittedWord": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannersStatusOne": "1 Banner • {status}",
+  "@bizBannersStatusOne": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "bizBannersStatusMany": "{count} Banners • {status}",
+  "@bizBannersStatusMany": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "bizNDays": "{n} Days",
+  "@bizNDays": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizStartEndRange": "Start: {from}   →   End: {end}",
+  "@bizStartEndRange": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bizFromDateLabel": "From: {date}",
+  "@bizFromDateLabel": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizUntilDateLabel": "Until: {date}",
+  "@bizUntilDateLabel": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizInvoiceColon": "Invoice: {no}",
+  "@bizInvoiceColon": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "bizPerDayPrice": "{amount}/day",
+  "@bizPerDayPrice": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bizGstPct": "GST ({pct}%)",
+  "@bizGstPct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "bizPayAmount": "Pay {amount}",
+  "@bizPayAmount": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bizPricePerDayTimesDays": "{price}/day × {days} days",
+  "@bizPricePerDayTimesDays": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDiscountTotalPct": "−{amount} ({pct}%) off  →  Total: {total}",
+  "@bizDiscountTotalPct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDiscountTotalAmt": "−{amount} off  →  Total: {total}",
+  "@bizDiscountTotalAmt": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "bizResultOne": "1 result",
+  "@bizResultOne": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizResultMany": "{n} results",
+  "@bizResultMany": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizExpiredOn": "Expired {date}",
+  "@bizExpiredOn": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizExpiresOn": "Expires {date}",
+  "@bizExpiresOn": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizErrorColon": "Error: {error}",
+  "@bizErrorColon": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDayTimesPriceOne": "{days} day × {price}/day",
+  "@bizDayTimesPriceOne": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDayTimesPriceMany": "{days} days × {price}/day",
+  "@bizDayTimesPriceMany": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bizFailedColon": "Failed: {error}",
+  "@bizFailedColon": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDealCountOne": "1 Deal",
+  "@bizDealCountOne": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDealCountMany": "{n} Deals",
+  "@bizDealCountMany": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizPricePlusGst": "{price} + {pct}% {tax}",
+  "@bizPricePlusGst": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "bizPlanPeriodLine": "Plan: {plan}  •  {from} – {end}",
+  "@bizPlanPeriodLine": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bizBaseGstLine": "Base: {base}  {tax}: {gst}",
+  "@bizBaseGstLine": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "gst": {
+        "type": "String"
+      },
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDiscountCodeLine": "Discount ({code}): −{amount}",
+  "@bizDiscountCodeLine": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bizBannerTitleLine": "Banner: {title}",
+  "@bizBannerTitleLine": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bizProductTitleLine": "Product: {title}",
+  "@bizProductTitleLine": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bizUntitledWord": "Untitled",
+  "@bizUntitledWord": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizEndsOn": "Ends {date}",
+  "@bizEndsOn": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizDeleteDealNamed": "Delete \"{title}\"?",
+  "@bizDeleteDealNamed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bizMaxDateLine": "Max: {date}",
+  "@bizMaxDateLine": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizRenewAmount": "Renew · {amount}",
+  "@bizRenewAmount": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bizCodeAppliedNamed": "Code '{code}' applied",
+  "@bizCodeAppliedNamed": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "bizNActive": "{n} active",
+  "@bizNActive": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizVisitOn": "Visit {date}",
+  "@bizVisitOn": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizCallPhone": "Call {phone}",
+  "@bizCallPhone": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "bizAllProducts": "All Products",
+  "@bizAllProducts": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAllStores": "All Stores",
+  "@bizAllStores": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBannersTab": "Banners",
+  "@bizBannersTab": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizPaymentsTab": "Payments",
+  "@bizPaymentsTab": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizAdditionalProduct": "Additional product",
+  "@bizAdditionalProduct": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizBillingSubscriptions": "Billing & subscriptions",
+  "@bizBillingSubscriptions": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizTillDate": "Till: {date}",
+  "@bizTillDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizExpDate": "Exp: {date}",
+  "@bizExpDate": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bizOneDayWord": "1 day",
+  "@bizOneDayWord": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant"
+  },
+  "bizDaysCountWord": "{n} days",
+  "@bizDaysCountWord": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "merchant",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizProposalOne": "1 proposal",
+  "@bizProposalOne": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizProposalMany": "{n} proposals",
+  "@bizProposalMany": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bizInfluencerSubscription": "Influencer Subscription",
+  "@bizInfluencerSubscription": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "bizOffrOInfluencer": "OffrO Influencer",
+  "@bizOffrOInfluencer": {
+    "description": "Merchant/Influencer text",
+    "x-screen": "influencer"
+  },
+  "authEnterOtp4": "Enter 4-digit OTP",
+  "@authEnterOtp4": {
+    "description": "OTP screen: shown when fewer than 4 digits were entered",
+    "x-screen": "login"
+  },
+  "authOtpIncorrect": "Incorrect OTP. Please try again.",
+  "@authOtpIncorrect": {
+    "description": "OTP screen: wrong code (used when the server gives no message)",
+    "x-screen": "login"
+  },
+  "authOtpVerifyFailed": "Unable to verify OTP right now. Please try again.",
+  "@authOtpVerifyFailed": {
+    "description": "OTP screen: verification failed for a technical reason",
+    "x-screen": "login"
+  },
+  "authCodeSentSms": "Code sent by SMS.",
+  "@authCodeSentSms": {
+    "description": "OTP screen: the code was sent by SMS instead",
+    "x-screen": "login"
+  },
+  "authOtpResent": "OTP resent successfully.",
+  "@authOtpResent": {
+    "description": "OTP screen: code sent again",
+    "x-screen": "login"
+  },
+  "authResendFailed": "Resend failed.",
+  "@authResendFailed": {
+    "description": "OTP screen: resend failed (no server message)",
+    "x-screen": "login"
+  },
+  "authOtpResendFailed": "Unable to resend OTP right now. Please try again.",
+  "@authOtpResendFailed": {
+    "description": "OTP screen: resend failed for a technical reason",
+    "x-screen": "login"
+  },
+  "authSettingUpAccount": "Setting up your account...",
+  "@authSettingUpAccount": {
+    "description": "Shown while the account is prepared after login",
+    "x-screen": "login"
+  },
+  "authPreparingDashboard": "Preparing your business dashboard{dots}",
+  "@authPreparingDashboard": {
+    "description": "Merchant login splash; {dots} is an animated '...' that must stay at the end",
+    "x-screen": "login",
+    "placeholders": {
+      "dots": {
+        "type": "String"
+      }
+    }
+  },
+  "authLoadingBusinessData": "Loading stores, products and activity...",
+  "@authLoadingBusinessData": {
+    "description": "Merchant login splash, second line",
+    "x-screen": "login"
+  },
+  "authEnterYourName": "Enter your name",
+  "@authEnterYourName": {
+    "description": "Registration: name missing",
+    "x-screen": "login"
+  },
+  "authAcceptTermsRequired": "Please tick the box to accept the Terms & Conditions and Privacy Policy and consent to WhatsApp updates from OffrO, to continue",
+  "@authAcceptTermsRequired": {
+    "description": "Registration: the consent checkbox is not ticked",
+    "x-screen": "login"
+  },
+  "authAlreadyRegistered": "This number is already registered. Please login.",
+  "@authAlreadyRegistered": {
+    "description": "Registration: number already has an account",
+    "x-screen": "login"
+  },
+  "authNotRegistered": "Number not registered. Please register first.",
+  "@authNotRegistered": {
+    "description": "Login: number has no account",
+    "x-screen": "login"
+  },
+  "authOtpSendFailed": "Unable to send OTP right now. Please try again.",
+  "@authOtpSendFailed": {
+    "description": "Login: the code could not be sent",
+    "x-screen": "login"
+  },
+  "authLoginFailed": "Login failed — please try again.",
+  "@authLoginFailed": {
+    "description": "Login: generic failure",
+    "x-screen": "login"
+  },
+  "authAgreeTo": "I agree to the",
+  "@authAgreeTo": {
+    "description": "Consent line, start: 'I agree to the [Terms & Conditions] and [Privacy Policy] and consent ...' (spaces are added in code)",
+    "x-screen": "login"
+  },
+  "authAnd": "and",
+  "@authAnd": {
+    "description": "Consent line, joins the two links",
+    "x-screen": "login"
+  },
+  "authConsentWhatsApp": "and consent to receive updates and promotional messages from OffrO via WhatsApp.",
+  "@authConsentWhatsApp": {
+    "description": "Consent line, end",
+    "x-screen": "login"
+  },
+  "authMerchantTermsTitle": "Merchant Terms & Conditions",
+  "@authMerchantTermsTitle": {
+    "description": "Merchant terms dialog title",
+    "x-screen": "login"
+  },
+  "authMerchantTermsEmpty": "Merchant terms and conditions will be posted here.",
+  "@authMerchantTermsEmpty": {
+    "description": "Merchant terms dialog: shown while the server has no text",
+    "x-screen": "login"
+  },
+  "authAgreeMerchantTerms": "I agree to the Merchant Terms",
+  "@authAgreeMerchantTerms": {
+    "description": "Merchant terms dialog checkbox",
+    "x-screen": "login"
+  },
+  "authAcceptContinue": "Accept & Continue",
+  "@authAcceptContinue": {
+    "description": "Merchant terms dialog button",
+    "x-screen": "login"
+  },
+  "phoneEnterNumber": "Enter your mobile number",
+  "@phoneEnterNumber": {
+    "description": "Phone field validation",
+    "x-screen": "phone"
+  },
+  "phoneInvalid10": "Enter a valid 10-digit mobile number",
+  "@phoneInvalid10": {
+    "description": "Phone field validation for India",
+    "x-screen": "phone"
+  },
+  "phoneInvalidCountry": "Enter a valid {country} mobile number",
+  "@phoneInvalidCountry": {
+    "description": "Phone field validation; {country} is the country name",
+    "x-screen": "phone",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "countryNameIN": "India",
+  "@countryNameIN": {
+    "description": "Country name in the country picker",
+    "x-screen": "phone"
+  },
+  "countryNameJO": "Jordan",
+  "@countryNameJO": {
+    "description": "Country name in the country picker",
+    "x-screen": "phone"
+  },
+  "countryNameNP": "Nepal",
+  "@countryNameNP": {
+    "description": "Country name in the country picker",
+    "x-screen": "phone"
+  },
+  "countryNamePH": "Philippines",
+  "@countryNamePH": {
+    "description": "Country name in the country picker",
+    "x-screen": "phone"
+  },
+  "countryNameSA": "Saudi Arabia",
+  "@countryNameSA": {
+    "description": "Country name in the country picker",
+    "x-screen": "phone"
+  },
+  "locGateTitle": "Allow location access",
+  "@locGateTitle": {
+    "description": "Location gate title",
+    "x-screen": "location"
+  },
+  "locGateBody": "OffrO needs your location to show nearby and relevant content.",
+  "@locGateBody": {
+    "description": "Location gate explanation",
+    "x-screen": "location"
+  },
+  "locGateBlockedMsg": "Location permission is turned off for OffrO. You can allow it in app settings, or choose your city manually.",
+  "@locGateBlockedMsg": {
+    "description": "Location gate: permission blocked for good",
+    "x-screen": "location"
+  },
+  "locGateServiceOffMsg": "Your device's location services are off. Turn them on, or choose your city manually.",
+  "@locGateServiceOffMsg": {
+    "description": "Location gate: device location is off",
+    "x-screen": "location"
+  },
+  "locGateDeniedMsg": "Location permission wasn't allowed. You can still choose your city manually.",
+  "@locGateDeniedMsg": {
+    "description": "Location gate: permission not allowed",
+    "x-screen": "location"
+  },
+  "locGateOpenSettings": "Open app settings",
+  "@locGateOpenSettings": {
+    "description": "Location gate button",
+    "x-screen": "location"
+  },
+  "locGateAllow": "Allow location",
+  "@locGateAllow": {
+    "description": "Location gate main button",
+    "x-screen": "location"
+  },
+  "locGateChooseManually": "Choose city manually",
+  "@locGateChooseManually": {
+    "description": "Location gate secondary button",
+    "x-screen": "location"
+  },
+  "locCardChecking": "Checking location…",
+  "@locCardChecking": {
+    "description": "Location card title while checking",
+    "x-screen": "location"
+  },
+  "locCardServicesOff": "Location services are off",
+  "@locCardServicesOff": {
+    "description": "Location card title",
+    "x-screen": "location"
+  },
+  "locCardServicesOffSub": "Turn on your device location to see places near you",
+  "@locCardServicesOffSub": {
+    "description": "Location card subtitle",
+    "x-screen": "location"
+  },
+  "locCardEnablePerm": "Enable location permissions",
+  "@locCardEnablePerm": {
+    "description": "Location card title",
+    "x-screen": "location"
+  },
+  "locCardEnablePermSub": "for more relevant suggestions near you",
+  "@locCardEnablePermSub": {
+    "description": "Location card subtitle",
+    "x-screen": "location"
+  },
+  "locCardBlocked": "Location permission is blocked",
+  "@locCardBlocked": {
+    "description": "Location card title",
+    "x-screen": "location"
+  },
+  "locCardBlockedSub": "Allow location for OffrO in app settings",
+  "@locCardBlockedSub": {
+    "description": "Location card subtitle",
+    "x-screen": "location"
+  },
+  "locCardDetecting": "Detecting your location…",
+  "@locCardDetecting": {
+    "description": "Location card subtitle while detecting",
+    "x-screen": "location"
+  },
+  "locCardTapRetry": "{error} Tap to retry.",
+  "@locCardTapRetry": {
+    "description": "Location card: {error} is a message, then a retry hint",
+    "x-screen": "location",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "splashTagline": "Discover · Save · Earn",
+  "@splashTagline": {
+    "description": "Tagline under the logo",
+    "x-screen": "splash"
+  },
+  "commonBack": "Back",
+  "@commonBack": {
+    "description": "Accessible label of the back button",
+    "x-screen": "common"
+  },
+  "stateErrorTitle": "Couldn't load this",
+  "@stateErrorTitle": {
+    "description": "Default title of the shared error state",
+    "x-screen": "common"
+  },
+  "stateErrorMessage": "Check your connection and try again.",
+  "@stateErrorMessage": {
+    "description": "Default message of the shared error state",
+    "x-screen": "common"
+  },
+  "notifDiagTitle": "Notification Diagnostics",
+  "@notifDiagTitle": {
+    "description": "Developer notification diagnostics screens: app bar title",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagRegStatusTitle": "FCM Registration Status",
+  "@notifDiagRegStatusTitle": {
+    "description": "Developer notification log: heading of the FCM registration status panel",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagCopy": "Copy",
+  "@notifDiagCopy": {
+    "description": "Developer notification diagnostics: copy button",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagRecheck": "Re-check",
+  "@notifDiagRecheck": {
+    "description": "Developer notification log: button that re-runs the registration check",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagTokenCopied": "FCM token copied",
+  "@notifDiagTokenCopied": {
+    "description": "Developer notification log: snackbar after copying the FCM token",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagCopiedToClipboard": "Diagnostics copied to clipboard",
+  "@notifDiagCopiedToClipboard": {
+    "description": "Developer notification diagnostics: snackbar after copying the report",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagClear": "Clear",
+  "@notifDiagClear": {
+    "description": "Developer notification log: clear button and dialog confirm action",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagClearLogTitle": "Clear Log?",
+  "@notifDiagClearLogTitle": {
+    "description": "Developer notification log: clear confirmation dialog title",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagClearLogBody": "This will remove all notification event entries.",
+  "@notifDiagClearLogBody": {
+    "description": "Developer notification log: clear confirmation dialog body",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagEmptyTitle": "No events logged yet",
+  "@notifDiagEmptyTitle": {
+    "description": "Developer notification log: empty state title",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagEmptyHint": "Send a notification and check back\nto see which handlers fired",
+  "@notifDiagEmptyHint": {
+    "description": "Developer notification log: empty state hint (contains a line break)",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagRefresh": "Refresh",
+  "@notifDiagRefresh": {
+    "description": "Developer notification diagnostics: refresh button",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagChecking": "Checking...",
+  "@notifDiagChecking": {
+    "description": "Developer notification diagnostics: refresh button label while running",
+    "x-screen": "notifDiag"
+  },
+  "notifDiagSecondsAgo": "{n}s ago",
+  "@notifDiagSecondsAgo": {
+    "description": "Developer notification log: relative time under one minute; {n} is a whole number of seconds",
+    "x-screen": "notifDiag",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
+}

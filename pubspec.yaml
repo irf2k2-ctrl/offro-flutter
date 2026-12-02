@@ -2,13 +2,17 @@ name: offro_user
 description: Offro - Smart Savings Nearby
 
 publish_to: 'none'
-version: 1.0.9+58
+version: 1.1.1+68
+
 environment:
   sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any   # version is pinned by flutter_localizations
 
   # HTTP
   http: ^1.1.0
@@ -61,6 +65,10 @@ dependencies:
 
   # Sharing
   path_provider: ^2.1.2
+  smart_auth: 3.2.0
+
+  # Phone validation (Phase E): libphonenumber metadata in pure Dart, used for per-country mobile validation on the client
+  phone_numbers_parser: ^9.0.25
 
 dev_dependencies:
   flutter_test:
@@ -69,6 +77,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true   # l10n.yaml: generates lib/l10n/gen from lib/l10n/*.arb
 
   # OffrO design-system fonts (bundled locally - no runtime font download).
   fonts:
@@ -81,6 +90,17 @@ flutter:
         - asset: assets/fonts/Manrope-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+    # Arabic glyphs (Manrope has none). Used as a fallback font, so Latin text is unchanged. SIL OFL 1.1: assets/fonts/NotoSansArabic-OFL.txt
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansArabic-Bold.ttf
           weight: 700
     - family: Lora
       fonts:
@@ -95,3 +115,4 @@ flutter:
     - assets/
     - assets/onboarding/
     - assets/offers/
+

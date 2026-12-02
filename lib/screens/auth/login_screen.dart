@@ -4,36 +4,234 @@
 // Single session, single token. Role is selected post-OTP.
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform, visibleForTesting;
+import 'package:smart_auth/smart_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:sendotp_flutter_sdk/sendotp_flutter_sdk.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/api_service.dart';
+import '../../core/services/otp_proof.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/services/prefs_service.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../../core/services/prefs_service.dart';
 import '../../core/utils/navigation.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/l10n/language_policy.dart';
+import '../../core/l10n/language_sheet.dart';
 import '../../core/design/design.dart' show OffroColors, OffroShadows, OffroText, OffroRadii, OffroIcon, OffroIcons, OffroIconData;
+// STAGING-ONLY MSG91 probe (inactive unless OTP_TOKEN_PROBE=true + debug + exact Staging host)
+import '../../core/services/otp_probe_store.dart';
+import '../../core/phone/phone_country.dart';
+import '../../core/phone/country_picker_sheet.dart';
+import '../../core/phone/phone_input.dart';
+import '../../core/phone/device_country.dart';
+import '../../core/services/staging_gate.dart';
+import 'otp_probe_results_screen.dart';
+import 'login_layout.dart';
 
 // ── MSG91 Widget credentials ─────────────────────────────────────────────────
 const _kWidgetId  = '36656f6a786e313430373338';
 const _kTokenAuth = '516819TuGI7seX6a06f51cP1';
 
 // ══════════════════════════════════════════════════════════════════════════════
+// SMS USER CONSENT (Android) — OTP autofill helper
+//
+// Uses smart_auth 3.2.0 `getSmsWithUserConsentApi` (Google SMS User Consent API):
+//  • NO READ_SMS / RECEIVE_SMS permission is needed or declared;
+//  • Android shows its own "Allow OffrO to read this message?" dialog for the
+//    single incoming message; only if the user taps Allow does the app get it;
+//  • it autofills the boxes only. The code is still verified by MSG91
+//    (OTPWidget.verifyOTP) exactly like a hand-typed code.
+// Only one listener exists at a time: starting a new one, or cancel(), makes any
+// earlier result resolve to null (generation counter), so a stale SMS can never
+// be applied. Every failure path (declined, timeout, unsupported platform,
+// plugin error) resolves to null and leaves manual entry untouched.
+// The SMS text / code is never logged.
+// ══════════════════════════════════════════════════════════════════════════════
+final RegExp _kFourDigitToken = RegExp(r'(?<!\d)\d{4}(?!\d)');
+
+/// Exactly four digits, or null. Looks only at stand-alone 4-digit numbers in
+/// [sms]; if there are several different ones (ambiguous) it returns null
+/// instead of guessing. If [sms] is unavailable, falls back to [code] only when
+/// it is itself exactly four digits.
+String? extractFourDigitOtp({String? code, String? sms}) {
+  if (sms != null && sms.isNotEmpty) {
+    final found = _kFourDigitToken.allMatches(sms).map((m) => m.group(0)!).toSet();
+    return found.length == 1 ? found.first : null;
+  }
+  final c = code?.trim();
+  return (c != null && RegExp(r'^\d{4}$').hasMatch(c)) ? c : null;
+}
+
+/// A started SMS User Consent listening session. [code] completes with a valid
+/// 4-digit code, or null (declined / timeout / cancelled / superseded /
+/// unsupported / error). Never throws.
+class SmsConsentSession {
+  const SmsConsentSession._(this.code);
+  final Future<String?> code;
+}
+
+/// Thin seam over smart_auth so the sequencing logic can be tested with a fake.
+abstract class SmsConsentNative {
+  /// Removes the native SMS User Consent listener (no-op when none). Never throws.
+  Future<void> removeListener();
+  /// Issues the SMS User Consent request immediately and completes with a valid
+  /// 4-digit code, or null (declined / timeout / error). Never throws.
+  Future<String?> waitForCode();
+}
+
+class _SmartAuthNative implements SmsConsentNative {
+  const _SmartAuthNative();
+
+  /// Bounded (2 s) so a misbehaving plugin cannot stall the queue for long.
+  @override
+  Future<void> removeListener() async {
+    try {
+      await SmartAuth.instance.removeUserConsentApiListener().timeout(const Duration(seconds: 2));
+    } catch (_) {/* nothing to remove, or timed out */}
+  }
+
+  // The first statement runs synchronously: the native request is issued before
+  // this method returns its (pending) future.
+  @override
+  Future<String?> waitForCode() async {
+    try {
+      final res = await SmartAuth.instance.getSmsWithUserConsentApi(
+        matcher: r'(?<!\d)\d{4}(?!\d)',
+      );
+      if (res.isCanceled || !res.hasData) return null; // dialog dismissed, timeout or error
+      final sms = res.requireData;
+      return extractFourDigitOtp(code: sms.code, sms: sms.sms);
+    } catch (e) {
+      debugPrint('[OffrO] SMS consent unavailable: ${e.runtimeType}'); // type only, never content
+      return null;
+    }
+  }
+}
+
+class SmsConsentOtp {
+  SmsConsentOtp._();
+  static int _gen = 0;
+  static SmsConsentNative _native = const _SmartAuthNative();
+
+  /// Test hook: substitute the native layer (null restores the real one).
+  static set debugNative(SmsConsentNative? n) => _native = n ?? const _SmartAuthNative();
+
+  static bool get _supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  // ALL native listener operations (remove / register) run through this queue, one at a
+  // time, in call order. An older removal can therefore never finish after a newer
+  // listener has been registered, and two removals never overlap. The queue only waits
+  // for the REMOVE and the issuing of the request - never for the SMS itself.
+  static Future<void> _tail = Future<void>.value();
+  static Future<T> _serial<T>(Future<T> Function() op) {
+    final result = _tail.then((_) => op());
+    _tail = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  static SmsConsentSession _none() => SmsConsentSession._(Future<String?>.value(null));
+
+  /// Deterministic (re)start. Completes only AFTER the previous native listener has been
+  /// removed and the new SMS User Consent request has been issued, so callers can `await`
+  /// it and only then request the OTP. A session that was superseded by a later start()
+  /// or cancel() - before its turn in the queue or while it was removing - never registers
+  /// and its [SmsConsentSession.code] resolves to null.
+  static Future<SmsConsentSession> start() {
+    if (!_supported) return Future<SmsConsentSession>.value(_none());
+    final gen = ++_gen;
+    return _serial<SmsConsentSession>(() async {
+      if (gen != _gen) return _none();            // superseded before its turn: touches nothing
+      await _native.removeListener();             // 1) previous listener fully removed
+      if (gen != _gen) return _none();            // superseded/cancelled meanwhile: must not register
+      return SmsConsentSession._(_wait(gen));     // 2) only now register the new listener
+    });
+  }
+
+  /// Stops listening: pending/queued sessions resolve to null and the native listener
+  /// is removed (queued after any operation already in progress).
+  static Future<void> cancel() {
+    _gen++;
+    if (!_supported) return Future<void>.value();
+    return _serial<void>(() => _native.removeListener());
+  }
+
+  static Future<String?> _wait(int gen) async {
+    final code = await _native.waitForCode();
+    return gen == _gen ? code : null;             // cancelled or superseded meanwhile
+  }
+}
+
+enum SmsGateAction { apply, hold, drop }
+
+/// Pure decision logic for an incoming SMS code (no Flutter, unit-testable).
+///  • one result is used at most once per listener generation (duplicate protection);
+///  • a result from an older/cancelled listener is dropped;
+///  • while a verification is already running the result is dropped;
+///  • while a resend is in flight the result is HELD and applied when the resend finishes.
+class SmsAutofillGate {
+  int _gen = 0;
+  int _usedGen = 0;
+  String? _held;
+
+  /// A new listener starts (first send or resend): returns its generation.
+  int begin() { _held = null; return ++_gen; }
+
+  /// Cancel / dispose: nothing from earlier listeners may be applied any more.
+  void invalidate() { _held = null; _gen++; }
+
+  SmsGateAction onResult(int gen, String? code, {required bool verifying, required bool resending}) {
+    if (gen != _gen || _usedGen == gen) return SmsGateAction.drop;
+    if (code == null || !RegExp(r'^\d{4}$').hasMatch(code)) return SmsGateAction.drop;
+    if (verifying) return SmsGateAction.drop;
+    _usedGen = gen;
+    if (resending) { _held = code; return SmsGateAction.hold; }
+    return SmsGateAction.apply;
+  }
+
+  /// Returns (once) a code that was held during a resend.
+  String? takeHeld() { final c = _held; _held = null; return c; }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
 // OTP SCREEN  (dark gradient — unchanged design)
 // ══════════════════════════════════════════════════════════════════════════════
+/// MSG91 retry channel for SMS (from the MSG91 OTP widget documentation).
+const int kMsg91SmsRetryChannel = 11;
+
+/// Body for OTPWidget.retryOTP. The normal Resend sends only the request id (unchanged); the SMS fallback adds retryChannel 11.
+Map<String, dynamic> otpRetryBody(String reqId, {bool smsFallback = false}) =>
+    {'reqId': reqId, if (smsFallback) 'retryChannel': kMsg91SmsRetryChannel};
+
+/// "Send code by SMS instead" is offered for the supported NON-India countries only. India (SMS already) and an unknown
+/// country keep the screen exactly as it was.
+bool showSmsFallback(String? countryIso) {
+  final iso = (countryIso ?? '').trim().toUpperCase();
+  return iso.isNotEmpty && iso != 'IN' && phoneCountryByIso(iso) != null;
+}
+
 class OtpScreen extends StatefulWidget {
   final String phone;
   final String reqId;
   final Future<void> Function() onVerified;
+  /// Pending SMS User Consent result, started by LoginScreen BEFORE sendOTP.
+  /// Null on platforms/paths without autofill; manual entry always works.
+  final Future<String?>? smsCode;
+  /// Phase F2: ISO code of the country the number belongs to. The "Send code by SMS instead" option is offered for non-India
+  /// countries only; null (or 'IN') keeps the screen exactly as it was.
+  final String? countryIso;
   const OtpScreen({
     super.key,
     required this.phone,
     required this.reqId,
     required this.onVerified,
+    this.smsCode,
+    this.countryIso,
   });
   @override State<OtpScreen> createState() => _OtpScreenState();
 }
@@ -47,16 +245,20 @@ class _OtpScreenState extends State<OtpScreen> {
   bool _msgOk     = false;
   int _resendSecs = 30;
   Timer? _resendTimer;
+  final SmsAutofillGate _smsGate = SmsAutofillGate(); // decides whether an SMS code is applied, held or dropped
 
   @override void initState() {
     super.initState();
     _startResendTimer();
+    _consumeSms(widget.smsCode);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) FocusScope.of(context).requestFocus(_foci[0]);
     });
   }
 
   @override void dispose() {
+    _smsGate.invalidate();     // ignore any late SMS result
+    SmsConsentOtp.cancel();    // release the Android listener
     for (var c in _ctls) c.dispose();
     for (var f in _foci) f.dispose();
     _resendTimer?.cancel();
@@ -74,6 +276,28 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   String get _enteredOtp => _ctls.map((c) => c.text).join();
+
+  // Waits for the SMS User Consent result and, if it is a valid 4-digit code,
+  // fills the boxes through the SAME path as a pasted code (_handleOtpChange),
+  // which then calls the existing _verify(). SmsAutofillGate decides: apply now,
+  // hold until an in-flight resend finishes, or drop (stale / duplicate / a
+  // verification is already running).
+  void _consumeSms(Future<String?>? pending) {
+    final gen = _smsGate.begin();
+    if (pending == null) return;
+    pending.then((code) {
+      if (!mounted) return;
+      final action = _smsGate.onResult(gen, code, verifying: _loading, resending: _resending);
+      if (action == SmsGateAction.apply && code != null) _handleOtpChange(0, code);
+    }).catchError((Object _) {/* manual entry remains available */});
+  }
+
+  // Applies an SMS code that arrived while a resend was still in flight.
+  void _applyHeldSms() {
+    final code = _smsGate.takeHeld();
+    if (code == null || !mounted || _loading || _resending) return;
+    _handleOtpChange(0, code);
+  }
 
   // Item 4: handles both a normal single-keystroke digit (unchanged
   // auto-advance behavior) and a multi-character value inserted all at
@@ -103,13 +327,16 @@ class _OtpScreenState extends State<OtpScreen> {
   Future<void> _verify() async {
     final otp = _enteredOtp;
     if (otp.length < 4) {
-      setState(() { _msg = 'Enter 4-digit OTP'; _msgOk = false; }); return;
+      setState(() { _msg = context.l10n.authEnterOtp4; _msgOk = false; }); return;
     }
     if (_loading) return;
     setState(() { _loading = true; _msg = ''; });
 
     // ── MASTER OTP bypass (admin use only) ──────────────────────────────────
-    if (otp == '1234') {
+    // Temporary testing arrangement, to be removed before international production launch.
+    // Phase F1: honoured ONLY when this build points at the exact staging host (see staging_gate.dart).
+    if (isMasterOtp(otp)) {
+      OtpProofStore.set(stagingTestProof(otp)); // server accepts it only on the verified staging service for listed numbers
       await widget.onVerified();
       return;
     }
@@ -117,46 +344,65 @@ class _OtpScreenState extends State<OtpScreen> {
 
     try {
       final resp = await OTPWidget.verifyOTP({'reqId': widget.reqId, 'otp': otp});
+      if (otpProbeEnabled) OtpProbeStore.instance.captureResponse(resp); // probe: redacted shape only
       if (resp != null && resp['type'] == 'success') {
+        OtpProofStore.set(otpProofFromVerifyResponse(resp)); // D2: verified token for the backend to check
         await widget.onVerified();
       } else {
-        final err = resp?['message']?.toString() ?? 'Incorrect OTP. Please try again.';
+        final err = resp?['message']?.toString() ?? context.l10n.authOtpIncorrect;
         if (mounted) setState(() { _msg = err; _msgOk = false; _loading = false; });
       }
     } catch (e) {
       // Round 9: OTPWidget.verifyOTP (MSG91 SDK) exceptions — network/SDK
       // failures never reach the customer as raw technical text.
       debugPrint('[OffrO] OTP verify error: $e');
+      if (otpProbeEnabled) OtpProbeStore.instance.captureFailure(); // probe: nothing about e is kept
       if (mounted) setState(() {
-        _msg = friendlyError(e, fallback: "Unable to verify OTP right now. Please try again.");
+        _msg = friendlyError(e, fallback: context.l10n.authOtpVerifyFailed, l10n: mounted ? context.l10n : null);
         _msgOk = false; _loading = false;
       });
     }
   }
 
-  Future<void> _resend() async {
+  /// Normal Resend: no channel is sent, so the widget's own configuration decides, exactly as before.
+  /// Phase F2: [smsFallback] true is the user-tapped "Send code by SMS instead" and asks MSG91 to retry over SMS.
+  Future<void> _resend({bool smsFallback = false}) async {
     if (_resendSecs > 0 || _resending) return;
     setState(() { _resending = true; _msg = ''; });
     try {
-      final resp = await OTPWidget.retryOTP({'reqId': widget.reqId});
+      // Restart the listener BEFORE the new SMS is requested: start() returns only
+      // after the previous native listener is removed and the new one is registered.
+      final session = await SmsConsentOtp.start();
+      if (!mounted) return;
+      _consumeSms(session.code);
+      final resp = await OTPWidget.retryOTP(otpRetryBody(widget.reqId, smsFallback: smsFallback));
       for (var c in _ctls) c.clear();
       if (mounted) {
         final ok = resp != null && resp['type'] == 'success';
         setState(() {
           _msgOk = ok;
-          _msg = ok ? 'OTP resent successfully.' : (resp?['message']?.toString() ?? 'Resend failed.');
+          _msg = ok ? (smsFallback ? context.l10n.authCodeSentSms : context.l10n.authOtpResent) : (resp?['message']?.toString() ?? context.l10n.authResendFailed);
           _resending = false;
         });
-        if (ok) { _startResendTimer(); FocusScope.of(context).requestFocus(_foci[0]); }
+        if (ok) {
+          _startResendTimer();
+          FocusScope.of(context).requestFocus(_foci[0]);
+          _applyHeldSms();                                // SMS that arrived while the (successful) resend was in flight
+        } else {
+          _smsGate.invalidate();                          // failed resend: discard any held code,
+          SmsConsentOtp.cancel();                         // and stop listening
+        }
       }
     } catch (e) {
       // Round 9: OTPWidget.retryOTP (MSG91 SDK) exceptions — same mapping
       // as _verify() above.
       debugPrint('[OffrO] OTP resend error: $e');
       if (mounted) setState(() {
-        _msg = friendlyError(e, fallback: "Unable to resend OTP right now. Please try again.");
+        _msg = friendlyError(e, fallback: context.l10n.authOtpResendFailed, l10n: mounted ? context.l10n : null);
         _msgOk = false; _resending = false;
       });
+      _smsGate.invalidate();                              // resend threw: discard any held code,
+      SmsConsentOtp.cancel();                             // and stop listening
     }
   }
 
@@ -168,9 +414,9 @@ class _OtpScreenState extends State<OtpScreen> {
       backgroundColor: OffroColors.background,
       body: SafeArea(child: Column(children: [
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 0, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 0, 0),
             child: IconButton(
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: OffroColors.primary, size: 18),
               onPressed: () => Navigator.pop(context),
@@ -188,19 +434,22 @@ class _OtpScreenState extends State<OtpScreen> {
               child: const Icon(Icons.lock_outline_rounded, color: OffroColors.primary, size: 26),
             ),
             const SizedBox(height: 20),
-            Text('VERIFICATION', style: OffroText.eyebrow.copyWith(fontSize: 11, letterSpacing: 2.0, color: OffroColors.sage)),
+            Text(context.l10n.otpEyebrow, style: OffroText.eyebrow.copyWith(fontSize: 11, letterSpacing: 2.0, color: OffroColors.sage)),
             const SizedBox(height: 8),
             Text.rich(TextSpan(children: [
-              TextSpan(text: 'Verify your ', style: OffroText.display.copyWith(fontSize: 32, letterSpacing: -1.9)),
-              TextSpan(text: 'number', style: OffroText.accentOf(OffroText.display.copyWith(fontSize: 32, letterSpacing: -0.8))),
+              TextSpan(text: '${context.l10n.otpTitleLead} ', style: OffroText.display.copyWith(fontSize: 32, letterSpacing: -1.9)),
+              TextSpan(text: context.l10n.otpTitleAccent, style: OffroText.accentOf(OffroText.display.copyWith(fontSize: 32, letterSpacing: -0.8))),
             ])),
             const SizedBox(height: 10),
-            Text('We sent a 4-digit OTP to\n${widget.phone}',
+            Text(context.l10n.otpSentTo(ltrIsolate(context, widget.phone)),
               style: OffroText.bodySmall.copyWith(fontSize: 13, height: 1.5, color: OffroColors.textMuted)),
             const SizedBox(height: 32),
             // OTP boxes
             AutofillGroup(
-              child: Row(
+              // Digits always run left to right, also in Arabic (right-to-left) layout.
+              child: Directionality(
+               textDirection: TextDirection.ltr,
+               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(4, (i) => Container(
                   width: 62, height: 66,
@@ -230,6 +479,7 @@ class _OtpScreenState extends State<OtpScreen> {
                   ),
                 )),
               ),
+              ),
             ),
             if (_msg.isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -252,7 +502,7 @@ class _OtpScreenState extends State<OtpScreen> {
                 child: _loading
                   ? const SizedBox(width: 22, height: 22,
                       child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                  : Text('Verify OTP', style: OffroText.button.copyWith(color: Colors.white, fontSize: 13.5)),
+                  : Text(context.l10n.otpVerifyButton, style: OffroText.button.copyWith(color: Colors.white, fontSize: 13.5)),
               ),
             ),
             const SizedBox(height: 20),
@@ -262,15 +512,27 @@ class _OtpScreenState extends State<OtpScreen> {
                 ? const SizedBox(height: 20, width: 20,
                     child: CircularProgressIndicator(color: OffroColors.primary, strokeWidth: 2))
                 : RichText(text: TextSpan(children: [
-                    TextSpan(text: "Didn't receive OTP? ",
+                    TextSpan(text: '${context.l10n.otpDidntReceive} ',
                       style: OffroText.caption.copyWith(fontSize: 13, fontWeight: FontWeight.w400, color: OffroColors.textMuted)),
                     TextSpan(
-                      text: _resendSecs > 0 ? 'Resend in ${_resendSecs}s' : 'Resend OTP',
+                      text: _resendSecs > 0 ? context.l10n.otpResendIn('$_resendSecs') : context.l10n.otpResendAction,
                       style: OffroText.caption.copyWith(
                         fontSize: 13, fontWeight: FontWeight.w700,
                         color: _resendSecs > 0 ? OffroColors.textMuted : OffroColors.primary)),
                   ])),
             )),
+            if (showSmsFallback(widget.countryIso)) ...[
+              const SizedBox(height: 14),
+              Center(child: GestureDetector(
+                key: const ValueKey('sms_fallback_link'),
+                onTap: (_resendSecs == 0 && !_resending && !_loading) ? () => _resend(smsFallback: true) : null,
+                child: Text(context.l10n.otpSmsFallback,
+                  style: OffroText.caption.copyWith(
+                    fontSize: 13, fontWeight: FontWeight.w700,
+                    color: (_resendSecs == 0 && !_resending) ? OffroColors.primary : OffroColors.textMuted)),
+              )),
+            ],
+            if (otpProbeEnabled) const Center(child: OtpProbeLink()), // probe only
             const SizedBox(height: 24),
           ]),
         )),
@@ -305,28 +567,31 @@ class _AccountBootstrapScreen extends StatefulWidget {
 }
 
 class _AccountBootstrapScreenState extends State<_AccountBootstrapScreen> {
-  String _status = 'Setting up your account...';
+  String _status = '';
   String _err = '';
 
   @override
   void initState() {
     super.initState();
+    _proof = OtpProofStore.take(); // D2: the proof the OTP screen just stored; reused only if the request never reached the server
     _run();
   }
+
+  Map<String, dynamic>? _proof;
 
   Future<void> _run() async {
     if (mounted) setState(() {
       _err = '';
-      _status = 'Setting up your account...';
+      _status = context.l10n.authSettingUpAccount;
     });
 
     Map<String, dynamic> d;
     try {
       // The single, unified account-login call for this entire journey.
-      d = await Api.loginAccount(widget.phone);
+      d = await Api.loginAccount(widget.phone, otpProof: _proof);
     } catch (e) {
       debugPrint('[OffrO] account bootstrap login error: $e');
-      if (mounted) setState(() => _err = friendlyError(e));
+      if (mounted) setState(() => _err = friendlyError(e, l10n: mounted ? context.l10n : null));
       return;
     }
 
@@ -352,7 +617,7 @@ class _AccountBootstrapScreenState extends State<_AccountBootstrapScreen> {
               const SizedBox(width: 26, height: 26,
                 child: CircularProgressIndicator(color: kLight, strokeWidth: 2.5)),
               const SizedBox(height: 20),
-              Text(_status, textAlign: TextAlign.center,
+              Text(_status.isEmpty ? context.l10n.authSettingUpAccount : _status, textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 14)),
             ] else ...[
               Text(_err, textAlign: TextAlign.center,
@@ -361,7 +626,7 @@ class _AccountBootstrapScreenState extends State<_AccountBootstrapScreen> {
               ElevatedButton(
                 onPressed: _run,
                 style: ElevatedButton.styleFrom(backgroundColor: kLight, foregroundColor: kPrimary),
-                child: const Text('Retry'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ]),
@@ -412,7 +677,7 @@ class _ContinueAsState extends State<ContinueAsScreen>
       await widget.onRoleSelected(_selected!, _remember);
     } catch (e) {
       debugPrint('[OffrO] role selection error: $e');
-      if (mounted) setState(() => _err = friendlyError(e));
+      if (mounted) setState(() => _err = friendlyError(e, l10n: mounted ? context.l10n : null));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -420,10 +685,10 @@ class _ContinueAsState extends State<ContinueAsScreen>
 
   String get _enterLabel {
     switch (_selected) {
-      case 'user': return 'Enter as Customer';
-      case 'merchant': return 'Enter as Merchant';
-      case 'influencer': return 'Enter as Influencer';
-      default: return 'Select a role to continue';
+      case 'user': return context.l10n.roleEnterCustomer;
+      case 'merchant': return context.l10n.roleEnterMerchant;
+      case 'influencer': return context.l10n.roleEnterInfluencer;
+      default: return context.l10n.roleSelectPrompt;
     }
   }
 
@@ -448,16 +713,16 @@ class _ContinueAsState extends State<ContinueAsScreen>
                     decoration: BoxDecoration(
                       color: OffroColors.mint,
                       borderRadius: OffroRadii.pillRadius),
-                    child: Text('MAKE OFFRO YOURS',
+                    child: Text(context.l10n.roleEyebrow,
                       style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6, color: OffroColors.primary)),
                   ),
                   const SizedBox(height: 16),
                   Text.rich(TextSpan(children: [
-                    TextSpan(text: 'How will you use\n', style: OffroText.display.copyWith(fontSize: 35, height: 1.05, letterSpacing: -2.1)),
-                    TextSpan(text: 'OffrO?', style: OffroText.accentOf(OffroText.display.copyWith(fontSize: 35, height: 1.05, letterSpacing: -1))),
+                    TextSpan(text: '${context.l10n.roleTitleLead}\n', style: OffroText.display.copyWith(fontSize: 35, height: 1.05, letterSpacing: -2.1)),
+                    TextSpan(text: context.l10n.roleTitleBrand, style: OffroText.accentOf(OffroText.display.copyWith(fontSize: 35, height: 1.05, letterSpacing: -1))),
                   ])),
                   const SizedBox(height: 14),
-                  Text('Choose your starting space. You can add another role later from your profile.',
+                  Text(context.l10n.roleSubtitle,
                     style: OffroText.bodySmall.copyWith(fontSize: 13, height: 1.5, color: OffroColors.textMuted)),
                   const SizedBox(height: 28),
 
@@ -465,8 +730,8 @@ class _ContinueAsState extends State<ContinueAsScreen>
                     role: 'user',
                     selected: _selected == 'user',
                     onTap: () => setState(() => _selected = 'user'),
-                    title: 'Customer',
-                    desc: 'Discover places, products and local offers',
+                    title: context.l10n.roleCustomer,
+                    desc: context.l10n.roleCustomerDesc,
                     tileColor: OffroColors.mint,
                     iconColor: OffroColors.primary,
                     icon: OffroIcons.user,
@@ -476,8 +741,8 @@ class _ContinueAsState extends State<ContinueAsScreen>
                     role: 'merchant',
                     selected: _selected == 'merchant',
                     onTap: () => setState(() => _selected = 'merchant'),
-                    title: 'Merchant',
-                    desc: 'Grow your business and manage your storefront',
+                    title: context.l10n.roleMerchant,
+                    desc: context.l10n.roleMerchantDesc,
                     tileColor: OffroColors.beige,
                     iconColor: OffroColors.primary,
                     icon: OffroIcons.store,
@@ -490,8 +755,8 @@ class _ContinueAsState extends State<ContinueAsScreen>
                     role: 'influencer',
                     selected: _selected == 'influencer',
                     onTap: () => setState(() => _selected = 'influencer'),
-                    title: 'Influencer',
-                    desc: 'Create local stories and collaborate with brands',
+                    title: context.l10n.roleInfluencer,
+                    desc: context.l10n.roleInfluencerDesc,
                     tileColor: const Color(0xFFE5E4F1),
                     iconColor: const Color(0xFF66648A),
                     icon: OffroIcons.sparkles,
@@ -519,9 +784,9 @@ class _ContinueAsState extends State<ContinueAsScreen>
                       ),
                       const SizedBox(width: 12),
                       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Remember my choice', style: OffroText.cardTitle.copyWith(fontSize: 13)),
+                        Text(context.l10n.roleRemember, style: OffroText.cardTitle.copyWith(fontSize: 13)),
                         const SizedBox(height: 2),
-                        Text('You can change this anytime from Profile',
+                        Text(context.l10n.roleRememberHint,
                           style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w400, color: OffroColors.textSubtle)),
                       ]),
                     ]),
@@ -713,13 +978,13 @@ class _MerchantLoadingState extends State<MerchantLoadingScreen>
                 child: const Icon(Icons.storefront_rounded, color: kLight, size: 38),
               ),
               const SizedBox(height: 28),
-              Text('Preparing your business dashboard$dots',
+              Text(context.l10n.authPreparingDashboard(dots),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 19, fontWeight: FontWeight.w800, height: 1.3)),
               const SizedBox(height: 10),
-              Text('Loading stores, products and activity...',
+              Text(context.l10n.authLoadingBusinessData,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: .6),
@@ -835,7 +1100,7 @@ class _SwitchModeSheetState extends State<SwitchModeSheet> {
       widget.onSwitch(role);
     } catch (e) {
       debugPrint('[OffrO] switch mode error: $e');
-      if (mounted) setState(() { _msg = friendlyError(e); _loading = false; });
+      if (mounted) setState(() { _msg = friendlyError(e, l10n: mounted ? context.l10n : null); _loading = false; });
     }
   }
 
@@ -843,8 +1108,8 @@ class _SwitchModeSheetState extends State<SwitchModeSheet> {
   Widget build(BuildContext context) {
     // Figma role-selection visual language. Switch logic (_switch, Prefs,
     // merchant terms, live influencer-role check) is unchanged.
-    final modeLabel = widget.currentMode == 'user' ? 'Customer'
-        : widget.currentMode == 'merchant' ? 'Merchant' : 'Influencer';
+    final modeLabel = widget.currentMode == 'user' ? context.l10n.roleCustomer
+        : widget.currentMode == 'merchant' ? context.l10n.roleMerchant : context.l10n.roleInfluencer;
     return Container(
       decoration: const BoxDecoration(
         color: OffroColors.background,
@@ -862,30 +1127,30 @@ class _SwitchModeSheetState extends State<SwitchModeSheet> {
           decoration: BoxDecoration(
             color: OffroColors.mint,
             borderRadius: OffroRadii.pillRadius),
-          child: Text('MAKE OFFRO YOURS',
+          child: Text(context.l10n.roleEyebrow,
             style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6, color: OffroColors.primary)),
         ),
         const SizedBox(height: 14),
         Text.rich(TextSpan(children: [
-          TextSpan(text: 'Switch ', style: OffroText.display.copyWith(fontSize: 30, letterSpacing: -1.8)),
-          TextSpan(text: 'mode', style: OffroText.accentOf(OffroText.display.copyWith(fontSize: 30, letterSpacing: -0.8))),
+          TextSpan(text: '${context.l10n.switchTitleLead} ', style: OffroText.display.copyWith(fontSize: 30, letterSpacing: -1.8)),
+          TextSpan(text: context.l10n.switchTitleAccent, style: OffroText.accentOf(OffroText.display.copyWith(fontSize: 30, letterSpacing: -0.8))),
         ])),
         const SizedBox(height: 8),
-        Text('You are currently in $modeLabel mode',
+        Text(context.l10n.switchCurrently(modeLabel),
           style: OffroText.bodySmall.copyWith(fontSize: 13, color: OffroColors.textMuted)),
         const SizedBox(height: 22),
         _ModeTile(
           icon: OffroIcons.user, tileColor: OffroColors.mint, iconColor: OffroColors.primary,
-          title: 'Customer',
-          subtitle: 'Browse stores, products and offers',
+          title: context.l10n.roleCustomer,
+          subtitle: context.l10n.switchCustomerSubtitle,
           active: widget.currentMode == 'user',
           onTap: _loading ? null : () => _switch('user'),
         ),
         const SizedBox(height: 12),
         _ModeTile(
           icon: OffroIcons.store, tileColor: OffroColors.beige, iconColor: OffroColors.primary,
-          title: 'Merchant',
-          subtitle: 'Manage store, products and banners',
+          title: context.l10n.roleMerchant,
+          subtitle: context.l10n.switchMerchantSubtitle,
           active: widget.currentMode == 'merchant',
           onTap: _loading ? null : () => _switch('merchant'),
         ),
@@ -896,8 +1161,8 @@ class _SwitchModeSheetState extends State<SwitchModeSheet> {
           const SizedBox(height: 12),
           _ModeTile(
             icon: OffroIcons.sparkles, tileColor: const Color(0xFFE5E4F1), iconColor: const Color(0xFF66648A),
-            title: 'Influencer',
-            subtitle: 'Manage your influencer profile',
+            title: context.l10n.roleInfluencer,
+            subtitle: context.l10n.switchInfluencerSubtitle,
             active: widget.currentMode == 'influencer',
             onTap: _loading ? null : () => _switch('influencer'),
           ),
@@ -983,16 +1248,18 @@ class LoginScreen extends StatefulWidget {
   final Future<void> Function(String token, String name, String phone, String userId, String role, String city)? onSuccess;
   final void Function()? onGuest;
   const LoginScreen({super.key, this.onSuccess, this.onGuest});
+
+  /// Tests only: supplies the admin-configured social links instead of calling the API.
+  @visibleForTesting
+  static Future<Map<String, dynamic>> Function()? debugSocialLoader;
+
   @override State<LoginScreen> createState() => _LoginState();
 }
 
 class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
-  static String _normalisePhone(String raw) {
-    final p = raw.trim().replaceAll(' ', '').replaceAll('-', '');
-    if (p.startsWith('+')) return p;
-    if (p.length == 12 && p.startsWith('91')) return '+$p';
-    return '+91$p';
-  }
+  // Phase E: the selected country. India unless the device suggests otherwise; the user can always change it.
+  PhoneCountry _country = kDefaultPhoneCountry;
+  bool _countryChosenByUser = false;
 
   bool _loading = false;
   String _msg   = '';
@@ -1013,6 +1280,22 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
   // Social links
   late Future<Map<String, dynamic>> _socialFuture;
 
+  // Login-tab fitting: the hero's spacing tightens step by step (see LoginHeroSpacing) only while the social row would otherwise sit below
+  // the fold. Re-measured whenever the screen size, text scale, language or tab changes.
+  final GlobalKey _heroKey = GlobalKey();
+  final GlobalKey _sheetKey = GlobalKey();
+  double _t = 0;                                  // compaction amount, see LoginSpacing
+  String _fitSig = '';
+
+  void _fitCheck(double viewportHeight) {
+    if (!mounted || _isReg || _t >= LoginSpacing.maxT) return;
+    if (MediaQuery.of(context).viewInsets.bottom > 0) return;        // keyboard open: the page scrolls, leave the design alone
+    final hero = _heroKey.currentContext?.size?.height, sheet = _sheetKey.currentContext?.size?.height;
+    if (hero == null || sheet == null) return;
+    final next = loginNextT(_t, loginDeficit(hero, sheet, viewportHeight));
+    if (next != _t) setState(() => _t = next);
+  }
+
   Future<void> _continueAsGuest() async {
     await Prefs.saveGuest(true);
     if (!mounted) return;
@@ -1031,7 +1314,37 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _slideCtrl.forward();
     _fadeCtrl.forward();
-    _socialFuture = Api.getSocialLinks();
+    _socialFuture = (LoginScreen.debugSocialLoader ?? Api.getSocialLinks)();
+    // the icons arrive after the first frame: re-check the fit once they are there
+    _socialFuture.then((_) { if (mounted) setState(() {}); }, onError: (_) {});
+    _suggestCountry();
+  }
+
+  /// Pre-selects a country from the SIM / network / device locale (no permission, nothing sent anywhere).
+  /// A country the user already picked is never overridden.
+  Future<void> _suggestCountry() async {
+    await Future<void>.value(); // resumes after the current build, so listeners are never notified while the frame is being built
+    if (!mounted) return;
+    // The login screen means nobody is signed in: the country shown here (not a previous account's) drives the language policy.
+    ActiveCountry.instance.setAccount(null);
+    ActiveCountry.instance.setSelected(_country.iso);
+    final s = await detectInitialCountry();
+    if (!mounted || _countryChosenByUser) return;
+    if (s.country != _country) setState(() => _country = s.country);
+    ActiveCountry.instance.setSelected(_country.iso);
+  }
+
+  void _onCountryChanged(PhoneCountry c) {
+    final max = maxPhoneInputLength(c);
+    final t = westernDigits(_phoneC.text);
+    setState(() {
+      _country = c;
+      _countryChosenByUser = true;
+      _msg = '';
+      if (t.length > max) _phoneC.text = t.substring(0, max);
+    });
+    // A language the new country may not use (e.g. Arabic after switching to India) is replaced by English straight away.
+    ActiveCountry.instance.setSelected(c.iso);
   }
 
   @override void dispose() {
@@ -1044,49 +1357,55 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
 
   Future<void> _sendOtp() async {
     final rawPhone = _phoneC.text.trim();
-    final digits = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
-    if (rawPhone.isEmpty) { _setMsg('Enter your mobile number'); return; }
-    if (digits.length != 10) { _setMsg('Enter a valid 10-digit mobile number'); return; }
-    if (_isReg && _nameC.text.trim().isEmpty) { _setMsg('Enter your name'); return; }
-    if (_isReg && !_agreed) { _setMsg('Please accept the terms to continue'); return; }
+    final chk = checkPhoneInput(_country, rawPhone);   // India: the unchanged 10-digit rule. Others: libphonenumber mobile check.
+    if (!chk.ok) { _setMsg(localizedPhoneInputError(context, _country, chk)); return; }
+    if (_isReg && _nameC.text.trim().isEmpty) { _setMsg(context.l10n.authEnterYourName); return; }
+    if (_isReg && !_agreed) { _setMsg(context.l10n.authAcceptTermsRequired); return; }
 
-    final phone = _normalisePhone(rawPhone);
-    final e164  = phone.startsWith('+') ? phone.substring(1) : phone;
+    final phone = chk.e164;                 // '+<dial><national>'
+    final e164  = phone.substring(1);       // digits-only, as the MSG91 widget has always been given
+    final iso   = _country.iso;
 
     setState(() { _loading = true; _msg = ''; });
     try {
       // Pre-OTP phone check
       if (_isReg) {
         // Registration: block if already registered
-        final check = await Api.checkUserPhone(phone);
-        if (check) { _setMsg('This number is already registered. Please login.'); setState(() => _loading = false); return; }
-        await Api.registerUser(_nameC.text.trim(), phone);
+        final check = await Api.checkUserPhone(phone, country: iso);
+        if (check) { _setMsg(context.l10n.authAlreadyRegistered); setState(() => _loading = false); return; }
+        await Api.registerUser(_nameC.text.trim(), phone, consent: _agreed, whatsappConsent: _agreed, country: iso);
       } else {
         // Login: block if NOT registered
-        final check = await Api.checkUserPhone(phone);
-        if (!check) { _setMsg('Number not registered. Please register first.'); setState(() => _loading = false); return; }
+        final check = await Api.checkUserPhone(phone, country: iso);
+        if (!check) { _setMsg(context.l10n.authNotRegistered); setState(() => _loading = false); return; }
       }
 
-      // Send OTP
+      // Send OTP — start the SMS User Consent listener FIRST so the SMS
+      // cannot arrive before we are listening.
+      final smsFuture = (await SmsConsentOtp.start()).code;
       final sendResp = await OTPWidget.sendOTP({'identifier': e164});
       if (sendResp == null || sendResp['type'] != 'success') {
+        SmsConsentOtp.cancel();
         // Round 9: MSG91 SDK failure message — map through the same
         // classifier so a technical SDK/gateway dump never reaches the
         // customer, while a clean SDK message (if any) is preserved.
         final err = friendlyError(
           sendResp?['message']?.toString() ?? '',
-          fallback: "Unable to send OTP right now. Please try again.",
+          fallback: context.l10n.authOtpSendFailed,
+          l10n: mounted ? context.l10n : null,
         );
         _setMsg(err); return;
       }
       final reqId = sendResp['message']?.toString() ?? '';
-      if (!mounted) return;
+      if (!mounted) { SmsConsentOtp.cancel(); return; }
       setState(() => _loading = false);
 
       // Show OTP screen
       Navigator.push(context, appRoute(OtpScreen(
         phone: phone,
         reqId: reqId,
+        smsCode: smsFuture,
+        countryIso: iso,
         onVerified: () async {
           // OTP passed → ACCOUNT LOGIN/LOAD ACCOUNT → CHECK ACCOUNT LOCATION
           // → LOCATION HANDLING IF REQUIRED, all before Role Selection.
@@ -1114,7 +1433,8 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
       // HandshakeException leak — checkUserPhone/registerUser/OTPWidget
       // failures now always go through the shared classifier.
       debugPrint('[OffrO] send OTP flow error: $e');
-      _setMsg(friendlyError(e));
+      SmsConsentOtp.cancel();
+      _setMsg(friendlyError(e, l10n: mounted ? context.l10n : null));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -1129,7 +1449,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     // is otherwise unchanged.
     final token = accountData['token']?.toString() ?? '';
     final name  = accountData['name']?.toString()  ?? '';
-    if (token.isEmpty) throw Exception('Login failed — please try again.');
+    if (token.isEmpty) throw Exception(context.l10n.authLoginFailed);
 
     final roles      = (accountData['roles'] as List?)?.map((r) => r.toString()).toList() ?? [role];
     final isMerchant = roles.contains('merchant');
@@ -1144,6 +1464,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     final city = accountData['city']?.toString() ?? '';
 
     await Prefs.save(token, name, phone, role, userId: userId);
+    Api.setCustomerCountryFromPhone(phone);
     await Prefs.saveRoles(roles);
     if (isMerchant) await Prefs.saveMerchantId(accountData['merchant_id']?.toString() ?? '');
     await Prefs.saveMode(role);
@@ -1161,9 +1482,15 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     // Figma auth layout: mint hero with logo + headline, rounded form sheet
     // below it. Logic (controllers, _sendOtp, _continueAsGuest, tabs) is unchanged.
+    final mq = MediaQuery.of(context);
+    final sig = '${mq.size.width.round()}x${mq.size.height.round()}|${mq.textScaler.scale(10).toStringAsFixed(2)}|${Localizations.localeOf(context).languageCode}|$_isReg';
+    if (sig != _fitSig) { _fitSig = sig; _t = 0; }                  // a new size / text scale / language / tab: measure again from the original design
+    final sp = LoginSpacing(_isReg ? 0 : _t);
     return Scaffold(
       backgroundColor: OffroColors.background,
-      body: FadeTransition(
+      body: LayoutBuilder(builder: (context, box) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _fitCheck(box.maxHeight));
+        return FadeTransition(
         opacity: _fadeAnim,
         child: SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
@@ -1172,14 +1499,15 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               // ── Hero ──
               Container(
+                key: _heroKey,
                 color: OffroColors.mint,
-                padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + 28, 24, 64),
+                padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + sp.heroTop, 24, sp.heroBottom),
                 child: Stack(clipBehavior: Clip.hardEdge, children: [
-                  Positioned(right: -72, top: -90, child: Container(
+                  PositionedDirectional(end: -72, top: -90, child: Container(
                     width: 192, height: 192,
                     decoration: BoxDecoration(shape: BoxShape.circle,
                       border: Border.all(color: Colors.white.withValues(alpha: .25), width: 34)))),
-                  Positioned(left: -90, bottom: -110, child: Container(
+                  PositionedDirectional(start: -90, bottom: -110, child: Container(
                     width: 192, height: 192,
                     decoration: BoxDecoration(shape: BoxShape.circle,
                       color: OffroColors.accent.withValues(alpha: .45)))),
@@ -1187,38 +1515,46 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
                     Row(children: [
                       buildImageLogo(height: 36),
                       const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .55),
-                          borderRadius: OffroRadii.pillRadius),
-                        child: Text('LOCAL, MADE EASY',
-                          style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6, color: OffroColors.primary)),
-                      ),
+                      // Language chooser: moved here, to where the "LOCAL, MADE EASY" badge used to sit; same tan/brown as the Login | Register buttons.
+                      LanguageButton(countryIso: _country.iso, filled: true),
                     ]),
-                    const SizedBox(height: 40),
-                    Text('WELCOME TO YOUR NEIGHBOURHOOD',
+                    SizedBox(height: sp.afterLogo),
+                    Text(context.l10n.loginWelcomeEyebrow,
                       style: OffroText.eyebrow.copyWith(fontSize: 11, letterSpacing: 2.0, color: OffroColors.primary.withValues(alpha: .6))),
-                    const SizedBox(height: 12),
+                    SizedBox(height: sp.afterEyebrow),
                     Text.rich(TextSpan(children: [
-                      TextSpan(text: 'Find more to ', style: OffroText.display.copyWith(fontSize: 39, height: 1.04, letterSpacing: -2.3)),
-                      TextSpan(text: 'love', style: OffroText.accentOf(OffroText.display.copyWith(fontSize: 39, height: 1.04, letterSpacing: -1))),
-                      TextSpan(text: ', nearby.', style: OffroText.display.copyWith(fontSize: 39, height: 1.04, letterSpacing: -2.3)),
+                      TextSpan(text: '${context.l10n.loginHeroLead} ', style: OffroText.display.copyWith(fontSize: 39 * sp.headlineScale, height: 1.04, letterSpacing: -2.3)),
+                      TextSpan(text: context.l10n.loginHeroAccent, style: OffroText.accentOf(OffroText.display.copyWith(fontSize: 39 * sp.headlineScale, height: 1.04, letterSpacing: -1))),
+                      TextSpan(text: context.l10n.loginHeroTail, style: OffroText.display.copyWith(fontSize: 39 * sp.headlineScale, height: 1.04, letterSpacing: -2.3)),
                     ])),
-                    const SizedBox(height: 16),
-                    Text('Local stores, thoughtful offers and people worth discovering—all in one place.',
+                    SizedBox(height: sp.afterTitle),
+                    Text(context.l10n.loginHeroBody,
                       style: OffroText.bodySmall.copyWith(fontSize: 13, height: 1.5, color: OffroColors.primary.withValues(alpha: .65))),
+                    SizedBox(height: sp.afterBody),
+                    // "LOCAL, MADE EASY" badge: moved below the hero text; its look (white pill, primary text) is unchanged.
+                    Container(
+                      key: const ValueKey('login_badge'),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .55),
+                        borderRadius: OffroRadii.pillRadius),
+                      child: Text(context.l10n.loginBadge,
+                        style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6, color: OffroColors.primary)),
+                    ),
                   ]),
                 ]),
               ),
 
               // ── Form sheet ──
               Transform.translate(
-                offset: const Offset(0, -28),
+                offset: const Offset(0, -kLoginSheetLift),
                 child: SlideTransition(
                   position: _slideAnim,
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+                    key: _sheetKey,
+                    // Bottom: the system navigation / gesture bar (edge-to-edge screens draw under it) + the 28px the sheet is lifted
+                    // by Transform.translate above + breathing room, so the social heading and icons are never clipped or hidden.
+                    padding: EdgeInsets.fromLTRB(20, sp.sheetTop, 20, kLoginSheetLift + 28 + math.max(mq.viewPadding.bottom, mq.padding.bottom)),
                     decoration: const BoxDecoration(
                       color: OffroColors.background,
                       borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
@@ -1232,8 +1568,8 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
                           color: OffroColors.beige,
                           borderRadius: OffroRadii.pillRadius),
                         child: Row(children: [
-                          _tabBtn('Login', !_isReg, () => setState(() { _isReg = false; _msg = ''; })),
-                          _tabBtn('Register', _isReg, () {
+                          _tabBtn(context.l10n.loginTabLogin, !_isReg, () => setState(() { _isReg = false; _msg = ''; })),
+                          _tabBtn(context.l10n.loginTabRegister, _isReg, () {
                             FocusScope.of(context).unfocus();
                             setState(() { _isReg = true; _msg = ''; });
                             Future.delayed(const Duration(milliseconds: 300), () {
@@ -1242,12 +1578,12 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
                           }),
                         ]),
                       ),
-                      const SizedBox(height: 24),
+                      SizedBox(height: sp.afterTabs),
 
                       // Name field (register only)
                       if (_isReg) ...[
-                        _label('Your name'),
-                        _field(_nameC, 'Enter your full name', Icons.person_outline_rounded,
+                        _label(context.l10n.loginYourName),
+                        _field(_nameC, context.l10n.loginNameHint, Icons.person_outline_rounded,
                           keyboardType: TextInputType.text,
                           focusNode: _nameFocus,
                           textCapitalization: TextCapitalization.words,
@@ -1259,9 +1595,9 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
                       ],
 
                       // Phone field
-                      _label('Mobile number'),
+                      _label(context.l10n.loginMobile),
                       _phoneField(),
-                      const SizedBox(height: 16),
+                      SizedBox(height: sp.afterPhone),
 
                       // Terms (register only)
                       if (_isReg) ...[
@@ -1281,12 +1617,11 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
                             ),
                             const SizedBox(width: 10),
                             Expanded(child: Wrap(children: [
-                              Text('I agree to the ', style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w400, height: 1.55, color: OffroColors.textMuted)),
-                              _legalLink('User Terms', () => _showPolicy('User Terms', Api.fetchTerms('user'))),
-                              Text(' | ', style: OffroText.caption.copyWith(fontSize: 11, color: OffroColors.textMuted)),
-                              _legalLink('Merchant Terms', () => _showPolicy('Merchant Terms', Api.getMerchantTerms())),
-                              Text(' | ', style: OffroText.caption.copyWith(fontSize: 11, color: OffroColors.textMuted)),
-                              _legalLink('Privacy Policy', () => _showPolicy('Privacy Policy', Api.fetchPolicy('privacy'))),
+                              Text('${context.l10n.authAgreeTo} ', style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w400, height: 1.55, color: OffroColors.textMuted)),
+                              _legalLink(context.l10n.profileTerms, () => _showPolicy(context.l10n.profileTerms, Api.fetchTerms('user'))),
+                              Text(' ${context.l10n.authAnd} ', style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w400, height: 1.55, color: OffroColors.textMuted)),
+                              _legalLink(context.l10n.profilePrivacy, () => _showPolicy(context.l10n.profilePrivacy, Api.fetchPolicy('privacy'))),
+                              Text(' ${context.l10n.authConsentWhatsApp}', style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w400, height: 1.55, color: OffroColors.textMuted)),
                             ])),
                           ]),
                         ),
@@ -1324,25 +1659,28 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
                             ? const SizedBox(width: 22, height: 22,
                                 child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
                             : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                Text(_isReg ? 'Register & get verification code' : 'Get verification code',
-                                  style: OffroText.button.copyWith(color: Colors.white, fontSize: 13.5)),
+                                // Flexible + scaleDown: identical when the label fits; on a narrow screen / wide font / long Arabic label it
+                                // shrinks to the button instead of overflowing.
+                                Flexible(child: FittedBox(fit: BoxFit.scaleDown,
+                                  child: Text(_isReg ? context.l10n.loginRegisterGetCode : context.l10n.loginGetCode, maxLines: 1,
+                                    style: OffroText.button.copyWith(color: Colors.white, fontSize: 13.5)))),
                                 const SizedBox(width: 8),
                                 const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
                               ]),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: sp.afterButton),
 
                       // "or" divider
                       Row(children: [
                         Expanded(child: Container(height: 1, color: const Color(0x14000000))),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('OR', style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.4, color: OffroColors.secondarySolid)),
+                          child: Text(context.l10n.loginOr, style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.4, color: OffroColors.secondarySolid)),
                         ),
                         Expanded(child: Container(height: 1, color: const Color(0x14000000))),
                       ]),
-                      const SizedBox(height: 20),
+                      SizedBox(height: sp.afterOr),
 
                       // Continue as Guest
                       SizedBox(
@@ -1354,17 +1692,18 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
                             side: BorderSide(color: OffroColors.primary.withValues(alpha: .18)),
                             shape: const StadiumBorder(),
                           ),
-                          child: Text('Continue as guest',
+                          child: Text(context.l10n.loginGuest,
                             style: OffroText.button.copyWith(color: OffroColors.primary, fontSize: 12.5)),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      SizedBox(height: sp.afterGuest),
 
                       // Social bar (admin-configured links)
-                      Center(child: Text('FOLLOW THE LOCAL STORY',
+                      Center(child: Text(context.l10n.loginFollow,
                         style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6, color: OffroColors.secondarySolid))),
-                      const SizedBox(height: 10),
+                      SizedBox(height: sp.afterFollow),
                       _socialBar(),
+                      if (otpProbeEnabled) const Center(child: OtpProbeLink()), // probe only
                     ]),
                   ),
                 ),
@@ -1372,7 +1711,8 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
             ]),
           ),
         ),
-      ),
+      );
+      }),
     );
   }
 
@@ -1440,18 +1780,17 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
   Widget _phoneField() =>
     TextField(
       controller: _phoneC,
+      textDirection: TextDirection.ltr,   // phone digits always run left to right (also in Arabic layout)
       keyboardType: TextInputType.phone,
-      maxLength: 10,
+      maxLength: maxPhoneInputLength(_country),
+      inputFormatters: [PhoneDigitsFormatter(maxPhoneInputLength(_country))],
       style: OffroText.body.copyWith(fontSize: 14, letterSpacing: 0.5),
       decoration: _decoration(
-        hint: '98765 43210',
-        prefix: Container(
-          margin: const EdgeInsets.only(left: 16, right: 12),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('+91', style: OffroText.cardTitle.copyWith(fontSize: 14)),
-            Container(width: 1, height: 18, color: const Color(0x1A000000), margin: const EdgeInsets.only(left: 12)),
-          ]),
-        ),
+        hint: phoneInputHint(_country),
+        prefix: Row(mainAxisSize: MainAxisSize.min, children: [
+          CountryCodeButton(country: _country, onChanged: _onCountryChanged, enabled: !_loading),
+          Container(width: 1, height: 18, color: const Color(0x1A000000), margin: const EdgeInsetsDirectional.only(end: 12)),
+        ]),
         prefixConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
       ),
     );
@@ -1498,7 +1837,8 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
         final fbUrl    = _normaliseSocialUrl(fb,    'https://facebook.com/');
         final ytUrl    = _normaliseSocialUrl(yt,    'https://youtube.com/@');
 
-        return Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
+        // Wrap (centred, same 12dp icon gap) instead of a Row: identical on normal widths, never overflows on a narrow one.
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 8, children: [
           _socialIcon(waUrl,     const Color(0xFF25D366), Icons.chat_rounded,         'WhatsApp',  active: waUrl.isNotEmpty),
           _socialIcon(instaUrl,   const Color(0xFFE1306C), Icons.camera_alt_rounded,  'Instagram', active: instaUrl.isNotEmpty),
           _socialIcon(fbUrl,      const Color(0xFF1877F2), Icons.facebook_rounded,    'Facebook',  active: fbUrl.isNotEmpty),
@@ -1578,7 +1918,7 @@ class OffroDialog extends StatelessWidget {
     content: SingleChildScrollView(child: Text(body,
       style: OffroText.body.copyWith(fontSize: 13, height: 1.65))),
     actions: [TextButton(onPressed: () => Navigator.pop(context),
-      child: Text('Close', style: OffroText.button.copyWith(color: OffroColors.primary, fontSize: 13)))],
+      child: Text(context.l10n.commonClose, style: OffroText.button.copyWith(color: OffroColors.primary, fontSize: 13)))],
   );
 }
 
@@ -1615,7 +1955,7 @@ class _MerchantTermsDialogState extends State<_MerchantTermsDialog> {
       backgroundColor: OffroColors.background,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Text('Merchant Terms & Conditions',
+      title: Text(context.l10n.authMerchantTermsTitle,
         style: OffroText.title.copyWith(fontSize: 19)),
       content: SizedBox(
         width: double.maxFinite,
@@ -1625,7 +1965,7 @@ class _MerchantTermsDialogState extends State<_MerchantTermsDialog> {
             Expanded(child: SingleChildScrollView(
               child: Text(
                 _content.isEmpty
-                  ? 'Merchant terms and conditions will be posted here.'
+                  ? context.l10n.authMerchantTermsEmpty
                   : _content,
                 style: OffroText.body.copyWith(fontSize: 13, height: 1.6),
               ),
@@ -1646,7 +1986,7 @@ class _MerchantTermsDialogState extends State<_MerchantTermsDialog> {
                     : null,
                 ),
                 const SizedBox(width: 8),
-                Text('I agree to the Merchant Terms',
+                Text(context.l10n.authAgreeMerchantTerms,
                   style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w500, color: OffroColors.textMuted)),
               ]),
             ),
@@ -1655,7 +1995,7 @@ class _MerchantTermsDialogState extends State<_MerchantTermsDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text('Cancel', style: OffroText.button.copyWith(color: OffroColors.textMuted, fontSize: 13)),
+          child: Text(context.l10n.commonCancel, style: OffroText.button.copyWith(color: OffroColors.textMuted, fontSize: 13)),
         ),
         ElevatedButton(
           onPressed: _agreed ? () async {
@@ -1669,7 +2009,7 @@ class _MerchantTermsDialogState extends State<_MerchantTermsDialog> {
             elevation: 0,
             shape: const StadiumBorder(),
           ),
-          child: Text('Accept & Continue', style: OffroText.button.copyWith(color: Colors.white, fontSize: 13)),
+          child: Text(context.l10n.authAcceptContinue, style: OffroText.button.copyWith(color: Colors.white, fontSize: 13)),
         ),
       ],
     );

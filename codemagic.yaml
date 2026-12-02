@@ -32,7 +32,8 @@ workflows:
         script: |
           flutter build ipa \
             --release \
-            --dart-define=API_BASE_URL=https://offro-backend-production.up.railway.app \
+            --dart-define=API_BASE_URL=https://offro-backend-staging-d375.up.railway.app \
+            --dart-define=ENABLE_REMOTE_TRANSLATIONS=true \
             --export-options-plist /Users/builder/export_options.plist
 
     artifacts:
