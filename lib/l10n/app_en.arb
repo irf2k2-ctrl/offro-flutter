@@ -6600,5 +6600,20 @@
         "type": "String"
       }
     }
+  },
+  "disclaimerLabel": "Disclaimer:",
+  "@disclaimerLabel": {
+    "description": "Browse All / Product Detail: the bold label in front of the disclaimer text",
+    "x-screen": "legal"
+  },
+  "disclaimerReadMore": "Read more",
+  "@disclaimerReadMore": {
+    "description": "Browse All / Product Detail: link at the end of the shortened disclaimer",
+    "x-screen": "legal"
+  },
+  "disclaimerOkay": "Okay",
+  "@disclaimerOkay": {
+    "description": "Disclaimer popup: button that closes it",
+    "x-screen": "legal"
   }
 }

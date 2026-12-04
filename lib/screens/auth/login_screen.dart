@@ -1314,10 +1314,21 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _slideCtrl.forward();
     _fadeCtrl.forward();
-    _socialFuture = (LoginScreen.debugSocialLoader ?? Api.getSocialLinks)();
+    _socialFuture = _loadSocial();
     // the icons arrive after the first frame: re-check the fit once they are there
     _socialFuture.then((_) { if (mounted) setState(() {}); }, onError: (_) {});
     _suggestCountry();
+  }
+
+  /// The social links of the country selected on this screen (nobody is signed in yet); the debug loader is used by tests.
+  Future<Map<String, dynamic>> _loadSocial() =>
+      LoginScreen.debugSocialLoader != null ? LoginScreen.debugSocialLoader!() : Api.getSocialLinks(country: _country.iso);
+
+  /// Another country was selected: show ITS links (a slower answer for the previous country is ignored by the FutureBuilder).
+  void _reloadSocial() {
+    final f = _loadSocial();
+    setState(() => _socialFuture = f);
+    f.then((_) { if (mounted) setState(() {}); }, onError: (_) {});
   }
 
   /// Pre-selects a country from the SIM / network / device locale (no permission, nothing sent anywhere).
@@ -1330,7 +1341,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     ActiveCountry.instance.setSelected(_country.iso);
     final s = await detectInitialCountry();
     if (!mounted || _countryChosenByUser) return;
-    if (s.country != _country) setState(() => _country = s.country);
+    if (s.country != _country) { setState(() => _country = s.country); _reloadSocial(); }
     ActiveCountry.instance.setSelected(_country.iso);
   }
 
@@ -1345,6 +1356,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     });
     // A language the new country may not use (e.g. Arabic after switching to India) is replaced by English straight away.
     ActiveCountry.instance.setSelected(c.iso);
+    _reloadSocial();
   }
 
   @override void dispose() {
@@ -1828,6 +1840,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
         final insta = (links['instagram'] ?? '') as String;
         final fb    = (links['facebook']  ?? '') as String;
         final yt    = (links['youtube']   ?? '') as String;
+        final tt    = (links['tiktok']    ?? '') as String;
 
         // WhatsApp: admin stores a phone number, so always wrap with wa.me
         final waUrl  = wa.isNotEmpty ? 'https://wa.me/' + wa.replaceAll(RegExp(r'[^0-9]'), '') : '';
@@ -1836,6 +1849,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
         final instaUrl = _normaliseSocialUrl(insta, 'https://instagram.com/');
         final fbUrl    = _normaliseSocialUrl(fb,    'https://facebook.com/');
         final ytUrl    = _normaliseSocialUrl(yt,    'https://youtube.com/@');
+        final ttUrl    = _normaliseSocialUrl(tt,    'https://tiktok.com/@');
 
         // Wrap (centred, same 12dp icon gap) instead of a Row: identical on normal widths, never overflows on a narrow one.
         return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 8, children: [
@@ -1843,6 +1857,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
           _socialIcon(instaUrl,   const Color(0xFFE1306C), Icons.camera_alt_rounded,  'Instagram', active: instaUrl.isNotEmpty),
           _socialIcon(fbUrl,      const Color(0xFF1877F2), Icons.facebook_rounded,    'Facebook',  active: fbUrl.isNotEmpty),
           _socialIcon(ytUrl,      const Color(0xFFFF0000), Icons.play_circle_fill_rounded, 'YouTube', active: ytUrl.isNotEmpty),
+          _socialIcon(ttUrl,      const Color(0xFF111111), Icons.music_note_rounded,  'TikTok',    active: ttUrl.isNotEmpty),
         ]));
       },
     );

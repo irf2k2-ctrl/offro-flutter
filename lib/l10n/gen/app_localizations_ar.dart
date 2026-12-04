@@ -3900,4 +3900,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifDiagSecondsAgo(String n) {
     return 'منذ $n ث';
   }
+
+  @override
+  String get disclaimerLabel => 'إخلاء المسؤولية:';
+
+  @override
+  String get disclaimerReadMore => 'اقرأ المزيد';
+
+  @override
+  String get disclaimerOkay => 'حسنًا';
 }

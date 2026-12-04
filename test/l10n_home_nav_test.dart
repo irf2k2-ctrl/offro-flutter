@@ -160,7 +160,7 @@ void main() {
   // that belong to later batches; each is listed with its remaining count and may only go DOWN.
   group('no new hard-coded copies of migrated Home text', () {
     String strip(String s) {
-      final noBlock = s.replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');
+      final noBlock = s.replaceAll('\r\n', '\n').replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');   // CRLF working copies (Windows): '.' and '$' below cannot see past a '\r'
       return noBlock.split('\n').map((l) => l.replaceAll(RegExp(r'''(?<![:'"])//.*$'''), '')).join('\n');
     }
 

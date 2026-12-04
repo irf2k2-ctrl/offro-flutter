@@ -3919,4 +3919,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifDiagSecondsAgo(String n) {
     return '${n}s ago';
   }
+
+  @override
+  String get disclaimerLabel => 'Disclaimer:';
+
+  @override
+  String get disclaimerReadMore => 'Read more';
+
+  @override
+  String get disclaimerOkay => 'Okay';
 }

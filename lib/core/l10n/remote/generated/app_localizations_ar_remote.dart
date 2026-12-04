@@ -3918,4 +3918,13 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
     return t == null ? super.notifDiagSecondsAgo(n) : fillRemoteTemplate(t, <String, String>{'n': n});
   }
 
+  @override
+  String get disclaimerLabel => _overrides['disclaimerLabel'] ?? super.disclaimerLabel;
+
+  @override
+  String get disclaimerReadMore => _overrides['disclaimerReadMore'] ?? super.disclaimerReadMore;
+
+  @override
+  String get disclaimerOkay => _overrides['disclaimerOkay'] ?? super.disclaimerOkay;
+
 }

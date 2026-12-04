@@ -531,8 +531,21 @@ class Api {
   static Future<String> fetchPolicy(String type) async {
     try { final d = await _get(_docPath("/policy/$type")); return d["content"] ?? ""; } catch (_) { return ""; }
   }
-  static Future<Map<String,dynamic>> getSocialLinks() async {
-    try { return Map<String,dynamic>.from(await _get("/social")); } catch(_){ return {}; }
+  /// The Disclaimer (Administrator > Content & Settings > Disclaimer) in the language the app shows: the published translation, else English.
+  /// "" when no text has been entered yet (the server answers 404), when it is empty, or on any network error: the caller then shows nothing.
+  static Future<String> getDisclaimer() async {
+    try {
+      final d = await _get(_docPath("/legal/disclaimer"));
+      final c = d is Map ? d["content"] : null;
+      return c is String ? c.trim() : "";
+    } catch (_) { return ""; }
+  }
+  /// Path of the social-links request: plain "/social" (exactly what older apps sent) when the country is unknown.
+  static String socialPath([String? country]) => withCountryQuery("/social", country ?? customerCountry);
+  /// The customer's country's social links (instagram / facebook / youtube / tiktok) + the ONE global WhatsApp number. A link the
+  /// admin has not set comes back empty and is simply not shown.
+  static Future<Map<String,dynamic>> getSocialLinks({String? country}) async {
+    try { return Map<String,dynamic>.from(await _get(socialPath(country))); } catch(_){ return {}; }
   }
 
   static Future<Map<String,dynamic>> requestDeleteAccount(String token, String reason, {String feedback = ""}) async {

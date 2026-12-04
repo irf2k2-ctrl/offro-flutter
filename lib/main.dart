@@ -28,6 +28,7 @@ import 'core/utils/geo.dart';
 import 'core/utils/navigation.dart';
 import 'core/utils/store_hours.dart';
 import 'core/widgets/shimmer_box.dart';
+import 'core/widgets/disclaimer_note.dart';
 import 'core/widgets/base64_image.dart';
 import 'core/design/design.dart';
 import 'screens/legal/privacy_policy_page.dart';
@@ -10450,6 +10451,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   ]),
             ),
           ),
+          // Disclaimer, at the very bottom (managed in Administrator > Content & Settings > Disclaimer)
+          const DisclaimerNote(),
         ]),
       ),
     ));
@@ -10666,6 +10669,8 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
               ),
             ),
           ),
+        // Disclaimer (managed in Administrator > Content & Settings > Disclaimer); nothing is shown when it has no text
+        const SliverToBoxAdapter(child: DisclaimerNote()),
       ]),
     ));
   }

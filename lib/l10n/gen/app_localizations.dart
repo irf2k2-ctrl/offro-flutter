@@ -7003,6 +7003,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n}s ago'**
   String notifDiagSecondsAgo(String n);
+
+  /// Browse All / Product Detail: the bold label in front of the disclaimer text
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimer:'**
+  String get disclaimerLabel;
+
+  /// Browse All / Product Detail: link at the end of the shortened disclaimer
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get disclaimerReadMore;
+
+  /// Disclaimer popup: button that closes it
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get disclaimerOkay;
 }
 
 class _AppLocalizationsDelegate
