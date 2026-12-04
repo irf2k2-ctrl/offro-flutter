@@ -695,6 +695,14 @@ class Api {
     // The same country drives the language policy (Customer, Merchant and Influencer share this phone), see language_policy.dart.
     ActiveCountry.instance.setAccount(customerCountry);
   }
+  /// A GUEST has no account phone, so the country of the place the guest is in (detected on Continue as Guest, or of the city picked)
+  /// plays the account's role for the marketplace: stores, products, cities and the rest are requested for that country. Only a
+  /// supported country is accepted; anything else leaves the guest without a country (the long-standing unfiltered behaviour).
+  /// A signed-in account's country is never touched here - it is set from the phone by [setCustomerCountryFromPhone].
+  static void setGuestCountry(String? iso) {
+    final c = phoneCountryByIso(iso);
+    if (c != null) customerCountry = c.iso;
+  }
   /// Path of the default-images request for [country]: plain "/default-images" when the country is unknown.
   static String defaultImagesPath([String? country]) {
     final iso = (country ?? customerCountry ?? '').trim().toUpperCase();

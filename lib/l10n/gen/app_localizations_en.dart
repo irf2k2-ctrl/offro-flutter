@@ -2178,10 +2178,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Device location is turned off. Turn it on and try again.';
 
   @override
-  String get bizUnableToIdentifyTheExact =>
-      'Unable to identify the exact location from this Google Maps link. Please open Google Maps, drop a pin on the exact location, tap Share → Copy link, and try again.';
-
-  @override
   String get bizCity => 'City';
 
   @override
@@ -2204,7 +2200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizPleaseSetTheStoreLocation =>
-      'Please set the store location using \"Use current location\" or a Google Maps link';
+      'Please set the store location using "Use current location" or "Pick on map"';
 
   @override
   String get bizMobileNumberIsRequired => 'Mobile number is required';
@@ -2241,19 +2237,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizStoreLocation => 'Store location';
 
   @override
-  String get bizUseGPSOrPasteA => 'Use GPS or paste a Maps link.';
+  String get bizUseGPSOrPasteA => 'Use GPS or pick the location on the map.';
 
   @override
   String get bizUseCurrentLocation => 'Use current location';
-
-  @override
-  String get bizOrPasteGoogleMapsLink => 'or paste Google Maps link';
-
-  @override
-  String get bizPasteGoogleMapsLinkHere => 'Paste Google Maps link here';
-
-  @override
-  String get bizResolveLocation => 'Resolve Location';
 
   @override
   String get bizLatitude => 'Latitude';
@@ -2263,7 +2250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizAutoFilledByGPSOr =>
-      'Auto-filled by GPS or Google Maps — you can edit any value. Edited values are saved as entered.';
+      'Auto-filled by GPS or Pick on map — you can edit any value. Edited values are saved as entered.';
 
   @override
   String get bizPhone => 'Phone';
@@ -3313,11 +3300,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizSetStoreLocationFirst =>
-      'Please set the store\'s location using \"Use Current Location\" or a Google Maps link before creating the store.';
+      'Please set the store\'s location using "Use Current Location" or "Pick on map" before creating the store.';
 
   @override
   String get bizStoreLocationIncomplete =>
-      'The store location looks incomplete. Use \"Use Current Location\" or a Google Maps link to set a valid location.';
+      'The store location looks incomplete. Use "Use Current Location" or "Pick on map" to set a valid location.';
 
   @override
   String bizPaymentCancelledOrFailed(String error) {

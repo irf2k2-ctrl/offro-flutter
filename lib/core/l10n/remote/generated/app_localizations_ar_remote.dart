@@ -2185,9 +2185,6 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   String get bizDeviceLocationIsTurnedOff => _overrides['bizDeviceLocationIsTurnedOff'] ?? super.bizDeviceLocationIsTurnedOff;
 
   @override
-  String get bizUnableToIdentifyTheExact => _overrides['bizUnableToIdentifyTheExact'] ?? super.bizUnableToIdentifyTheExact;
-
-  @override
   String get bizCity => _overrides['bizCity'] ?? super.bizCity;
 
   @override
@@ -2249,15 +2246,6 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
 
   @override
   String get bizUseCurrentLocation => _overrides['bizUseCurrentLocation'] ?? super.bizUseCurrentLocation;
-
-  @override
-  String get bizOrPasteGoogleMapsLink => _overrides['bizOrPasteGoogleMapsLink'] ?? super.bizOrPasteGoogleMapsLink;
-
-  @override
-  String get bizPasteGoogleMapsLinkHere => _overrides['bizPasteGoogleMapsLinkHere'] ?? super.bizPasteGoogleMapsLinkHere;
-
-  @override
-  String get bizResolveLocation => _overrides['bizResolveLocation'] ?? super.bizResolveLocation;
 
   @override
   String get bizLatitude => _overrides['bizLatitude'] ?? super.bizLatitude;

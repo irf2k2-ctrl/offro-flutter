@@ -4,7 +4,8 @@
 //
 //   * The wording is NEVER in the app: it is managed by an administrator (Administrator > Content & Settings > Disclaimer) and read from
 //     GET /legal/disclaimer in the language the app is showing (Api.getDisclaimer). Changing it needs no new build.
-//   * About three lines: bold "Disclaimer:" label, small text, "Read more" at the end of the shortened text, and an (i) icon. Tapping either
+//   * Shown in a mint-green box (mint fill, subtle border, rounded corners; directional, so right-to-left mirrors it).
+//   * Two lines at most: bold "Disclaimer:" label, small text, and a bold dark-green "Read more" right after the ellipsis on the same line, and an (i) icon. Tapping either
 //     opens a dialog with the complete text (scrollable) and an Okay button.
 //   * No text yet / not reachable / empty -> nothing is shown at all (no empty box, no placeholder text).
 //   * The text is cached per language for a few minutes, so opening several screens does not repeat the request.
@@ -52,7 +53,7 @@ class _CacheEntry {
 }
 
 const TextStyle _bodyStyle = TextStyle(
-    fontFamily: OffroFonts.sans, fontSize: 11.5, fontWeight: FontWeight.w400, height: 1.4, color: OffroColors.textMuted);
+    fontFamily: OffroFonts.sans, fontSize: 11.5, fontWeight: FontWeight.w400, height: 1.4, color: OffroColors.secondarySolid);
 const TextStyle _labelStyle = TextStyle(
     fontFamily: OffroFonts.sans, fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.4, color: OffroColors.text);
 const TextStyle _moreStyle = TextStyle(
@@ -60,10 +61,13 @@ const TextStyle _moreStyle = TextStyle(
     fontSize: 11.5,
     fontWeight: FontWeight.w700,
     height: 1.4,
-    color: OffroColors.text,
-    decoration: TextDecoration.underline);
+    color: OffroColors.primary);
 
-const int disclaimerMaxLines = 3;
+const int disclaimerMaxLines = 2;
+
+/// " Read more" as ONE unbreakable unit (no-break spaces): it can never wrap onto a line of its own, so it always follows the
+/// ellipsis on the same line. Works the same in right-to-left text.
+String _moreLabel(String readMore) => '\u00A0${readMore.trim().replaceAll(RegExp(r'\s+'), '\u00A0')}';
 
 /// The part of [text] that fits [maxLines] lines in [maxWidth] together with the label and a trailing "... Read more".
 /// Returns null when the whole text already fits (then no "Read more" is needed). Pure layout: no network, no state.
@@ -73,7 +77,7 @@ String? shortenDisclaimer(String text, String label, String readMore, double max
         text: TextSpan(children: [
           TextSpan(text: label, style: _labelStyle),
           TextSpan(text: ' $body', style: _bodyStyle),
-          if (withMore) TextSpan(text: ' $readMore', style: _moreStyle),
+          if (withMore) TextSpan(text: _moreLabel(readMore), style: _moreStyle),
         ]),
         textDirection: dir,
         maxLines: maxLines,
@@ -190,7 +194,16 @@ class _DisclaimerNoteState extends State<DisclaimerNote> {
     _moreTap.onTap = _open;
     return Padding(
       padding: widget.padding,
-      child: Row(key: const Key('disclaimer_note'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // The mint-green box: mint fill, subtle border, rounded corners. Directional padding / alignment, so Arabic mirrors correctly.
+      child: Container(
+        key: const Key('disclaimer_box'),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
+        decoration: BoxDecoration(
+          color: OffroColors.mint,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: OffroColors.borderStrong),
+        ),
+        child: Row(key: const Key('disclaimer_note'), crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: LayoutBuilder(builder: (context, c) {
             final short = shortenDisclaimer(_text, l.disclaimerLabel, l.disclaimerReadMore, c.maxWidth, dir);
@@ -199,7 +212,7 @@ class _DisclaimerNoteState extends State<DisclaimerNote> {
               TextSpan(children: [
                 TextSpan(text: l.disclaimerLabel, style: _labelStyle),
                 TextSpan(text: ' ${short ?? _text}', style: _bodyStyle),
-                if (short != null) TextSpan(text: ' ${l.disclaimerReadMore}', style: _moreStyle, recognizer: _moreTap),
+                if (short != null) TextSpan(text: _moreLabel(l.disclaimerReadMore), style: _moreStyle, recognizer: _moreTap),
               ]),
               maxLines: disclaimerMaxLines,
               overflow: TextOverflow.clip,
@@ -213,10 +226,11 @@ class _DisclaimerNoteState extends State<DisclaimerNote> {
           onTap: _open,
           child: const Padding(
             padding: EdgeInsets.fromLTRB(4, 1, 0, 4),
-            child: Icon(Icons.info_outline_rounded, size: 16, color: OffroColors.textMuted),
+            child: Icon(Icons.info_outline_rounded, size: 16, color: OffroColors.primary),
           ),
         ),
       ]),
+      ),
     );
   }
 }

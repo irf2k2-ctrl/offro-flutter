@@ -4043,12 +4043,6 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Unable to identify the exact location from this Google Maps link. Please open Google Maps, drop a pin on the exact location, tap Share → Copy link, and try again.'**
-  String get bizUnableToIdentifyTheExact;
-
-  /// Merchant/Influencer text
-  ///
-  /// In en, this message translates to:
   /// **'City'**
   String get bizCity;
 
@@ -4091,7 +4085,7 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Please set the store location using \"Use current location\" or a Google Maps link'**
+  /// **'Please set the store location using "Use current location" or "Pick on map"'**
   String get bizPleaseSetTheStoreLocation;
 
   /// Merchant/Influencer text
@@ -4157,7 +4151,7 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Use GPS or paste a Maps link.'**
+  /// **'Use GPS or pick the location on the map.'**
   String get bizUseGPSOrPasteA;
 
   /// Merchant/Influencer text
@@ -4165,24 +4159,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use current location'**
   String get bizUseCurrentLocation;
-
-  /// Merchant/Influencer text
-  ///
-  /// In en, this message translates to:
-  /// **'or paste Google Maps link'**
-  String get bizOrPasteGoogleMapsLink;
-
-  /// Merchant/Influencer text
-  ///
-  /// In en, this message translates to:
-  /// **'Paste Google Maps link here'**
-  String get bizPasteGoogleMapsLinkHere;
-
-  /// Merchant/Influencer text
-  ///
-  /// In en, this message translates to:
-  /// **'Resolve Location'**
-  String get bizResolveLocation;
 
   /// Merchant/Influencer text
   ///
@@ -4199,7 +4175,7 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Auto-filled by GPS or Google Maps — you can edit any value. Edited values are saved as entered.'**
+  /// **'Auto-filled by GPS or Pick on map — you can edit any value. Edited values are saved as entered.'**
   String get bizAutoFilledByGPSOr;
 
   /// Merchant/Influencer text
@@ -6095,13 +6071,13 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Please set the store\'s location using \"Use Current Location\" or a Google Maps link before creating the store.'**
+  /// **'Please set the store's location using "Use Current Location" or "Pick on map" before creating the store.'**
   String get bizSetStoreLocationFirst;
 
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'The store location looks incomplete. Use \"Use Current Location\" or a Google Maps link to set a valid location.'**
+  /// **'The store location looks incomplete. Use "Use Current Location" or "Pick on map" to set a valid location.'**
   String get bizStoreLocationIncomplete;
 
   /// Merchant/Influencer text

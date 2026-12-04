@@ -3645,11 +3645,6 @@
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
   },
-  "bizUnableToIdentifyTheExact": "Unable to identify the exact location from this Google Maps link. Please open Google Maps, drop a pin on the exact location, tap Share → Copy link, and try again.",
-  "@bizUnableToIdentifyTheExact": {
-    "description": "Merchant/Influencer text",
-    "x-screen": "merchant"
-  },
   "bizCity": "City",
   "@bizCity": {
     "description": "Merchant/Influencer text",
@@ -3685,7 +3680,7 @@
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
   },
-  "bizPleaseSetTheStoreLocation": "Please set the store location using \"Use current location\" or a Google Maps link",
+  "bizPleaseSetTheStoreLocation": "Please set the store location using \"Use current location\" or \"Pick on map\"",
   "@bizPleaseSetTheStoreLocation": {
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
@@ -3745,28 +3740,13 @@
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
   },
-  "bizUseGPSOrPasteA": "Use GPS or paste a Maps link.",
+  "bizUseGPSOrPasteA": "Use GPS or pick the location on the map.",
   "@bizUseGPSOrPasteA": {
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
   },
   "bizUseCurrentLocation": "Use current location",
   "@bizUseCurrentLocation": {
-    "description": "Merchant/Influencer text",
-    "x-screen": "merchant"
-  },
-  "bizOrPasteGoogleMapsLink": "or paste Google Maps link",
-  "@bizOrPasteGoogleMapsLink": {
-    "description": "Merchant/Influencer text",
-    "x-screen": "merchant"
-  },
-  "bizPasteGoogleMapsLinkHere": "Paste Google Maps link here",
-  "@bizPasteGoogleMapsLinkHere": {
-    "description": "Merchant/Influencer text",
-    "x-screen": "merchant"
-  },
-  "bizResolveLocation": "Resolve Location",
-  "@bizResolveLocation": {
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
   },
@@ -3780,7 +3760,7 @@
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
   },
-  "bizAutoFilledByGPSOr": "Auto-filled by GPS or Google Maps — you can edit any value. Edited values are saved as entered.",
+  "bizAutoFilledByGPSOr": "Auto-filled by GPS or Pick on map — you can edit any value. Edited values are saved as entered.",
   "@bizAutoFilledByGPSOr": {
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
@@ -5467,12 +5447,12 @@
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
   },
-  "bizSetStoreLocationFirst": "Please set the store's location using \"Use Current Location\" or a Google Maps link before creating the store.",
+  "bizSetStoreLocationFirst": "Please set the store's location using \"Use Current Location\" or \"Pick on map\" before creating the store.",
   "@bizSetStoreLocationFirst": {
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"
   },
-  "bizStoreLocationIncomplete": "The store location looks incomplete. Use \"Use Current Location\" or a Google Maps link to set a valid location.",
+  "bizStoreLocationIncomplete": "The store location looks incomplete. Use \"Use Current Location\" or \"Pick on map\" to set a valid location.",
   "@bizStoreLocationIncomplete": {
     "description": "Merchant/Influencer text",
     "x-screen": "merchant"

@@ -3534,7 +3534,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
   List<dynamic> _categories = [];
   // City / State are now editable text fields (same "Location captured"
   // card). _selState/_selCity keep their old String? API so every existing
-  // read/write (GPS, Maps resolve, edit-store populate, _save) is unchanged,
+  // read/write (GPS, map pick, edit-store populate, _save) is unchanged,
   // but they are backed by controllers so a manual edit is exactly what
   // Create Store submits.
   final _cityC = TextEditingController();
@@ -3546,7 +3546,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
 
   // ── Country (Phase 1): the ACCOUNT's, derived from the logged-in account's phone (Api.customerCountry). The merchant never chooses
   // it and no country field is shown. India / unknown keeps the existing experience exactly; another country gets City Master
-  // suggestions, a country-aware phone rule, and a refusal of a GPS / Maps place that lies in a different country.
+  // suggestions, a country-aware phone rule, and a refusal of a GPS / map place that lies in a different country.
   String? get _acctIso => Api.customerCountry;
   bool get _intl => !isIndiaAccount(_acctIso);
   PhoneCountry? get _phoneCountry => _intl ? phoneCountryByIso(_acctIso) : null;
@@ -3577,16 +3577,16 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     return (sp != null && sp.country.iso == pc.iso) ? sp.national : stored;
   }
 
-  /// A GPS / Maps place in ANOTHER country: nothing of it is kept, and the merchant is told why.
+  /// A GPS / map place in ANOTHER country: nothing of it is kept, and the merchant is told why.
   void _rejectForeignLocation() {
     final pc = phoneCountryByIso(_acctIso) ?? kDefaultPhoneCountry;
     final msg = context.l10n.bizStoreLocationOtherCountry(localizedCountryName(context, pc));
     setState(() {
       _lat.clear(); _lng.clear();
       _cityC.clear(); _stateC.clear(); _area.clear(); _addr.clear();
-      _locConfirmed = false; _mapsApplied = false;
+      _locConfirmed = false;
       _resolvedPlaceName = ''; _resolvedAddress = '';
-      _locMsg = msg; _mapsMsg = msg;
+      _locMsg = msg;
     });
   }
 
@@ -3629,16 +3629,11 @@ class _AddEditStoreState extends State<AddEditStorePage> {
   // Create Store validation) so a GPS/permission problem never appears at
   // the bottom of the whole form.
   String _locMsg = "";
-  // Maps-link resolve error — shown directly under the URL field / Resolve
-  // button (NOT in the form-wide _msg at the bottom).
-  String _mapsMsg = "";
-  final _mapsUrlCtrl = TextEditingController();
-  bool _mapsResolving = false;
-  bool _mapsApplied = false;
+  // Place name / address of the spot picked on the map (shown in the captured-location card).
   String _resolvedPlaceName = '';
   String _resolvedAddress = '';
   // Postal code of the spot chosen on the map. Display only (the store has no postal-code field); it is shown while the coordinates are
-  // still the ones it belongs to, so a later GPS / link / manual change never shows a stale code.
+  // still the ones it belongs to, so a later GPS / map / manual change never shows a stale code.
   String _postal = ''; String _postalAt = '';
   final _about = TextEditingController();
   String? _openTime;   // e.g. "09:00"
@@ -3771,87 +3766,6 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     } catch (_) {}
   }
 
-  // ── Google Maps link resolution (inline Blinkit-style) ──
-  Future<void> _resolveMapsLink(String url) async {
-    final trimmed = url.trim();
-    if (trimmed.isEmpty) return;
-    setState(() {
-      _mapsResolving = true;
-      _mapsApplied = false;
-      _mapsMsg = '';
-      _resolvedPlaceName = '';
-      _resolvedAddress = '';
-    });
-    final res = await Api.resolveMapsLink(trimmed);
-    if (!mounted) return;
-    if (res.containsKey('error') || res['lat'] == null || res['lng'] == null) {
-      setState(() {
-        _mapsResolving = false;
-        _resolvedPlaceName = '';
-        _resolvedAddress = '';
-        // Friendly text only: a server detail / raw URL is never shown.
-        final e = res['error']?.toString() ?? '';
-        _mapsMsg = (e.isNotEmpty && e.startsWith('Network error'))
-            ? e
-            : context.l10n.bizUnableToIdentifyTheExact;
-      });
-    } else {
-      setState(() {
-        _mapsResolving = false;
-        _resolvedPlaceName = res['place_name']?.toString() ?? '';
-        _resolvedAddress   = res['address']?.toString() ?? '';
-        _lat.text = res['lat'].toString();
-        _lng.text = res['lng'].toString();
-        _mapsApplied  = true;
-        _mapsMsg = '';
-        _locConfirmed = true;
-      });
-      // A place in another country is refused (the resolver may not say which country: ask the geocoder, best effort).
-      var placeIso = res['country']?.toString() ?? '';
-      if (placeIso.isEmpty && _acctIso != null && _acctIso!.trim().isNotEmpty) {
-        try {
-          final geo = await Api.reverseGeocode(double.parse(res['lat'].toString()), double.parse(res['lng'].toString()));
-          placeIso = geo['country']?.toString() ?? '';
-        } catch (_) {}
-        if (!mounted) return;
-      }
-      if (otherCountryOfPlace(placeIso: placeIso, accountIso: _acctIso) != null) { _rejectForeignLocation(); return; }
-      // Auto-fill address fields from resolved location
-      final st = res['state']?.toString() ?? '';
-      final ct = res['city']?.toString() ?? '';
-      final ar = res['area']?.toString() ?? '';
-      final ad = res['address']?.toString() ?? '';
-      if (mounted && (st.isNotEmpty || ct.isNotEmpty || ar.isNotEmpty || ad.isNotEmpty)) {
-        setState(() {
-          // Case-insensitive state match
-          final matchedState = st.isNotEmpty
-              ? kIndiaStates.firstWhere((s) => s.toLowerCase() == st.toLowerCase(), orElse: () => '')
-              : '';
-          if (matchedState.isNotEmpty) _selState = matchedState;
-          else if (st.isNotEmpty) _selState = st;
-          // Case-insensitive city match within the matched state's city list
-          if (ct.isNotEmpty) {
-            final stateKey = matchedState.isNotEmpty ? matchedState : (_selState ?? '');
-            final cities = kIndiaCities[stateKey] ?? [];
-            final matchedCity = cities.firstWhere(
-                (c) => c.toLowerCase() == ct.toLowerCase(), orElse: () => '');
-            _selCity = matchedCity.isNotEmpty ? matchedCity : ct;
-          }
-          if (ar.isNotEmpty) _area.text = ar;
-          if (ad.isNotEmpty) _addr.text = ad;
-          _snapCityToMaster();
-        });
-      }
-      // Safety net: coordinates resolved but city/state still empty →
-      // fill them through the same reverse-geocode used for GPS.
-      if (mounted && (_selCity == null || _selState == null)) {
-        final la = double.tryParse(res['lat'].toString());
-        final ln = double.tryParse(res['lng'].toString());
-        if (la != null && ln != null) await _reverseGeocode(la, ln);
-      }
-    }
-  }
-
   // ── Map picker (Google Maps): opens at the saved spot when there is one; a confirmed spot fills the form below. ──
   Future<void> _openMapPicker() async {
     final la = double.tryParse(_lat.text.trim());
@@ -3871,7 +3785,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     _applyPickedLocation(picked);
   }
 
-  /// A spot confirmed on the map -> the same fields, matching and country rule as GPS and the Maps link. The picked place is authoritative:
+  /// A spot confirmed on the map -> the same fields, matching and country rule as GPS. The picked place is authoritative:
   /// State / City / Area / Address are replaced (an empty one is cleared, never left from a previous spot) and the merchant can still edit them.
   void _applyPickedLocation(PickedStoreLocation p) {
     if (otherCountryOfPlace(placeIso: p.country, accountIso: _acctIso) != null) { _rejectForeignLocation(); return; }
@@ -3879,7 +3793,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     setState(() {
       _lat.text = f.lat;
       _lng.text = f.lng;
-      _locConfirmed = true; _locMsg = ''; _mapsApplied = false; _mapsMsg = '';
+      _locConfirmed = true; _locMsg = '';
       _fieldErr..remove('coords')..remove('location')..remove('city');
       _selState = f.state.isEmpty ? null : f.state;
       _selCity = f.city.isEmpty ? null : f.city;
@@ -3926,8 +3840,8 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     ]),
   );
 
-  /// Compact result card shown once a location exists (GPS, resolved Maps
-  /// link, or an already-saved store). Display only: it reads the same
+  /// Compact result card shown once a location exists (GPS, a spot picked on the
+  /// map, or an already-saved store). Display only: it reads the same
   /// state/city/area/address values the form already holds; lat/lng stay in
   /// their controllers and are saved exactly as before.
   Widget _capturedLocationCard() {
@@ -4052,7 +3966,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
       }
     } catch (_) {}
   }
-  @override void dispose() { _name.dispose();_area.dispose();_addr.dispose();_phone.dispose();_lat.dispose();_lng.dispose();_about.dispose();_mapsUrlCtrl.dispose();_cityC.dispose();_stateC.dispose(); super.dispose(); }
+  @override void dispose() { _name.dispose();_area.dispose();_addr.dispose();_phone.dispose();_lat.dispose();_lng.dispose();_about.dispose();_cityC.dispose();_stateC.dispose(); super.dispose(); }
 
   Future<void> _loadCategories() async { _categories = await Api.fetchCategories(token: widget.token); if (mounted) setState((){}); }
 
@@ -4108,8 +4022,8 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     }
 
     // COORDINATES ARE MANDATORY — a store cannot be created with only
-    // State + City. "Use Current Location" and the Google Maps link
-    // resolver both already populate _lat/_lng with valid values; this is
+    // State + City. "Use Current Location" and "Pick from Map"
+    // both already populate _lat/_lng with valid values; this is
     // the save-time gate that enforces it (mirrored server-side as
     // defense-in-depth in routers/merchant_app.py).
     final latVal = double.tryParse(_lat.text.trim());
@@ -4224,89 +4138,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
             ),
           ),
           const SizedBox(height: 14),
-          // ── Blinkit-style Google Maps inline input ──────────────────
-          Text(context.l10n.bizOrPasteGoogleMapsLink,
-              style: TextStyle(color: kMerchantMuted, fontSize: 11, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 6),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: _mapsApplied
-                    ? OffroColors.statusLive
-                    : _mapsMsg.isNotEmpty
-                        ? const Color(0xFFc0392b)
-                        : kMerchantBorder,
-              ),
-            ),
-            child: Row(children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: _mapsResolving
-                    ? const SizedBox(width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: kMerchantPrimary))
-                    : Image.asset('assets/images/google_maps_pin.png',
-                        width: 22, height: 22,
-                        errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.place, color: Color(0xFF4285F4), size: 22)),
-              ),
-              Expanded(
-                child: TextField(
-                  controller: _mapsUrlCtrl,
-                  style: const TextStyle(fontSize: 13, color: kMerchantText),
-                  decoration: InputDecoration(
-                    hintText: context.l10n.bizPasteGoogleMapsLinkHere,
-                    hintStyle: TextStyle(fontSize: 12, color: kMerchantMuted),
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  onSubmitted: (v) => _resolveMapsLink(v),
-                  onChanged: (v) {
-                    if (_mapsApplied || _mapsMsg.isNotEmpty) setState(() { _mapsApplied = false; _mapsMsg = ''; _resolvedPlaceName = ''; _resolvedAddress = ''; });
-                  },
-                ),
-              ),
-              if (_mapsUrlCtrl.text.isNotEmpty)
-                GestureDetector(
-                  onTap: () => setState(() {
-                    _mapsUrlCtrl.clear();
-                    _mapsApplied = false;
-                    _mapsMsg = '';
-                    _resolvedPlaceName = '';
-                    _resolvedAddress = '';
-                  }),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Icon(Icons.close_rounded, size: 18, color: kMerchantMuted),
-                  ),
-                ),
-            ]),
-          ),
-          const SizedBox(height: 6),
-          // Resolve button
-          if (!_mapsApplied)
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _mapsResolving ? null : () => _resolveMapsLink(_mapsUrlCtrl.text),
-                style: ElevatedButton.styleFrom(elevation: 0, 
-                  backgroundColor: kMerchantPrimary, foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: const StadiumBorder(),
-                ),
-                child: _mapsResolving
-                    ? const SizedBox(width: 18, height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(context.l10n.bizResolveLocation, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              ),
-            ),
-          // Resolve error — directly under the URL field / Resolve button.
-          if (_mapsMsg.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(_mapsMsg, style: const TextStyle(color: Color(0xFFc0392b), fontSize: 12)),
-          ],
-          // ── Compact captured-location card (GPS, Maps link, or saved store) ──
+          // ── Compact captured-location card (GPS, map pick, or saved store) ──
           if (_locConfirmed || (_lat.text.trim().isNotEmpty && _lng.text.trim().isNotEmpty)) _capturedLocationCard(),
           const SizedBox(height: 10),
           Row(children: [

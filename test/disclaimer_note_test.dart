@@ -1,10 +1,11 @@
-// The Disclaimer note of Browse All / Product Detail: nothing is hardcoded (text comes from the loader = Api.getDisclaimer), about three
+// The Disclaimer note of Browse All / Product Detail: nothing is hardcoded (text comes from the loader = Api.getDisclaimer), at most two
 // lines with "Read more" and an (i) icon, a scrollable dialog with Okay, nothing at all when there is no text. No network.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:offro_user/core/design/offro_tokens.dart' show OffroColors;
 import 'package:offro_user/core/l10n/l10n.dart';
 import 'package:offro_user/core/widgets/disclaimer_note.dart';
 
@@ -43,6 +44,20 @@ TapGestureRecognizer? readMoreRecognizer(WidgetTester t) {
   return found;
 }
 
+TextSpan readMoreSpan(WidgetTester t) {
+  TextSpan? found;
+  void walk(InlineSpan s) {
+    if (s is TextSpan) {
+      if (s.recognizer is TapGestureRecognizer) found = s;
+      s.children?.forEach(walk);
+    }
+  }
+  for (final r in t.widgetList<RichText>(noteText())) {
+    walk(r.text);
+  }
+  return found!;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(DisclaimerCache.clear);
@@ -60,19 +75,44 @@ void main() {
     expect(find.byKey(const Key('disclaimer_note')), findsNothing);
   });
 
-  testWidgets('long text: bold label, shortened to three lines, Read more at the end, (i) icon', (t) async {
+  testWidgets('long text: bold label, shortened to two lines, bold dark-green Read more right after the ellipsis, (i) icon', (t) async {
     await t.pumpWidget(host(() async => longText));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('disclaimer_note')), findsOneWidget);
     expect(find.byKey(const Key('disclaimer_info_icon')), findsOneWidget);
     final text = allText(t);
     expect(text.startsWith('Disclaimer:'), isTrue);
-    expect(text.endsWith('Read more'), isTrue);
+    expect(text.endsWith('\u00A0Read\u00A0more'), isTrue);              // one unbreakable unit: never alone on a line
+    expect(text.contains('…\u00A0Read\u00A0more'), isTrue);            // immediately after the ellipsis
+    final more = readMoreSpan(t);
+    expect(more.style!.fontWeight, FontWeight.w700);
+    expect(more.style!.color, OffroColors.primary);
+    expect(more.style!.decoration, isNot(TextDecoration.underline));
     expect(text.contains('…'), isTrue);
     expect(text.length, lessThan(longText.length));
     expect(readMoreRecognizer(t), isNotNull);
     final box = t.renderObject<RenderBox>(noteText().first);
-    expect(box.size.height, lessThan(3 * 11.5 * 1.4 * 1.5 + 4));           // at most about three lines
+    expect(box.size.height, lessThan(2 * 11.5 * 1.4 * 1.5 + 4));           // at most about two lines
+  });
+
+  testWidgets('the note sits in a mint-green box with a border and rounded corners', (t) async {
+    await t.pumpWidget(host(() async => longText));
+    await t.pumpAndSettle();
+    final box = t.widget<Container>(find.byKey(const Key('disclaimer_box')));
+    final d = box.decoration! as BoxDecoration;
+    expect(d.color, OffroColors.mint);
+    expect(d.border, isNotNull);
+    expect((d.borderRadius! as BorderRadius).topLeft.x, greaterThan(0));
+  });
+
+  testWidgets('Arabic: the same mint box, content right-aligned (start edge = right)', (t) async {
+    await t.pumpWidget(host(() async => 'نص تجريبي طويل ' * 60, locale: const Locale('ar')));
+    await t.pumpAndSettle();
+    final d = t.widget<Container>(find.byKey(const Key('disclaimer_box'))).decoration! as BoxDecoration;
+    expect(d.color, OffroColors.mint);
+    final boxRect = t.getRect(find.byKey(const Key('disclaimer_box')));
+    final textRect = t.getRect(find.byKey(const Key('disclaimer_text')));
+    expect(boxRect.right - textRect.right, lessThan(textRect.left - boxRect.left));   // text hugs the right edge
   });
 
   testWidgets('short text: shown in full, no Read more link, the icon still opens the dialog', (t) async {
@@ -111,7 +151,9 @@ void main() {
     await t.pumpWidget(host(() async => 'نص تجريبي طويل ' * 60, locale: const Locale('ar')));
     await t.pumpAndSettle();
     expect(allText(t).startsWith('إخلاء المسؤولية:'), isTrue);
-    expect(allText(t).endsWith('اقرأ المزيد'), isTrue);
+    expect(allText(t).endsWith('\u00A0اقرأ\u00A0المزيد'), isTrue);
+    expect(allText(t).contains('…\u00A0اقرأ\u00A0المزيد'), isTrue);
+    expect(readMoreSpan(t).style!.color, OffroColors.primary);
     expect(Directionality.of(t.element(find.byKey(const Key('disclaimer_note')))), TextDirection.rtl);
   });
 
@@ -142,7 +184,7 @@ void main() {
     test('returns null when everything fits', () {
       expect(shortenDisclaimer(shortText, 'Disclaimer:', 'Read more', 340, TextDirection.ltr), isNull);
     });
-    test('is a prefix of the text that fits in three lines together with "Read more"', () {
+    test('is a prefix of the text that fits in two lines together with "Read more"', () {
       final s = shortenDisclaimer(longText, 'Disclaimer:', 'Read more', 300, TextDirection.ltr)!;
       expect(s.endsWith('…'), isTrue);
       expect(longText.startsWith(s.substring(0, s.length - 1)), isTrue);
