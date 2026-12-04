@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import UserNotifications
+import GoogleMaps
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -9,6 +10,12 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Google Maps SDK for iOS (store location picker). The key comes from Info.plist (GMSApiKey <- GOOGLE_MAPS_IOS_API_KEY, see
+    // ios/Flutter/Secrets.xcconfig). Without a key the SDK is simply not started: the app runs and the map shows no tiles.
+    if let mapsKey = Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String,
+       !mapsKey.isEmpty, !mapsKey.hasPrefix("$(") {
+      GMSServices.provideAPIKey(mapsKey)
+    }
     // ── UIScene + firebase_messaging 16.x FIX ──
     // With the UIScene lifecycle, Flutter plugins are registered AFTER
     // didFinishLaunchingWithOptions returns (via didInitializeImplicitFlutterEngine).

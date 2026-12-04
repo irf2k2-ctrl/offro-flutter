@@ -34,6 +34,9 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
         </provider>
         <meta-data android:name="flutterEmbedding" android:value="2"/>
+        <!-- Google Maps SDK for Android (store location picker). The key is injected at build time from GOOGLE_MAPS_ANDROID_API_KEY
+             (env var or android/local.properties); it is never committed. See docs/GOOGLE_MAPS_SETUP.md. -->
+        <meta-data android:name="com.google.android.geo.API_KEY" android:value="${GOOGLE_MAPS_ANDROID_API_KEY}"/>
         <!-- FIX 4: Default notification channel for FCM background notifications -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="offro_high_importance"/>
     </application>

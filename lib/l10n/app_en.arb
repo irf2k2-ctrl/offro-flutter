@@ -6615,5 +6615,95 @@
   "@disclaimerOkay": {
     "description": "Disclaimer popup: button that closes it",
     "x-screen": "legal"
+  },
+  "bizPickOnMap": "Pick on map",
+  "@bizPickOnMap": {
+    "description": "Merchant Add/Edit Store: button that opens the map location picker",
+    "x-screen": "merchant"
+  },
+  "bizPickLocationTitle": "Store location",
+  "@bizPickLocationTitle": {
+    "description": "Map location picker: screen title",
+    "x-screen": "merchant"
+  },
+  "bizMapSearchHint": "Search your store or address",
+  "@bizMapSearchHint": {
+    "description": "Map location picker: search field hint",
+    "x-screen": "merchant"
+  },
+  "bizMapMoveMarkerHint": "Tap the map or drag the pin to the exact spot",
+  "@bizMapMoveMarkerHint": {
+    "description": "Map location picker: instruction under the map",
+    "x-screen": "merchant"
+  },
+  "bizMapConfirmLocation": "Confirm location",
+  "@bizMapConfirmLocation": {
+    "description": "Map location picker: confirm button",
+    "x-screen": "merchant"
+  },
+  "bizMapMyLocation": "My location",
+  "@bizMapMyLocation": {
+    "description": "Map location picker: use the device's current location",
+    "x-screen": "merchant"
+  },
+  "bizMapFindingAddress": "Finding address...",
+  "@bizMapFindingAddress": {
+    "description": "Map location picker: shown while the address of the chosen spot is being looked up",
+    "x-screen": "merchant"
+  },
+  "bizMapNoResults": "No places found",
+  "@bizMapNoResults": {
+    "description": "Map location picker: search returned nothing",
+    "x-screen": "merchant"
+  },
+  "bizMapSearchFailed": "Search is unavailable right now. Check your connection, or tap the map to choose the spot.",
+  "@bizMapSearchFailed": {
+    "description": "Map location picker: place search failed",
+    "x-screen": "merchant"
+  },
+  "bizMapAddressUnavailable": "Could not read the address of this spot. You can still confirm it and fill in the city and state yourself.",
+  "@bizMapAddressUnavailable": {
+    "description": "Map location picker: reverse geocoding failed",
+    "x-screen": "merchant"
+  },
+  "bizMapPermissionDenied": "Location permission is off. You can still search or tap the map to choose the spot.",
+  "@bizMapPermissionDenied": {
+    "description": "Map location picker: location permission denied",
+    "x-screen": "merchant"
+  },
+  "bizMapPermissionDeniedForever": "Location permission is blocked. Allow it in your phone settings, or choose the spot on the map.",
+  "@bizMapPermissionDeniedForever": {
+    "description": "Map location picker: location permission permanently denied",
+    "x-screen": "merchant"
+  },
+  "bizMapOpenSettings": "Open settings",
+  "@bizMapOpenSettings": {
+    "description": "Map location picker: opens the phone's app settings",
+    "x-screen": "merchant"
+  },
+  "bizMapServiceOff": "Device location is turned off. You can still search or tap the map to choose the spot.",
+  "@bizMapServiceOff": {
+    "description": "Map location picker: GPS / location services disabled",
+    "x-screen": "merchant"
+  },
+  "bizMapCouldNotLocate": "Could not get your location. Try again, or choose the spot on the map.",
+  "@bizMapCouldNotLocate": {
+    "description": "Map location picker: current location failed",
+    "x-screen": "merchant"
+  },
+  "bizMapLoadFailed": "The map could not be loaded. Check your connection and try again. You can search for the place meanwhile.",
+  "@bizMapLoadFailed": {
+    "description": "Map location picker: the map did not load (network or Google Maps key problem)",
+    "x-screen": "merchant"
+  },
+  "bizMapChooseSpotFirst": "Choose a spot on the map first",
+  "@bizMapChooseSpotFirst": {
+    "description": "Map location picker: confirm pressed or disabled without a chosen spot",
+    "x-screen": "merchant"
+  },
+  "bizMapSelectedSpot": "Selected location",
+  "@bizMapSelectedSpot": {
+    "description": "Map location picker: heading of the selected address card",
+    "x-screen": "merchant"
   }
 }

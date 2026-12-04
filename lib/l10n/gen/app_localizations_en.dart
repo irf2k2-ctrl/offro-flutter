@@ -3928,4 +3928,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disclaimerOkay => 'Okay';
+
+  @override
+  String get bizPickOnMap => 'Pick on map';
+
+  @override
+  String get bizPickLocationTitle => 'Store location';
+
+  @override
+  String get bizMapSearchHint => 'Search your store or address';
+
+  @override
+  String get bizMapMoveMarkerHint =>
+      'Tap the map or drag the pin to the exact spot';
+
+  @override
+  String get bizMapConfirmLocation => 'Confirm location';
+
+  @override
+  String get bizMapMyLocation => 'My location';
+
+  @override
+  String get bizMapFindingAddress => 'Finding address...';
+
+  @override
+  String get bizMapNoResults => 'No places found';
+
+  @override
+  String get bizMapSearchFailed =>
+      'Search is unavailable right now. Check your connection, or tap the map to choose the spot.';
+
+  @override
+  String get bizMapAddressUnavailable =>
+      'Could not read the address of this spot. You can still confirm it and fill in the city and state yourself.';
+
+  @override
+  String get bizMapPermissionDenied =>
+      'Location permission is off. You can still search or tap the map to choose the spot.';
+
+  @override
+  String get bizMapPermissionDeniedForever =>
+      'Location permission is blocked. Allow it in your phone settings, or choose the spot on the map.';
+
+  @override
+  String get bizMapOpenSettings => 'Open settings';
+
+  @override
+  String get bizMapServiceOff =>
+      'Device location is turned off. You can still search or tap the map to choose the spot.';
+
+  @override
+  String get bizMapCouldNotLocate =>
+      'Could not get your location. Try again, or choose the spot on the map.';
+
+  @override
+  String get bizMapLoadFailed =>
+      'The map could not be loaded. Check your connection and try again. You can search for the place meanwhile.';
+
+  @override
+  String get bizMapChooseSpotFirst => 'Choose a spot on the map first';
+
+  @override
+  String get bizMapSelectedSpot => 'Selected location';
 }

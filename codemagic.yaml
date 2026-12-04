@@ -28,6 +28,10 @@ workflows:
       - name: Set up code signing settings on Xcode project
         script: xcode-project use-profiles
 
+      - name: Google Maps key for iOS (from the Codemagic secret variable GOOGLE_MAPS_IOS_API_KEY; never in the repo)
+        script: |
+          echo "GOOGLE_MAPS_IOS_API_KEY=${GOOGLE_MAPS_IOS_API_KEY:-}" > ios/Flutter/Secrets.xcconfig
+
       - name: Build IPA
         script: |
           flutter build ipa \

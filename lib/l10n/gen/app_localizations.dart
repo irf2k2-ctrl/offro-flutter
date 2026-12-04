@@ -7021,6 +7021,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Okay'**
   String get disclaimerOkay;
+
+  /// Merchant Add/Edit Store: button that opens the map location picker
+  ///
+  /// In en, this message translates to:
+  /// **'Pick on map'**
+  String get bizPickOnMap;
+
+  /// Map location picker: screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Store location'**
+  String get bizPickLocationTitle;
+
+  /// Map location picker: search field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search your store or address'**
+  String get bizMapSearchHint;
+
+  /// Map location picker: instruction under the map
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map or drag the pin to the exact spot'**
+  String get bizMapMoveMarkerHint;
+
+  /// Map location picker: confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm location'**
+  String get bizMapConfirmLocation;
+
+  /// Map location picker: use the device's current location
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get bizMapMyLocation;
+
+  /// Map location picker: shown while the address of the chosen spot is being looked up
+  ///
+  /// In en, this message translates to:
+  /// **'Finding address...'**
+  String get bizMapFindingAddress;
+
+  /// Map location picker: search returned nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No places found'**
+  String get bizMapNoResults;
+
+  /// Map location picker: place search failed
+  ///
+  /// In en, this message translates to:
+  /// **'Search is unavailable right now. Check your connection, or tap the map to choose the spot.'**
+  String get bizMapSearchFailed;
+
+  /// Map location picker: reverse geocoding failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the address of this spot. You can still confirm it and fill in the city and state yourself.'**
+  String get bizMapAddressUnavailable;
+
+  /// Map location picker: location permission denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is off. You can still search or tap the map to choose the spot.'**
+  String get bizMapPermissionDenied;
+
+  /// Map location picker: location permission permanently denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Allow it in your phone settings, or choose the spot on the map.'**
+  String get bizMapPermissionDeniedForever;
+
+  /// Map location picker: opens the phone's app settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get bizMapOpenSettings;
+
+  /// Map location picker: GPS / location services disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Device location is turned off. You can still search or tap the map to choose the spot.'**
+  String get bizMapServiceOff;
+
+  /// Map location picker: current location failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get your location. Try again, or choose the spot on the map.'**
+  String get bizMapCouldNotLocate;
+
+  /// Map location picker: the map did not load (network or Google Maps key problem)
+  ///
+  /// In en, this message translates to:
+  /// **'The map could not be loaded. Check your connection and try again. You can search for the place meanwhile.'**
+  String get bizMapLoadFailed;
+
+  /// Map location picker: confirm pressed or disabled without a chosen spot
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a spot on the map first'**
+  String get bizMapChooseSpotFirst;
+
+  /// Map location picker: heading of the selected address card
+  ///
+  /// In en, this message translates to:
+  /// **'Selected location'**
+  String get bizMapSelectedSpot;
 }
 
 class _AppLocalizationsDelegate

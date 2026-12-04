@@ -19,6 +19,19 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// Google Maps (Android) key for the store location picker. Never committed: it comes from the GOOGLE_MAPS_ANDROID_API_KEY environment
+// variable (CI) or from android/local.properties (git-ignored) on a developer machine. Empty = the app still builds and runs, the map
+// just shows no tiles. Restrict the key in Google Cloud to "Maps SDK for Android" + package com.offro.app + the app's SHA-1.
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    FileInputStream(localPropertiesFile).use { localProperties.load(it) }
+}
+val googleMapsAndroidKey: String =
+    System.getenv("GOOGLE_MAPS_ANDROID_API_KEY")
+        ?: localProperties.getProperty("GOOGLE_MAPS_ANDROID_API_KEY")
+        ?: ""
+
 android {
 
     namespace = "com.offro.app"
@@ -42,6 +55,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
+        manifestPlaceholders["GOOGLE_MAPS_ANDROID_API_KEY"] = googleMapsAndroidKey
     }
 
     signingConfigs {

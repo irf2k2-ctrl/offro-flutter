@@ -34,6 +34,8 @@ import '../../core/services/location_service.dart';
 import '../../core/services/location_store.dart';
 import '../../core/services/merchant_store_logic.dart';
 import '../../core/services/gps_city_resolver.dart';
+import '../../core/services/store_location_picker_logic.dart' show GeoPoint, PickedStoreLocation, storeFormLocationFromPicked;
+import 'store_location_picker_page.dart' show StoreLocationPickerPage, ApiStoreLocationBackend;
 import '../../core/phone/phone_country.dart' show PhoneCountry, kDefaultPhoneCountry, phoneCountryByIso;
 import '../../core/phone/phone_input.dart' show checkPhoneInput, maxPhoneInputLength, splitE164;
 import '../../core/services/prefs_service.dart';
@@ -3635,6 +3637,9 @@ class _AddEditStoreState extends State<AddEditStorePage> {
   bool _mapsApplied = false;
   String _resolvedPlaceName = '';
   String _resolvedAddress = '';
+  // Postal code of the spot chosen on the map. Display only (the store has no postal-code field); it is shown while the coordinates are
+  // still the ones it belongs to, so a later GPS / link / manual change never shows a stale code.
+  String _postal = ''; String _postalAt = '';
   final _about = TextEditingController();
   String? _openTime;   // e.g. "09:00"
   String? _closeTime;  // e.g. "22:00"
@@ -3847,6 +3852,46 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     }
   }
 
+  // ── Map picker (Google Maps): opens at the saved spot when there is one; a confirmed spot fills the form below. ──
+  Future<void> _openMapPicker() async {
+    final la = double.tryParse(_lat.text.trim());
+    final ln = double.tryParse(_lng.text.trim());
+    final start = (la != null && ln != null) ? GeoPoint(la, ln) : null;
+    final pc = phoneCountryByIso(_acctIso) ?? kDefaultPhoneCountry;
+    final picked = await Navigator.of(context).push<PickedStoreLocation>(MaterialPageRoute(
+      builder: (_) => StoreLocationPickerPage(
+        backend: ApiStoreLocationBackend(token: widget.token, accountIso: _acctIso),
+        accountIso: _acctIso,
+        accountCountryName: localizedCountryName(context, pc),
+        initial: (start != null && start.isValid) ? start : null,
+        initialAddress: _addr.text.trim(),
+      ),
+    ));
+    if (picked == null || !mounted) return;
+    _applyPickedLocation(picked);
+  }
+
+  /// A spot confirmed on the map -> the same fields, matching and country rule as GPS and the Maps link. The picked place is authoritative:
+  /// State / City / Area / Address are replaced (an empty one is cleared, never left from a previous spot) and the merchant can still edit them.
+  void _applyPickedLocation(PickedStoreLocation p) {
+    if (otherCountryOfPlace(placeIso: p.country, accountIso: _acctIso) != null) { _rejectForeignLocation(); return; }
+    final f = storeFormLocationFromPicked(p, knownStates: kIndiaStates, citiesByState: kIndiaCities);
+    setState(() {
+      _lat.text = f.lat;
+      _lng.text = f.lng;
+      _locConfirmed = true; _locMsg = ''; _mapsApplied = false; _mapsMsg = '';
+      _fieldErr..remove('coords')..remove('location')..remove('city');
+      _selState = f.state.isEmpty ? null : f.state;
+      _selCity = f.city.isEmpty ? null : f.city;
+      _area.text = f.area;
+      _addr.text = f.address;
+      _resolvedPlaceName = p.placeName; _resolvedAddress = p.address;
+      _postal = f.postal;
+      _postalAt = '${_lat.text.trim()}|${_lng.text.trim()}';
+      _snapCityToMaster();
+    });
+  }
+
   Widget _locTile(String label, String value) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
@@ -3889,7 +3934,9 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     final addr = _addr.text.trim().isNotEmpty
         ? _addr.text.trim()
         : (_resolvedAddress.trim().isNotEmpty ? _resolvedAddress.trim() : _resolvedPlaceName.trim());
-    final pin = RegExp(r'\b\d{6}\b').firstMatch(addr)?.group(0) ?? '';
+    final pin = (_postal.isNotEmpty && _postalAt == '${_lat.text.trim()}|${_lng.text.trim()}')
+        ? _postal
+        : (RegExp(r'\b\d{6}\b').firstMatch(addr)?.group(0) ?? '');
     final tiles = <Widget>[
       _locEdit(context.l10n.bizCity, _cityC),
       _locEdit(context.l10n.bizState, _stateC),
@@ -4163,6 +4210,19 @@ class _AddEditStoreState extends State<AddEditStorePage> {
             const SizedBox(height: 8),
             Text(_locMsg, style: const TextStyle(color: Colors.red, fontSize: 12)),
           ],
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('store-pick-on-map'),
+            onPressed: _openMapPicker,
+            icon: const Icon(Icons.map_outlined, size: 18),
+            label: Text(context.l10n.bizPickOnMap),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: OffroColors.primary,
+              side: const BorderSide(color: OffroColors.primary),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: const StadiumBorder(),
+            ),
+          ),
           const SizedBox(height: 14),
           // ── Blinkit-style Google Maps inline input ──────────────────
           Text(context.l10n.bizOrPasteGoogleMapsLink,

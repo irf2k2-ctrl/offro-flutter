@@ -330,6 +330,25 @@ class Api {
     }
   }
 
+  /// Store location picker: place suggestions for [query] (server-side Google Places; the app holds no Places key). Throws on a network /
+  /// server failure so the picker can say so; an empty list means "no places found".
+  static Future<List<Map<String,dynamic>>> placesAutocomplete(String token, String query,
+      {required String session, String? country, double? lat, double? lng}) async {
+    final qs = StringBuffer("q=${Uri.encodeQueryComponent(query)}&session=${Uri.encodeQueryComponent(session)}&lang=${_geoLang()}");
+    if (country != null && country.trim().isNotEmpty) qs.write("&country=${Uri.encodeQueryComponent(country.trim())}");
+    if (lat != null && lng != null) qs.write("&lat=$lat&lng=$lng");
+    final d = await _get("/places/autocomplete?$qs", token: token);
+    final list = (d is Map ? d["predictions"] : null);
+    return list is List ? [for (final e in list) if (e is Map) Map<String,dynamic>.from(e)] : <Map<String,dynamic>>[];
+  }
+
+  /// Store location picker: coordinates + address parts of one suggestion. Throws when the place cannot be read.
+  static Future<Map<String,dynamic>> placeDetails(String token, String placeId, {required String session}) async {
+    final d = await _get("/places/details?place_id=${Uri.encodeQueryComponent(placeId)}&session=${Uri.encodeQueryComponent(session)}&lang=${_geoLang()}", token: token);
+    if (d is! Map) throw Exception("Invalid server response");
+    return Map<String,dynamic>.from(d);
+  }
+
   static Future<Map<String,dynamic>> reverseGeocode(double lat, double lng) async {
     try {
       final r = await http.get(

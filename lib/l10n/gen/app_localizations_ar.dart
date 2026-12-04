@@ -3909,4 +3909,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get disclaimerOkay => 'حسنًا';
+
+  @override
+  String get bizPickOnMap => 'اختر على الخريطة';
+
+  @override
+  String get bizPickLocationTitle => 'موقع المتجر';
+
+  @override
+  String get bizMapSearchHint => 'ابحث عن متجرك أو عنوانك';
+
+  @override
+  String get bizMapMoveMarkerHint =>
+      'اضغط على الخريطة أو اسحب الدبوس إلى الموقع الدقيق';
+
+  @override
+  String get bizMapConfirmLocation => 'تأكيد الموقع';
+
+  @override
+  String get bizMapMyLocation => 'موقعي';
+
+  @override
+  String get bizMapFindingAddress => 'جارٍ تحديد العنوان...';
+
+  @override
+  String get bizMapNoResults => 'لا توجد أماكن مطابقة';
+
+  @override
+  String get bizMapSearchFailed =>
+      'البحث غير متاح حاليًا. تحقق من اتصالك أو اضغط على الخريطة لاختيار الموقع.';
+
+  @override
+  String get bizMapAddressUnavailable =>
+      'تعذّر قراءة عنوان هذا الموقع. يمكنك تأكيده وإدخال المدينة والولاية بنفسك.';
+
+  @override
+  String get bizMapPermissionDenied =>
+      'إذن الموقع غير مفعّل. يمكنك البحث أو الضغط على الخريطة لاختيار الموقع.';
+
+  @override
+  String get bizMapPermissionDeniedForever =>
+      'إذن الموقع محظور. اسمح به من إعدادات الهاتف أو اختر الموقع على الخريطة.';
+
+  @override
+  String get bizMapOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get bizMapServiceOff =>
+      'خدمة الموقع في الجهاز متوقفة. يمكنك البحث أو الضغط على الخريطة لاختيار الموقع.';
+
+  @override
+  String get bizMapCouldNotLocate =>
+      'تعذّر الحصول على موقعك. حاول مرة أخرى أو اختر الموقع على الخريطة.';
+
+  @override
+  String get bizMapLoadFailed =>
+      'تعذّر تحميل الخريطة. تحقق من اتصالك وحاول مرة أخرى. يمكنك البحث عن المكان في الأثناء.';
+
+  @override
+  String get bizMapChooseSpotFirst => 'اختر موقعًا على الخريطة أولًا';
+
+  @override
+  String get bizMapSelectedSpot => 'الموقع المحدد';
 }

@@ -24,6 +24,9 @@ dependencies:
   geolocator: ^11.0.0
   geocoding: ^3.0.0
 
+  # Google Maps: store location picker (Add / Edit Store). The Android / iOS map keys are NOT in the repo - see docs/GOOGLE_MAPS_SETUP.md
+  google_maps_flutter: ^2.12.0
+
   # Storage
   shared_preferences: ^2.2.2
 
