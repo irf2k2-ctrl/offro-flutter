@@ -5188,11 +5188,9 @@ class _MerchantProfileState extends State<MerchantProfilePage> {
   Future<void> _logout() async {
     await Prefs.clear(keepMode: false);
     Api.clearCache();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => LoginScreen()),
-      (_) => false,
-    );
+    // The standard login entry (it carries the post-login navigation); a bare LoginScreen() has none, so choosing a role after
+    // logging in again would save the role but never open it.
+    MyApp.goLogin();
   }
 
   Widget _group(String eyebrow, List<Widget> rows) => Padding(
@@ -6385,11 +6383,7 @@ class _MerchantDeleteAccountReasonPageState extends State<MerchantDeleteAccountR
               onPressed: () async {
                 await Prefs.clear(keepMode: false);
                 Api.clearCache();
-                if (!ctx.mounted) return;
-                Navigator.of(ctx).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => LoginScreen()),
-                  (_) => false,
-                );
+                MyApp.goLogin(); // standard login entry (carries the post-login navigation)
               },
               style: ElevatedButton.styleFrom(elevation: 0, 
                 backgroundColor: kMerchantPrimary, foregroundColor: Colors.white,

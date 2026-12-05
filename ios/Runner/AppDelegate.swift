@@ -6,6 +6,10 @@ import GoogleMaps
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
 
+  // True only when a real Google Maps iOS key was provided. Creating a GoogleMap view WITHOUT a started SDK terminates the app
+  // (the Maps SDK throws), so Dart asks this (channel 'offro/maps') before it ever builds the map.
+  private var mapsKeyConfigured = false
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -15,6 +19,7 @@ import GoogleMaps
     if let mapsKey = Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String,
        !mapsKey.isEmpty, !mapsKey.hasPrefix("$(") {
       GMSServices.provideAPIKey(mapsKey)
+      mapsKeyConfigured = true
     }
     // ── UIScene + firebase_messaging 16.x FIX ──
     // With the UIScene lifecycle, Flutter plugins are registered AFTER
@@ -110,6 +115,15 @@ import GoogleMaps
       }
     }
     NSLog("[IOS-NOTIF] Badge method channel 'offro/badge' registered")
+
+    let mapsChannel = FlutterMethodChannel(name: "offro/maps", binaryMessenger: messenger)
+    mapsChannel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "isConfigured" {
+        result(self?.mapsKeyConfigured ?? false)
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
   }
 
   // APNs token received - pass to FCM + log

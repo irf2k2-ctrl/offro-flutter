@@ -2,7 +2,9 @@
 // chosen spot. It only RETURNS a [PickedStoreLocation]; the Add / Edit Store form decides what to do with it (same rules as before).
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 
@@ -448,6 +450,27 @@ class _GoogleMapViewState extends State<_GoogleMapView> {
   gm.GoogleMapController? _ctl;
   int _seenSeq = 0;
 
+  /// iOS only: whether the app was built with a Google Maps iOS key (see AppDelegate). Without it the native map view must NOT be
+  /// created (it terminates the app); the picker then shows its normal "map could not be loaded" message and search still works.
+  static const MethodChannel _mapsChannel = MethodChannel('offro/maps');
+  bool _mapAllowed = defaultTargetPlatform != TargetPlatform.iOS || kIsWeb;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_mapAllowed) _checkIosKey();
+  }
+
+  Future<void> _checkIosKey() async {
+    var ok = false;
+    try {
+      ok = (await _mapsChannel.invokeMethod<bool>('isConfigured')) ?? false;
+    } catch (_) {
+      ok = false;
+    }
+    if (ok && mounted) setState(() => _mapAllowed = true);
+  }
+
   gm.LatLng _ll(GeoPoint p) => gm.LatLng(p.lat, p.lng);
 
   @override
@@ -470,6 +493,7 @@ class _GoogleMapViewState extends State<_GoogleMapView> {
   Widget build(BuildContext context) {
     final cfg = widget.cfg;
     _seenSeq = _seenSeq == 0 ? cfg.cameraSeq : _seenSeq;
+    if (!_mapAllowed) return const SizedBox.expand();
     return gm.GoogleMap(
       initialCameraPosition: gm.CameraPosition(target: _ll(cfg.initialTarget), zoom: cfg.initialZoom),
       onMapCreated: (c) {

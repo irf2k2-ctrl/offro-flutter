@@ -1478,6 +1478,9 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     final token = accountData['token']?.toString() ?? '';
     final name  = accountData['name']?.toString()  ?? '';
     if (token.isEmpty) throw Exception(context.l10n.authLoginFailed);
+    // A LoginScreen without onSuccess cannot open the chosen role. Fail BEFORE saving anything: saving the role and then doing
+    // nothing left the Continue button dead and made the next app start open in that role.
+    if (widget.onSuccess == null) throw Exception(context.l10n.authLoginFailed);
 
     final roles      = (accountData['roles'] as List?)?.map((r) => r.toString()).toList() ?? [role];
     final isMerchant = roles.contains('merchant');
@@ -1501,9 +1504,8 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     // Do NOT popUntil here — the destination screen (goMerchantViaUnified /
     // goHome) already calls pushAndRemoveUntil((r) => false) which clears the
     // entire stack including OtpScreen and ContinueAsScreen.
-    if (mounted && widget.onSuccess != null) {
-      await widget.onSuccess!(token, name, phone, userId, role, city);
-    }
+    // Not gated on `mounted`: the callback navigates through the global navigator key, and this screen may already be gone.
+    await widget.onSuccess!(token, name, phone, userId, role, city);
   }
 
   @override
