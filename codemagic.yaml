@@ -8,6 +8,8 @@ workflows:
       app_store_connect: Offro Apple Developer
 
     environment:
+      groups:
+        - OFFRO_IOS_SECRETS
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.mibtech.offro
