@@ -28,7 +28,7 @@ void main() {
   testWidgets('associate found: both options; tapping the associate opens wa.me/<digits>', (t) async {
     Uri? opened;
     await t.pumpWidget(_app(ContactOffroSheet(
-        associateWhatsapp: Future.value('919876500001'), onSupport: () async {}, debugLaunch: (u) async => opened = u)));
+        associateWhatsapp: '919876500001', onSupport: () async {}, debugLaunch: (u) async => opened = u)));
     await t.pumpAndSettle();
     expect(find.text('Chat with OffrO Associates'), findsOneWidget);
     expect(find.text('Chat with Customer Support'), findsOneWidget);
@@ -39,14 +39,20 @@ void main() {
 
   testWidgets('no associate for the city: only Customer Support is shown', (t) async {
     var supportTaps = 0;
-    await t.pumpWidget(_app(ContactOffroSheet(associateWhatsapp: Future.value(''), onSupport: () async => supportTaps++)));
+    await t.pumpWidget(_app(ContactOffroSheet(associateWhatsapp: '', onSupport: () async => supportTaps++)));
     await t.pumpAndSettle();
     expect(find.text('Chat with OffrO Associates'), findsNothing);
     expect(find.text('Chat with Customer Support'), findsOneWidget);
   });
 
+  testWidgets('both options are in the FIRST frame (nothing appears later)', (t) async {
+    await t.pumpWidget(_app(ContactOffroSheet(associateWhatsapp: '919876500001', onSupport: () async {})));
+    expect(find.text('Chat with OffrO Associates'), findsOneWidget);
+    expect(find.text('Chat with Customer Support'), findsOneWidget);
+  });
+
   testWidgets('Arabic strings are used', (t) async {
-    await t.pumpWidget(_app(ContactOffroSheet(associateWhatsapp: Future.value('919876500001'), onSupport: () async {}),
+    await t.pumpWidget(_app(ContactOffroSheet(associateWhatsapp: '919876500001', onSupport: () async {}),
         locale: const Locale('ar')));
     await t.pumpAndSettle();
     expect(find.text('الدردشة مع مندوبي OffrO'), findsOneWidget);

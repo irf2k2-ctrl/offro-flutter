@@ -9,6 +9,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../design/design.dart' show OffroColors, OffroText;
 import '../l10n/l10n.dart';
+import '../services/api_service.dart';
+import '../services/location_store.dart';
 
 /// Digits for wa.me from whatever the server returned ('' when unusable).
 String contactOffroWaDigits(String raw) {
@@ -16,7 +18,38 @@ String contactOffroWaDigits(String raw) {
   return (d.length >= 7 && d.length <= 15) ? d : '';
 }
 
-Future<void> showContactOffroSheet(BuildContext context, {required Future<String> associateWhatsapp, required Future<void> Function() onSupport}) {
+/// The existing global WhatsApp flow ("Chat with Customer Support"): the ONE central number from the dashboard (Social Media).
+Future<void> openGlobalSupportWhatsapp() async {
+  final s = await Api.getSocialLinks();
+  final rawWa = (s["whatsapp"] ?? "").toString();
+  if (rawWa.isEmpty) return;
+  final digits = rawWa.replaceAll(RegExp(r'[^0-9]'), '');
+  final waNum = digits.length >= 10 ? (digits.length == 10 ? "91$digits" : digits) : digits;
+  await launchUrl(Uri.parse("https://wa.me/$waNum"), mode: LaunchMode.externalApplication);
+}
+
+bool _contactOffroOpening = false;
+
+/// Profile > Contact OffrO for BOTH the Customer and the Merchant profile (one implementation, one behaviour).
+/// The associate lookup finishes BEFORE the sheet opens, so the options appear together (never one now and one 1-2 s later).
+/// The wait is capped (4 s): on a slow or failed lookup the sheet opens with Customer Support only.
+Future<void> openContactOffro(BuildContext context, {LocationMode mode = LocationMode.customer}) async {
+  if (_contactOffroOpening) return;
+  _contactOffroOpening = true;
+  try {
+    var loc = await LocationStore.load(mode);
+    if ((loc?.city ?? '').isEmpty && mode != LocationMode.customer) loc = await LocationStore.load(LocationMode.customer);
+    final country = (loc?.country.isNotEmpty ?? false) ? loc!.country : Api.customerCountry;
+    final associate = await Api.getSupportAssociateWhatsapp(city: loc?.city ?? '', country: country)
+        .timeout(const Duration(seconds: 4), onTimeout: () => '');
+    if (!context.mounted) return;
+    await showContactOffroSheet(context, associateWhatsapp: associate, onSupport: openGlobalSupportWhatsapp);
+  } finally {
+    _contactOffroOpening = false;
+  }
+}
+
+Future<void> showContactOffroSheet(BuildContext context, {required String associateWhatsapp, required Future<void> Function() onSupport}) {
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
@@ -26,7 +59,8 @@ Future<void> showContactOffroSheet(BuildContext context, {required Future<String
 }
 
 class ContactOffroSheet extends StatelessWidget {
-  final Future<String> associateWhatsapp;
+  /// Already resolved before the sheet opens ('' = no associate for this city + country).
+  final String associateWhatsapp;
   final Future<void> Function() onSupport;
   /// Tests replace the launcher; the app opens WhatsApp externally.
   final Future<void> Function(Uri uri)? debugLaunch;
@@ -41,6 +75,7 @@ class ContactOffroSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final d = contactOffroWaDigits(associateWhatsapp);
     return SafeArea(
       child: Container(
         margin: const EdgeInsets.all(12),
@@ -49,17 +84,11 @@ class ContactOffroSheet extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(l.contactOffroTitle, style: OffroText.cardTitle.copyWith(fontSize: 18)),
           const SizedBox(height: 14),
-          FutureBuilder<String>(
-            future: associateWhatsapp,
-            builder: (ctx, snap) {
-              final d = contactOffroWaDigits(snap.data ?? '');
-              if (d.isEmpty) return const SizedBox.shrink();          // no associate for this city -> the option is not shown
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _OptionCard(key: const ValueKey('contact_associate'), label: l.contactOffroAssociate, onTap: () { Navigator.pop(ctx); _open(d); }),
-              );
-            },
-          ),
+          if (d.isNotEmpty)                                            // no associate for this city -> the option is not shown
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _OptionCard(key: const ValueKey('contact_associate'), label: l.contactOffroAssociate, onTap: () { Navigator.pop(context); _open(d); }),
+            ),
           _OptionCard(key: const ValueKey('contact_support'), label: l.contactOffroSupport, onTap: () { Navigator.pop(context); onSupport(); }),
         ]),
       ),

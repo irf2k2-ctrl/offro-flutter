@@ -3210,29 +3210,8 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             icon: OffroIcons.message,
             label: context.l10n.profileContact,
             note: context.l10n.profileContactNote,
-            onTap: () async {
-              // The customer's city (selected location; guests: detected / picked) + country decide whether an OffrO Associate exists.
-              final loc = await LocationStore.load(LocationMode.customer);
-              final associate = Api.getSupportAssociateWhatsapp(
-                  city: loc?.city ?? '',
-                  country: (loc?.country.isNotEmpty ?? false) ? loc!.country : Api.customerCountry);
-              if (!context.mounted) return;
-              await showContactOffroSheet(context,
-                  associateWhatsapp: associate,
-                  // "Chat with Customer Support": the existing global WhatsApp flow, unchanged.
-                  onSupport: () async {
-                    final s = await Api.getSocialLinks();
-                    final rawWa = s["whatsapp"] ?? "";
-                    if (rawWa.isNotEmpty) {
-                      final digits = rawWa.replaceAll(RegExp(r'[^0-9]'), '');
-                      final waNum = digits.length >= 10
-                          ? (digits.length == 10 ? "91$digits" : digits)
-                          : digits;
-                      await launchUrl(Uri.parse("https://wa.me/$waNum"),
-                          mode: LaunchMode.externalApplication);
-                    }
-                  });
-            }),
+            // Shared with the Merchant profile: the associate lookup completes first, then both options show together.
+            onTap: () => openContactOffro(context)),
       ],
       legal: [
         ProfileEntry(
@@ -10762,27 +10741,8 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
                   child: CircularProgressIndicator(
                       color: kPrimary, strokeWidth: 2)))
         else if (_filtered.isEmpty)
-          // The empty message AND the disclaimer share the visible area: one centred group (no full-height filler above the
-          // disclaimer), so the disclaimer is on screen without scrolling. hasScrollBody:false lets it scroll only on a tiny screen.
-          SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                  child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                Container(
-                    width: 80,
-                    height: 80,
-                    decoration: const BoxDecoration(
-                        color: OffroColors.beige, shape: BoxShape.circle),
-                    child: const Icon(Icons.storefront_outlined,
-                        color: OffroColors.secondarySolid, size: 40)),
-                const SizedBox(height: 16),
-                Text(context.l10n.prodNoProducts,
-                    style: OffroText.cardTitle.copyWith(fontSize: 16)),
-                const SizedBox(height: 20),
-                const DisclaimerNote(),
-              ])))
+          // The empty state fills the area above the disclaimer (see the footer sliver below).
+          const SliverToBoxAdapter(child: SizedBox.shrink())
         else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(14, 4, 14, 80),
@@ -10803,10 +10763,36 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
               ),
             ),
           ),
-        // Disclaimer (managed in Administrator > Content & Settings > Disclaimer); nothing is shown when it has no text.
-        // (With no products it is part of the empty-state group above, so it is never shown twice.)
-        if (!(_filtered.isEmpty && !(_fetching && _all.isEmpty)))
-          const SliverToBoxAdapter(child: DisclaimerNote()),
+        // Footer: the Disclaimer (managed in Administrator > Content & Settings > Disclaimer; nothing is shown when it has no text) is
+        // ALWAYS at the bottom of the screen. This sliver takes whatever height is left under the products (or under the empty
+        // state), so on a tall screen the disclaimer sits at the bottom edge and on a short one it simply follows the content;
+        // hasScrollBody:false means it never covers content and the page still scrolls when the products are longer than the screen.
+        if (!(_fetching && _all.isEmpty))
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Column(children: [
+              Expanded(
+                child: _filtered.isEmpty
+                    ? Center(
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Container(
+                            width: 80,
+                            height: 80,
+                            decoration: const BoxDecoration(
+                                color: OffroColors.beige, shape: BoxShape.circle),
+                            child: const Icon(Icons.storefront_outlined,
+                                color: OffroColors.secondarySolid, size: 40)),
+                        const SizedBox(height: 16),
+                        Text(context.l10n.prodNoProducts,
+                            style: OffroText.cardTitle.copyWith(fontSize: 16)),
+                      ]))
+                    : const SizedBox.shrink(),
+              ),
+              const Padding(
+                  padding: EdgeInsets.only(top: 8, bottom: 12),
+                  child: DisclaimerNote()),
+            ]),
+          ),
       ]),
     ));
   }

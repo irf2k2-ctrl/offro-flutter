@@ -32,6 +32,7 @@ import '../../core/services/error_mapper.dart';
 import '../../core/models/offro_location.dart';
 import '../../core/services/location_service.dart';
 import '../../core/services/location_store.dart';
+import '../../core/widgets/contact_offro_sheet.dart';
 import '../../core/services/merchant_store_logic.dart';
 import '../../core/services/gps_city_resolver.dart';
 import '../../core/services/store_location_picker_logic.dart' show GeoPoint, PickedStoreLocation, storeFormLocationFromPicked;
@@ -5157,15 +5158,8 @@ class _MerchantProfileState extends State<MerchantProfilePage> {
     if (mounted) setState(() => _uploading = false);
   }
 
-  Future<void> _contactOffro() async {
-    final s = await Api.getSocialLinks();
-    final rawWa = s["whatsapp"] ?? "";
-    if (rawWa.isNotEmpty) {
-      final digits = rawWa.replaceAll(RegExp(r'[^0-9]'), '');
-      final waNum = digits.length >= 10 ? (digits.length == 10 ? "91$digits" : digits) : digits;
-      await launchUrl(Uri.parse("https://wa.me/$waNum"), mode: LaunchMode.externalApplication);
-    }
-  }
+  // Same Contact OffrO sheet and logic as the Customer profile (core/widgets/contact_offro_sheet.dart).
+  Future<void> _contactOffro() => openContactOffro(context, mode: LocationMode.merchant);
 
   void _openSwitchMode() {
     showModalBottomSheet(
