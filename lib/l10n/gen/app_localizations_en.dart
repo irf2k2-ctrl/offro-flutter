@@ -3977,4 +3977,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizMapSelectedSpot => 'Selected location';
+
+  @override
+  String get contactOffroTitle => 'Contact OffrO';
+
+  @override
+  String get contactOffroAssociate => 'Chat with OffrO Associates';
+
+  @override
+  String get contactOffroSupport => 'Chat with Customer Support';
+
+  @override
+  String get loginSocialWebsite => 'OffrO website';
 }

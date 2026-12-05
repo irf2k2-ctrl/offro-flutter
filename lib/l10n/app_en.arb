@@ -6685,5 +6685,25 @@
   "@bizMapSelectedSpot": {
     "description": "Map location picker: heading of the selected address card",
     "x-screen": "merchant"
+  },
+  "contactOffroTitle": "Contact OffrO",
+  "@contactOffroTitle": {
+    "description": "Contact OffrO sheet: title",
+    "x-screen": "profile"
+  },
+  "contactOffroAssociate": "Chat with OffrO Associates",
+  "@contactOffroAssociate": {
+    "description": "Contact OffrO sheet: WhatsApp the associate assigned to the customer's city",
+    "x-screen": "profile"
+  },
+  "contactOffroSupport": "Chat with Customer Support",
+  "@contactOffroSupport": {
+    "description": "Contact OffrO sheet: WhatsApp the central customer support",
+    "x-screen": "profile"
+  },
+  "loginSocialWebsite": "OffrO website",
+  "@loginSocialWebsite": {
+    "description": "Login screen: accessibility label of the website icon",
+    "x-screen": "login"
   }
 }

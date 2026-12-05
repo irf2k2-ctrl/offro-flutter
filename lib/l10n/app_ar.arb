@@ -1168,5 +1168,9 @@
   "bizMapCouldNotLocate": "تعذّر الحصول على موقعك. حاول مرة أخرى أو اختر الموقع على الخريطة.",
   "bizMapLoadFailed": "تعذّر تحميل الخريطة. تحقق من اتصالك وحاول مرة أخرى. يمكنك البحث عن المكان في الأثناء.",
   "bizMapChooseSpotFirst": "اختر موقعًا على الخريطة أولًا",
-  "bizMapSelectedSpot": "الموقع المحدد"
+  "bizMapSelectedSpot": "الموقع المحدد",
+  "contactOffroTitle": "تواصل مع OffrO",
+  "contactOffroAssociate": "الدردشة مع مندوبي OffrO",
+  "contactOffroSupport": "الدردشة مع دعم العملاء",
+  "loginSocialWebsite": "موقع OffrO"
 }

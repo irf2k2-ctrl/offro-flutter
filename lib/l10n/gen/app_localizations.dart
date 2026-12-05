@@ -7105,6 +7105,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected location'**
   String get bizMapSelectedSpot;
+  /// Contact OffrO sheet: title
+  ///
+  /// In en, this message translates to:
+  /// **'Contact OffrO'**
+  String get contactOffroTitle;
+
+  /// Contact OffrO sheet: WhatsApp the associate assigned to the customer's city
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with OffrO Associates'**
+  String get contactOffroAssociate;
+
+  /// Contact OffrO sheet: WhatsApp the central customer support
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Customer Support'**
+  String get contactOffroSupport;
+
+  /// Login screen: accessibility label of the website icon
+  ///
+  /// In en, this message translates to:
+  /// **'OffrO website'**
+  String get loginSocialWebsite;
+
 }
 
 class _AppLocalizationsDelegate

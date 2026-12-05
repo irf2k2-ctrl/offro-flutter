@@ -1244,6 +1244,22 @@ class _ModeTile extends StatelessWidget {
 // LOGIN SCREEN — REDESIGNED
 // Single phone input → OTP → Continue As
 // ══════════════════════════════════════════════════════════════════════════════
+/// The customer's country website (admin: Social Media > Website). Only a real web address is opened: http(s) with a host, or a
+/// domain-like value (https:// is added). Anything else (empty, a bare word, spaces, another scheme) gives '' = no icon, never a
+/// blank page or an invalid URL.
+String offroWebsiteUrl(String raw) {
+  final v = raw.trim();
+  if (v.isEmpty || RegExp(r'\s').hasMatch(v)) return '';
+  final lower = v.toLowerCase();
+  final candidate = (lower.startsWith('http://') || lower.startsWith('https://'))
+      ? v
+      : (v.contains('.') && !v.contains(':') ? 'https://$v' : '');
+  if (candidate.isEmpty) return '';
+  final u = Uri.tryParse(candidate);
+  return (u != null && u.hasAuthority && u.host.contains('.')) ? candidate : '';
+}
+
+
 class LoginScreen extends StatefulWidget {
   final Future<void> Function(String token, String name, String phone, String userId, String role, String city)? onSuccess;
   final void Function()? onGuest;
@@ -1836,14 +1852,14 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
       future: _socialFuture,
       builder: (ctx, snap) {
         final links = snap.data ?? {};
-        final wa    = (links['whatsapp']  ?? '') as String;
+        final web   = (links['website']   ?? '') as String;
         final insta = (links['instagram'] ?? '') as String;
         final fb    = (links['facebook']  ?? '') as String;
         final yt    = (links['youtube']   ?? '') as String;
         final tt    = (links['tiktok']    ?? '') as String;
 
-        // WhatsApp: admin stores a phone number, so always wrap with wa.me
-        final waUrl  = wa.isNotEmpty ? 'https://wa.me/' + wa.replaceAll(RegExp(r'[^0-9]'), '') : '';
+        // Website: the customer's country website, validated (see websiteUrl).
+        final webUrl = offroWebsiteUrl(web);
         // The other three: admin stores full URLs — use as-is, but handle
         // legacy handle-only values gracefully.
         final instaUrl = _normaliseSocialUrl(insta, 'https://instagram.com/');
@@ -1853,7 +1869,9 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
 
         // Wrap (centred, same 12dp icon gap) instead of a Row: identical on normal widths, never overflows on a narrow one.
         return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 8, children: [
-          _socialIcon(waUrl,     const Color(0xFF25D366), Icons.chat_rounded,         'WhatsApp',  active: waUrl.isNotEmpty),
+          if (webUrl.isNotEmpty)
+            Semantics(label: context.l10n.loginSocialWebsite, button: true,
+              child: _socialIcon(webUrl, OffroColors.primary, Icons.language_rounded, 'Website', active: true)),
           _socialIcon(instaUrl,   const Color(0xFFE1306C), Icons.camera_alt_rounded,  'Instagram', active: instaUrl.isNotEmpty),
           _socialIcon(fbUrl,      const Color(0xFF1877F2), Icons.facebook_rounded,    'Facebook',  active: fbUrl.isNotEmpty),
           _socialIcon(ytUrl,      const Color(0xFFFF0000), Icons.play_circle_fill_rounded, 'YouTube', active: ytUrl.isNotEmpty),

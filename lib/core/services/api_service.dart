@@ -567,6 +567,20 @@ class Api {
     try { return Map<String,dynamic>.from(await _get(socialPath(country))); } catch(_){ return {}; }
   }
 
+  /// Profile > Contact OffrO: the WhatsApp number (digits) of the OffrO Associate assigned to this CITY + COUNTRY, or '' when there is none
+  /// (no country-only match, no global fallback: the server answers {available:false}). Nothing else about the associate is returned.
+  static Future<String> getSupportAssociateWhatsapp({required String city, String? country}) async {
+    final c = city.trim();
+    final iso = (country ?? customerCountry ?? '').trim();
+    if (c.isEmpty || iso.isEmpty) return '';
+    try {
+      final r = Map<String,dynamic>.from(await _get('/support/associate?country=${Uri.encodeQueryComponent(iso)}&city=${Uri.encodeQueryComponent(c)}').timeout(const Duration(seconds: 8)));
+      if (r['available'] != true) return '';
+      final d = (r['whatsapp'] ?? '').toString().replaceAll(RegExp(r'[^0-9]'), '');
+      return (d.length >= 7 && d.length <= 15) ? d : '';
+    } catch (_) { return ''; }
+  }
+
   static Future<Map<String,dynamic>> requestDeleteAccount(String token, String reason, {String feedback = ""}) async {
     return _post("/user/request-delete", {"reason": reason, "feedback": feedback}, token: token);
   }

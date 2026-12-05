@@ -4131,7 +4131,8 @@ class _AddEditStoreState extends State<AddEditStorePage> {
             icon: const Icon(Icons.map_outlined, size: 18),
             label: Text(context.l10n.bizPickOnMap),
             style: OutlinedButton.styleFrom(
-              foregroundColor: OffroColors.primary,
+              backgroundColor: OffroColors.primary,        // OffrO dark green fill, white text + icon (size / placement unchanged)
+              foregroundColor: Colors.white,
               side: const BorderSide(color: OffroColors.primary),
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: const StadiumBorder(),

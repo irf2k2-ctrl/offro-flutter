@@ -3958,4 +3958,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bizMapSelectedSpot => 'الموقع المحدد';
+
+  @override
+  String get contactOffroTitle => 'تواصل مع OffrO';
+
+  @override
+  String get contactOffroAssociate => 'الدردشة مع مندوبي OffrO';
+
+  @override
+  String get contactOffroSupport => 'الدردشة مع دعم العملاء';
+
+  @override
+  String get loginSocialWebsite => 'موقع OffrO';
 }

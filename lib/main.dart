@@ -29,6 +29,7 @@ import 'core/utils/navigation.dart';
 import 'core/utils/store_hours.dart';
 import 'core/widgets/shimmer_box.dart';
 import 'core/widgets/disclaimer_note.dart';
+import 'core/widgets/contact_offro_sheet.dart';
 import 'core/widgets/base64_image.dart';
 import 'core/design/design.dart';
 import 'screens/legal/privacy_policy_page.dart';
@@ -3210,16 +3211,27 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             label: context.l10n.profileContact,
             note: context.l10n.profileContactNote,
             onTap: () async {
-              final s = await Api.getSocialLinks();
-              final rawWa = s["whatsapp"] ?? "";
-              if (rawWa.isNotEmpty) {
-                final digits = rawWa.replaceAll(RegExp(r'[^0-9]'), '');
-                final waNum = digits.length >= 10
-                    ? (digits.length == 10 ? "91$digits" : digits)
-                    : digits;
-                await launchUrl(Uri.parse("https://wa.me/$waNum"),
-                    mode: LaunchMode.externalApplication);
-              }
+              // The customer's city (selected location; guests: detected / picked) + country decide whether an OffrO Associate exists.
+              final loc = await LocationStore.load(LocationMode.customer);
+              final associate = Api.getSupportAssociateWhatsapp(
+                  city: loc?.city ?? '',
+                  country: (loc?.country.isNotEmpty ?? false) ? loc!.country : Api.customerCountry);
+              if (!context.mounted) return;
+              await showContactOffroSheet(context,
+                  associateWhatsapp: associate,
+                  // "Chat with Customer Support": the existing global WhatsApp flow, unchanged.
+                  onSupport: () async {
+                    final s = await Api.getSocialLinks();
+                    final rawWa = s["whatsapp"] ?? "";
+                    if (rawWa.isNotEmpty) {
+                      final digits = rawWa.replaceAll(RegExp(r'[^0-9]'), '');
+                      final waNum = digits.length >= 10
+                          ? (digits.length == 10 ? "91$digits" : digits)
+                          : digits;
+                      await launchUrl(Uri.parse("https://wa.me/$waNum"),
+                          mode: LaunchMode.externalApplication);
+                    }
+                  });
             }),
       ],
       legal: [
@@ -8620,19 +8632,36 @@ class _BrowseAllCategoriesScreenState
               eyebrow: context.l10n.homeCategoriesEyebrow,
               title: context.l10n.catAllCategories,
               showBack: true,
+              inlineTitle: true,
+              padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 10, OffroSpacing.gutter, 0),
               onBack: () => Navigator.maybePop(context),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Expanded(
               child: _loading
                   ? const Center(
                       child:
                           CircularProgressIndicator(color: OffroColors.primary))
                   : _cats.isEmpty
-                      ? Center(
-                          child: Text(context.l10n.catNoCategories,
-                              style: OffroText.body
-                                  .copyWith(color: OffroColors.secondarySolid)))
+                      // Empty message + the disclaimer together in the visible area (scrolls only when the screen is tiny).
+                      ? LayoutBuilder(
+                          builder: (ctx, c) => SingleChildScrollView(
+                                child: ConstrainedBox(
+                                  constraints:
+                                      BoxConstraints(minHeight: c.maxHeight),
+                                  child: Center(
+                                      child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                        Text(context.l10n.catNoCategories,
+                                            style: OffroText.body.copyWith(
+                                                color:
+                                                    OffroColors.secondarySolid)),
+                                        const SizedBox(height: 20),
+                                        const DisclaimerNote(),
+                                      ])),
+                                ),
+                              ))
                       : GridView.builder(
                           padding: const EdgeInsets.fromLTRB(
                               OffroSpacing.gutter, 4, OffroSpacing.gutter, 32),
@@ -10682,9 +10711,11 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
               eyebrow: context.l10n.homeProductsEyebrow,
               title: context.l10n.prodAllProducts,
               showBack: true,
+              inlineTitle: true,
+              padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 10, OffroSpacing.gutter, 0),
               onBack: () => Navigator.maybePop(context),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             const _VapSearchBar(),
           ]),
         )),
@@ -10731,10 +10762,13 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
                   child: CircularProgressIndicator(
                       color: kPrimary, strokeWidth: 2)))
         else if (_filtered.isEmpty)
+          // The empty message AND the disclaimer share the visible area: one centred group (no full-height filler above the
+          // disclaimer), so the disclaimer is on screen without scrolling. hasScrollBody:false lets it scroll only on a tiny screen.
           SliverFillRemaining(
+              hasScrollBody: false,
               child: Center(
                   child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                 Container(
                     width: 80,
@@ -10746,6 +10780,8 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
                 const SizedBox(height: 16),
                 Text(context.l10n.prodNoProducts,
                     style: OffroText.cardTitle.copyWith(fontSize: 16)),
+                const SizedBox(height: 20),
+                const DisclaimerNote(),
               ])))
         else
           SliverPadding(
@@ -10767,8 +10803,10 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
               ),
             ),
           ),
-        // Disclaimer (managed in Administrator > Content & Settings > Disclaimer); nothing is shown when it has no text
-        const SliverToBoxAdapter(child: DisclaimerNote()),
+        // Disclaimer (managed in Administrator > Content & Settings > Disclaimer); nothing is shown when it has no text.
+        // (With no products it is part of the empty-state group above, so it is never shown twice.)
+        if (!(_filtered.isEmpty && !(_fetching && _all.isEmpty)))
+          const SliverToBoxAdapter(child: DisclaimerNote()),
       ]),
     ));
   }

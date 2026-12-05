@@ -21,7 +21,7 @@ Widget _app(Locale locale) => MaterialApp(
       home: const LoginScreen(),
     );
 
-const _icons = [Icons.chat_rounded, Icons.camera_alt_rounded, Icons.facebook_rounded, Icons.play_circle_fill_rounded];
+const _icons = [Icons.language_rounded, Icons.camera_alt_rounded, Icons.facebook_rounded, Icons.play_circle_fill_rounded];
 
 Future<void> _pumpLogin(WidgetTester t, {required Size size, required Locale locale, double navInset = 0, double textScale = 1}) async {
   t.view.physicalSize = size;
@@ -34,7 +34,7 @@ Future<void> _pumpLogin(WidgetTester t, {required Size size, required Locale loc
     t.platformDispatcher.clearTextScaleFactorTestValue();
   });
   LoginScreen.debugSocialLoader = () async => {
-        'whatsapp': '911234567890',
+        'website': 'https://www.theoffro.com',
         'instagram': 'https://instagram.com/offro',
         'facebook': 'https://facebook.com/offro',
         'youtube': 'https://youtube.com/@offro',

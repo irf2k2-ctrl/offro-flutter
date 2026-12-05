@@ -3969,4 +3969,16 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   @override
   String get bizMapSelectedSpot => _overrides['bizMapSelectedSpot'] ?? super.bizMapSelectedSpot;
 
+  @override
+  String get contactOffroTitle => _overrides['contactOffroTitle'] ?? super.contactOffroTitle;
+
+  @override
+  String get contactOffroAssociate => _overrides['contactOffroAssociate'] ?? super.contactOffroAssociate;
+
+  @override
+  String get contactOffroSupport => _overrides['contactOffroSupport'] ?? super.contactOffroSupport;
+
+  @override
+  String get loginSocialWebsite => _overrides['loginSocialWebsite'] ?? super.loginSocialWebsite;
+
 }
