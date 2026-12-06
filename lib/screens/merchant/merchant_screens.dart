@@ -28,6 +28,7 @@ import '../../core/design/design.dart' show OffroBottomNav, OffroNavVariant, Off
 import '../../core/constants/india_locations.dart';
 import '../../core/services/api_service.dart';
 import '../../core/pricing/country_money.dart';
+import '../../core/autopay/autopay_logic.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/models/offro_location.dart';
 import '../../core/services/location_service.dart';
@@ -4262,6 +4263,13 @@ class _SubscribeState extends State<SubscribePage> {
   Map? _selectedPlanData; String _msg = "";
   final TextEditingController _discC = TextEditingController();
   String? _appliedCode; double _discountValue = 0; String? _discountType; bool _validatingDisc = false; String _discMsg = "";
+  // Razorpay UPI AutoPay (India / INR, optional). Pay Once stays the default and is untouched.
+  bool _apAvailable = false;   // server: India + INR + configured
+  bool _apChoice = false;      // the merchant switched AutoPay on
+  String _apSubId = "";        // the Razorpay subscription being authorised (empty = Pay Once)
+  AutopayStatus? _apStatus;
+  bool get _useAutopay => autopayEffective(userChoice: _apChoice, serverAvailable: _apAvailable, discountApplied: _appliedCode != null);
+  AutopayStrings get _aps => AutopayStrings.forLanguage(Localizations.localeOf(context).languageCode);
 
   // Delegates to the shared previewDiscountAmount() helper (top of file) —
   // same formula used by Add Banner and Add Product's discount previews.
@@ -4282,7 +4290,32 @@ class _SubscribeState extends State<SubscribePage> {
     _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR,   _onPayError);
     _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _onExtWallet);
     _loadPlans();
+    _loadAutopay();
     _fromDate = DateTime.now().toIso8601String().substring(0,10);
+  }
+
+  Future<void> _loadAutopay() async {
+    final el = await Api.autopayEligibility(widget.token);
+    final st = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, widget.store["_id"]?.toString() ?? ""));
+    if (mounted) setState(() { _apAvailable = el["available"] == true; _apStatus = st; });
+  }
+
+  Future<void> _cancelAutopay() async {
+    final a = _aps;
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      content: Text(a.cancelAsk),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(a.keep)),
+        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(a.cancel, style: const TextStyle(color: Colors.red))),
+      ]));
+    if (ok != true || !mounted) return;
+    try {
+      await Api.autopayCancel(widget.token, widget.store["_id"]?.toString() ?? "");
+      await _loadAutopay();
+      if (mounted) setState(() => _msg = a.cancelled);
+    } catch (e) {
+      if (mounted) setState(() => _msg = friendlyError(e, l10n: context.l10n));
+    }
   }
 
   @override void dispose() {
@@ -4351,6 +4384,19 @@ class _SubscribeState extends State<SubscribePage> {
     try {
       for (int attempt = 0; attempt < 3; attempt++) {
         try {
+          if (_apSubId.isNotEmpty) {
+            // AutoPay: the server confirms the payment with Razorpay itself; only `confirmed: true` counts as paid.
+            final result = await Api.autopayVerify(widget.token, {
+              "razorpay_payment_id":      payId,
+              "razorpay_subscription_id": _apSubId,
+              "razorpay_signature":       sig,
+              "store_id": widget.store["_id"],
+            });
+            if (!autopayVerifyConfirmed(result)) throw Exception(_aps.confirming);
+            invoiceNo = result["invoice_no"]?.toString() ?? payId;
+            verified = true;
+            break;
+          }
           final result = await Api.verifyPayment(widget.token, {
             "razorpay_payment_id": payId,
             "razorpay_order_id":   ordId,
@@ -4435,8 +4481,31 @@ class _SubscribeState extends State<SubscribePage> {
   }
   CountryMoney get _cm => CountryMoney.from(_selectedPlanData);
 
+  Future<void> _subscribeAutopay() async {
+    setState(()=>_loading=true); _msg="";
+    try {
+      final order = await Api.autopaySubscribe(widget.token, {
+        "store_id":  widget.store["_id"],
+        "plan":      _selectedPlan,
+        "from_date": _fromDate,
+      });
+      final opts = autopayCheckoutOptions(order, logoUrl: '$kBaseUrl/static/offro_logo.png');
+      if (opts == null) {
+        if (mounted) setState(() => _msg = context.l10n.bizPaymentGatewayNotConfiguredContact);
+      } else {
+        _apSubId = opts['subscription_id'].toString();
+        _razorpay.open(opts);
+      }
+    } catch (e) {
+      if (mounted) setState(() => _msg = friendlyError(e, l10n: mounted ? context.l10n : null));
+    }
+    if (mounted) setState(()=>_loading=false);
+  }
+
   Future<void> _subscribe() async {
     if (_selectedPlan.isEmpty) return;
+    if (_useAutopay) { await _subscribeAutopay(); return; }
+    _apSubId = "";
     setState(()=>_loading=true); _msg="";
     try {
       final order = await Api.initiateSubscription(widget.token, {
@@ -4610,6 +4679,33 @@ class _SubscribeState extends State<SubscribePage> {
             ]));
         }),
       ],
+      if (_apStatus != null && _apStatus!.isLive) ...[
+        const SizedBox(height:16),
+        Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_apStatus!.hasProblem?Colors.red.shade300:kMerchantBorder)),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(_aps.statusTitle,style:const TextStyle(fontWeight:FontWeight.w600,color:kMerchantText,fontSize:13)),
+            const SizedBox(height:4),
+            Text(_aps.statusLabel(_apStatus!.status),style:TextStyle(fontSize:13,color:_apStatus!.hasProblem?Colors.red.shade700:OffroColors.statusLive,fontWeight:FontWeight.w600)),
+            if ((_apStatus!.noticeMessage ?? '').isNotEmpty) Padding(padding:const EdgeInsets.only(top:4),child:Text(_apStatus!.noticeMessage!,style:const TextStyle(fontSize:12,color:kMerchantMuted,height:1.4))),
+            if (_apStatus!.canCancel) Align(alignment:AlignmentDirectional.centerStart,child:TextButton(onPressed:_cancelAutopay,child:Text(_aps.cancel,style:const TextStyle(color:Colors.red)))),
+          ])),
+      ],
+      if (_apAvailable && !(_apStatus?.isLive ?? false)) ...[
+        const SizedBox(height:16),
+        Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_useAutopay?kMerchantPrimary:kMerchantBorder)),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            SwitchListTile(
+              key:const ValueKey('autopay_switch'),
+              contentPadding:EdgeInsets.zero,
+              activeColor:kMerchantPrimary,
+              title:Text(_aps.title,style:const TextStyle(fontWeight:FontWeight.w600,color:kMerchantText,fontSize:14)),
+              subtitle:Text(_aps.subtitle,style:const TextStyle(fontSize:12,color:kMerchantMuted,height:1.4)),
+              value:_useAutopay,
+              onChanged:_appliedCode!=null?null:(v)=>setState(()=>_apChoice=v),
+            ),
+            if (_appliedCode!=null) Text(_aps.discountNote,style:const TextStyle(fontSize:11,color:kMerchantMuted)),
+          ])),
+      ],
       const SizedBox(height:16),
       // ── Discount Code ──
       Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:kMerchantBorder)),
@@ -4644,7 +4740,7 @@ class _SubscribeState extends State<SubscribePage> {
       SizedBox(height:52,child:ElevatedButton(
         onPressed:_loading?null:_subscribe,
         style:ElevatedButton.styleFrom(elevation: 0, backgroundColor:kMerchantPrimary,shape: const StadiumBorder()),
-        child:Text(context.l10n.bizProceedToPay,style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w700)))),
+        child:Text(_useAutopay?_aps.setUp:context.l10n.bizProceedToPay,style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w700)))),
       if (_msg.isNotEmpty)...[const SizedBox(height:10),Text(_msg,textAlign:TextAlign.center,style:TextStyle(color:Colors.red.shade700,fontSize:13))],
       const SizedBox(height:24),
     ])),

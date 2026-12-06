@@ -2200,7 +2200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizPleaseSetTheStoreLocation =>
-      'Please set the store location using "Use current location" or "Pick on map"';
+      'Please set the store location using \"Use current location\" or \"Pick on map\"';
 
   @override
   String get bizMobileNumberIsRequired => 'Mobile number is required';
@@ -3300,11 +3300,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizSetStoreLocationFirst =>
-      'Please set the store\'s location using "Use Current Location" or "Pick on map" before creating the store.';
+      'Please set the store\'s location using \"Use Current Location\" or \"Pick on map\" before creating the store.';
 
   @override
   String get bizStoreLocationIncomplete =>
-      'The store location looks incomplete. Use "Use Current Location" or "Pick on map" to set a valid location.';
+      'The store location looks incomplete. Use \"Use Current Location\" or \"Pick on map\" to set a valid location.';
 
   @override
   String bizPaymentCancelledOrFailed(String error) {

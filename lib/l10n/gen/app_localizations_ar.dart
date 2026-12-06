@@ -2194,7 +2194,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bizPleaseSetTheStoreLocation =>
-      'يرجى تحديد موقع المتجر باستخدام "استخدام الموقع الحالي" أو "اختر على الخريطة"';
+      'يرجى تحديد موقع المتجر باستخدام \"استخدام الموقع الحالي\" أو \"اختر على الخريطة\"';
 
   @override
   String get bizMobileNumberIsRequired => 'رقم الجوال مطلوب';
@@ -3282,11 +3282,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bizSetStoreLocationFirst =>
-      'يرجى تحديد موقع المتجر باستخدام "استخدام الموقع الحالي" أو "اختر على الخريطة" قبل إنشاء المتجر.';
+      'يرجى تحديد موقع المتجر باستخدام \"استخدام الموقع الحالي\" أو \"اختر على الخريطة\" قبل إنشاء المتجر.';
 
   @override
   String get bizStoreLocationIncomplete =>
-      'يبدو موقع المتجر غير مكتمل. استخدم "استخدام الموقع الحالي" أو "اختر على الخريطة" لتحديد موقع صحيح.';
+      'يبدو موقع المتجر غير مكتمل. استخدم \"استخدام الموقع الحالي\" أو \"اختر على الخريطة\" لتحديد موقع صحيح.';
 
   @override
   String bizPaymentCancelledOrFailed(String error) {

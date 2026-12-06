@@ -402,6 +402,16 @@ class Api {
       _post("/merchant/subscribe", body, token: token);
   static Future<Map<String,dynamic>> verifyPayment(String token, Map body) =>
       _post("/merchant/subscribe/verify", body, token: token);
+  // Razorpay UPI AutoPay (India / INR). Pay Once above is unchanged.
+  static Future<Map<String,dynamic>> autopayEligibility(String token) async {
+    try { return Map<String,dynamic>.from(await _get("/merchant/autopay/eligibility", token: token) as Map); } catch (_) { return {"available": false}; }
+  }
+  static Future<Map<String,dynamic>> autopaySubscribe(String token, Map body) => _post("/merchant/autopay/subscribe", body, token: token);
+  static Future<Map<String,dynamic>> autopayVerify(String token, Map body) => _post("/merchant/autopay/verify", body, token: token);
+  static Future<Map<String,dynamic>> autopayCancel(String token, String storeId) => _post("/merchant/autopay/cancel", {"store_id": storeId}, token: token);
+  static Future<Map<String,dynamic>> autopayStatus(String token, String storeId) async {
+    try { return Map<String,dynamic>.from(await _get("/merchant/autopay/status?store_id=$storeId", token: token) as Map); } catch (_) { return {"autopay": null}; }
+  }
   static Future<Map<String,dynamic>> activateFreeSubscription(String token, Map body) =>
       _post("/merchant/subscribe/free", body, token: token);
   static Future<List> getInvoices(String token) async {

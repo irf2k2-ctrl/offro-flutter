@@ -4085,7 +4085,7 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Please set the store location using "Use current location" or "Pick on map"'**
+  /// **'Please set the store location using \"Use current location\" or \"Pick on map\"'**
   String get bizPleaseSetTheStoreLocation;
 
   /// Merchant/Influencer text
@@ -6071,13 +6071,13 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Please set the store's location using "Use Current Location" or "Pick on map" before creating the store.'**
+  /// **'Please set the store\'s location using \"Use Current Location\" or \"Pick on map\" before creating the store.'**
   String get bizSetStoreLocationFirst;
 
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'The store location looks incomplete. Use "Use Current Location" or "Pick on map" to set a valid location.'**
+  /// **'The store location looks incomplete. Use \"Use Current Location\" or \"Pick on map\" to set a valid location.'**
   String get bizStoreLocationIncomplete;
 
   /// Merchant/Influencer text
@@ -7105,6 +7105,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected location'**
   String get bizMapSelectedSpot;
+
   /// Contact OffrO sheet: title
   ///
   /// In en, this message translates to:
@@ -7128,7 +7129,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OffrO website'**
   String get loginSocialWebsite;
-
 }
 
 class _AppLocalizationsDelegate
