@@ -29,7 +29,9 @@ import '../../core/constants/india_locations.dart';
 import '../../core/services/api_service.dart';
 import '../../core/pricing/country_money.dart';
 import '../../core/autopay/autopay_logic.dart';
+import '../../core/autopay/autopay_diag.dart';
 import '../../core/autopay/autopay_panel.dart';
+import 'autopay_diagnostic_screen.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/models/offro_location.dart';
 import '../../core/services/location_service.dart';
@@ -4299,6 +4301,7 @@ class _SubscribeState extends State<SubscribePage> {
 
   Future<void> _loadAutopay() async {
     final el = await Api.autopayEligibility(widget.token);
+    AutopayDiag.I.configureFromEligibility(el);             // inert unless the backend authorised diagnostics for this account
     final st = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, widget.store["_id"]?.toString() ?? ""));
     if (mounted) setState(() { _apAvailable = el["available"] == true; _apStatus = st; });
   }
@@ -4365,6 +4368,11 @@ class _SubscribeState extends State<SubscribePage> {
     final payId = resp.paymentId ?? "";
     final ordId = resp.orderId ?? _pendingOrder["razorpay_order_id"] ?? "";
     final sig   = resp.signature ?? "";
+    if (_apSubId.isNotEmpty) {
+      // A callback is NOT proof of payment: only presence of the ids is recorded (masked); the server decides.
+      AutopayDiag.I.record('checkout_callback', ok: null, code: 'success_callback', message: 'Checkout reported success - NOT proof of payment; waiting for server verification',
+          extra: {'payment_id': payId.isEmpty ? 'ABSENT' : maskId(payId), 'subscription_id': _apSubId.isEmpty ? 'ABSENT' : maskId(_apSubId), 'signature': sig.isEmpty ? 'ABSENT' : 'present'});
+    }
     // Show "Confirming payment" dialog immediately so user sees action right away
     showDialog(
       context: context,
@@ -4417,6 +4425,8 @@ class _SubscribeState extends State<SubscribePage> {
     _apSubId = ""; _checkoutOpen = false;
     if (wasAutopay) {
       if (_apShown) return;                 // the post-error watcher already confirmed and opened the success screen
+      AutopayDiag.I.record('final_activation', ok: verified ? true : (verifyError == null || verifyError is AutopayPending ? null : false),
+          code: verified ? 'activated_on_server' : 'not_confirmed', message: verified ? 'Server shows the first payment recorded' : (verifyError ?? 'not confirmed yet').toString());
       if (verified) _apShown = true;
       _loadAutopay();
     }
@@ -4453,7 +4463,12 @@ class _SubscribeState extends State<SubscribePage> {
   }
 
   void _onPayError(PaymentFailureResponse resp) {
-    if (_apSubId.isNotEmpty) { _afterAutopayError(resp); return; }
+    if (_apSubId.isNotEmpty) {
+      AutopayDiag.I.record('checkout_callback', ok: false, code: 'error_callback_${resp.code}', message: resp.message ?? '',
+          extra: {'subscription_id': maskId(_apSubId)});
+      _afterAutopayError(resp);
+      return;
+    }
     _checkoutOpen = false;                                // a failed / dismissed checkout leaves nothing stale behind
     if (mounted) setState(() { _msg = paymentFailureMessage(code: resp.code, message: resp.message, l10n: context.l10n); });
   }
@@ -4474,6 +4489,7 @@ class _SubscribeState extends State<SubscribePage> {
       if (st != null && st.activated) {
         if (!mounted || _apShown) return;
         _apShown = true; _apSubId = ""; _checkoutOpen = false;
+        AutopayDiag.I.record('final_activation', ok: true, code: 'activated_on_server', message: 'Error callback, but the server shows the first payment recorded');
         _loadAutopay();
         _openSuccess(st.invoiceNo, autopay: true);
         return;
@@ -4482,6 +4498,7 @@ class _SubscribeState extends State<SubscribePage> {
     }
     if (!mounted || _apShown || _apSubId != sub) return;
     _apSubId = ""; _checkoutOpen = false;
+    AutopayDiag.I.record('final_activation', ok: null, code: 'not_recorded_after_error', message: 'Nothing recorded by the server after the error callback (payment state UNKNOWN)');
     _loadAutopay();
     setState(() { _msg = paymentFailureMessage(code: resp.code, message: resp.message, l10n: context.l10n); });
   }
@@ -4558,9 +4575,16 @@ class _SubscribeState extends State<SubscribePage> {
   }
   CountryMoney get _cm => CountryMoney.from(_selectedPlanData);
 
+  String _diagMessage(Object e) {
+    final last = AutopayDiag.I.events.isEmpty ? null : AutopayDiag.I.events.lastWhere((x) => x.ok == false, orElse: () => AutopayDiag.I.events.last);
+    final c = last == null ? '' : '  [${last.stage}${last.code.isEmpty ? '' : ' / ${last.code}'}${last.http == null ? '' : ' / HTTP ${last.http}'}]';
+    return '${friendlyError(e, l10n: context.l10n)}$c  (ref ${AutopayDiag.I.corr})';
+  }
+
   Future<void> _subscribeAutopay() async {
     setState(()=>_loading=true); _msg="";
     try {
+      AutopayDiag.I.record('subscribe_request_sent', ok: true, message: 'POST /merchant/autopay/subscribe');
       final order = await Api.autopaySubscribe(widget.token, autopaySubscribeBody(
           storeId: widget.store["_id"]?.toString() ?? "", plan: _selectedPlan, fromDate: _fromDate));
       final opts = autopayCheckoutOptions(order, logoUrl: '$kBaseUrl/static/offro_logo.png');
@@ -4570,17 +4594,30 @@ class _SubscribeState extends State<SubscribePage> {
         _apSubId = opts['subscription_id'].toString();
         _apShown = false;
         _checkoutOpen = true;
-        _razorpay.open(opts);
+        try {
+          _razorpay.open(opts);
+          AutopayDiag.I.record('checkout_launch', ok: true, message: 'Razorpay checkout opened', extra: {'subscription_id': maskId(_apSubId)});
+        } catch (e) {
+          AutopayDiag.I.record('checkout_launch', ok: false, code: 'checkout_open_exception', message: e.toString());
+          rethrow;
+        }
       }
     } catch (e) {
-      if (mounted) setState(() => _msg = friendlyError(e, l10n: mounted ? context.l10n : null));
+      AutopayDiag.I.record('subscribe_flow', ok: false, code: 'client_exception', message: e.toString());
+      // In diagnostic mode the real safe reason is shown; customers keep the generic message.
+      if (mounted) setState(() => _msg = AutopayDiag.I.enabled ? _diagMessage(e) : friendlyError(e, l10n: mounted ? context.l10n : null));
     }
     if (mounted) setState(()=>_loading=false);
   }
 
   Future<void> _subscribe() async {
     if (_selectedPlan.isEmpty) return;
-    if (_useAutopay) { await _subscribeAutopay(); return; }
+    if (_useAutopay) {
+      AutopayDiag.I.startAttempt();
+      AutopayDiag.I.record('setup_tapped', ok: true, message: 'Set up AutoPay tapped');
+      await _subscribeAutopay();
+      return;
+    }
     _apSubId = "";
     setState(()=>_loading=true); _msg="";
     try {
@@ -4766,6 +4803,12 @@ class _SubscribeState extends State<SubscribePage> {
             if (_apStatus!.canCancel) Align(alignment:AlignmentDirectional.centerStart,child:TextButton(onPressed:_cancelAutopay,child:Text(_aps.cancel,style:const TextStyle(color:Colors.red)))),
           ])),
       ],
+      if (AutopayDiag.I.enabled)
+        Align(alignment:AlignmentDirectional.centerStart,child:TextButton.icon(
+          key:const ValueKey('autopay_diag_button'),
+          icon:const Icon(Icons.bug_report_outlined,size:16),
+          label:Text('AutoPay diagnostics (${AutopayDiag.I.mode.isEmpty?"?":AutopayDiag.I.mode})',style:const TextStyle(fontSize:12)),
+          onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>AutopayDiagnosticScreen(token:widget.token,storeId:widget.store["_id"]?.toString()??""))))),
       if (_apAvailable && !(_apStatus?.isLive ?? false)) ...[
         const SizedBox(height:16),
         Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_useAutopay?kMerchantPrimary:kMerchantBorder)),

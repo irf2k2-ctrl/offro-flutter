@@ -118,7 +118,7 @@ void main() {
     List<File> dartFiles() => Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')).toList();
 
     test('no other Dart file references the AutoPay API or logic', () {
-      const allowed = ['autopay_logic.dart', 'autopay_panel.dart', 'api_service.dart', 'merchant_screens.dart'];
+      const allowed = ['autopay_logic.dart', 'autopay_panel.dart', 'autopay_diag.dart', 'autopay_diagnostic_screen.dart', 'api_service.dart', 'merchant_screens.dart'];
       final offenders = <String>[];
       for (final f in dartFiles()) {
         final name = f.uri.pathSegments.last;
@@ -136,7 +136,7 @@ void main() {
       expect(start, greaterThan(0));
       expect(end, greaterThan(start));
       final outside = src.substring(0, start) + src.substring(end);
-      expect(RegExp('autopay', caseSensitive: false).hasMatch(outside.replaceAll("import '../../core/autopay/autopay_logic.dart';", '').replaceAll("import '../../core/autopay/autopay_panel.dart';", '')), isFalse);
+      expect(RegExp('autopay', caseSensitive: false).hasMatch(outside.replaceAll("import '../../core/autopay/autopay_logic.dart';", '').replaceAll("import '../../core/autopay/autopay_panel.dart';", '').replaceAll("import '../../core/autopay/autopay_diag.dart';", '').replaceAll("import 'autopay_diagnostic_screen.dart';", '')), isFalse);
     });
 
     test('the shared Payment Successful screen and the panel know nothing about stores, bookings or meal plans', () {
