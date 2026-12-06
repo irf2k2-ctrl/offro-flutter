@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:offro_user/core/pricing/country_money.dart' show ApiException;
 import 'package:offro_user/core/autopay/autopay_logic.dart';
 
 void main() {
@@ -31,6 +34,39 @@ void main() {
     });
   });
 
+  group('request bodies', () {
+    test('subscribe is always a Store subscription and carries no discount code', () {
+      final b = autopaySubscribeBody(storeId: 's1', plan: '3months', fromDate: '2026-12-10');
+      expect(b['kind'], 'store_subscription');
+      expect(b['store_id'], 's1');
+      expect(b['plan'], '3months');
+      expect(b.containsKey('discount_code'), isFalse);
+      expect(kAutopayKind, 'store_subscription');
+    });
+    test('verify sends the payment id only; the signature is optional and the subscription id is never sent', () {
+      final none = autopayVerifyBody(storeId: 's1', paymentId: 'pay_1');
+      expect(none.keys.toSet(), {'store_id', 'razorpay_payment_id'});
+      expect(autopayVerifyBody(storeId: 's1', paymentId: 'pay_1', signature: '').containsKey('razorpay_signature'), isFalse);
+      expect(autopayVerifyBody(storeId: 's1', paymentId: 'pay_1', signature: 'abc')['razorpay_signature'], 'abc');
+      expect(none.containsKey('razorpay_subscription_id'), isFalse);
+    });
+  });
+
+  group('retry policy', () {
+    test('a definite refusal is never retried', () {
+      expect(autopayShouldRetry(const ApiException('x', code: 'autopay_not_verified', status: 400)), isFalse);
+      expect(autopayShouldRetry(Exception('This payment has already been used.')), isFalse);
+      expect(autopayShouldRetry(Exception('Too many attempts. Please wait a few minutes and try again.')), isFalse);
+    });
+    test('network trouble, server errors and "not confirmed yet" are retried', () {
+      expect(autopayShouldRetry(const AutopayPending('p')), isTrue);
+      expect(autopayShouldRetry(const ApiException('x', status: 502)), isTrue);
+      expect(autopayShouldRetry(Exception('SocketException: Failed host lookup')), isTrue);
+      expect(autopayShouldRetry(Exception('Invalid server response (HTTP 502)')), isTrue);
+      expect(autopayShouldRetry(Exception('Error 503')), isTrue);
+    });
+  });
+
   group('verification', () {
     test('only an explicit confirmed:true counts as paid', () {
       expect(autopayVerifyConfirmed({'confirmed': true}), isTrue);
@@ -54,6 +90,10 @@ void main() {
       expect(AutopayStatus.fromResponse({'autopay': null}), isNull);
       expect(AutopayStatus.fromResponse(null), isNull);
     });
+    test('activated reflects the server having recorded the first payment', () {
+      expect(AutopayStatus.fromResponse({'autopay': {'status': 'authenticated', 'activated': true}})!.activated, isTrue);
+      expect(AutopayStatus.fromResponse({'autopay': {'status': 'created'}})!.activated, isFalse);
+    });
     test('active is healthy', () {
       expect(AutopayStatus.fromResponse({'autopay': {'status': 'active'}})!.hasProblem, isFalse);
     });
@@ -70,6 +110,46 @@ void main() {
         expect(t.discountNote, isNotEmpty);
       }
       expect(AutopayStrings.forLanguage('ar').title, isNot(AutopayStrings.forLanguage('en').title));
+    });
+  });
+
+  group('scope: Store subscriptions only', () {
+    // AutoPay may be used by the Store subscription screen and nothing else (no banner, product, booking, daily service, meal plan).
+    List<File> dartFiles() => Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')).toList();
+
+    test('no other Dart file references the AutoPay API or logic', () {
+      const allowed = ['autopay_logic.dart', 'autopay_panel.dart', 'api_service.dart', 'merchant_screens.dart'];
+      final offenders = <String>[];
+      for (final f in dartFiles()) {
+        final name = f.uri.pathSegments.last;
+        if (allowed.contains(name)) continue;
+        final src = f.readAsStringSync();
+        if (RegExp('autopay', caseSensitive: false).hasMatch(src)) offenders.add(f.path);
+      }
+      expect(offenders, isEmpty);
+    });
+
+    test('inside merchant_screens.dart only the SubscribePage (store subscription) uses AutoPay', () {
+      final src = File('lib/screens/merchant/merchant_screens.dart').readAsStringSync();
+      final start = src.indexOf('class SubscribePage');
+      final end = src.indexOf('// ─────────── Merchant Invoices Page');
+      expect(start, greaterThan(0));
+      expect(end, greaterThan(start));
+      final outside = src.substring(0, start) + src.substring(end);
+      expect(RegExp('autopay', caseSensitive: false).hasMatch(outside.replaceAll("import '../../core/autopay/autopay_logic.dart';", '').replaceAll("import '../../core/autopay/autopay_panel.dart';", '')), isFalse);
+    });
+
+    test('the shared Payment Successful screen and the panel know nothing about stores, bookings or meal plans', () {
+      final screen = File('lib/screens/payment/payment_success_screen.dart').readAsStringSync();
+      expect(RegExp('autopay', caseSensitive: false).hasMatch(screen), isFalse); // generic optional slot only
+      final panel = File('lib/core/autopay/autopay_panel.dart').readAsStringSync();
+      expect(RegExp('subscribe|booking|appointment|meal', caseSensitive: false).hasMatch(panel), isFalse);
+    });
+
+    test('the Pay Once API calls are untouched', () {
+      final api = File('lib/core/services/api_service.dart').readAsStringSync();
+      expect(api.contains('"/merchant/subscribe/verify"'), isTrue);
+      expect(api.contains('"/merchant/subscribe"'), isTrue);
     });
   });
 }

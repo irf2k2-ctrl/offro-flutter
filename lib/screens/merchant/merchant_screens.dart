@@ -29,6 +29,7 @@ import '../../core/constants/india_locations.dart';
 import '../../core/services/api_service.dart';
 import '../../core/pricing/country_money.dart';
 import '../../core/autopay/autopay_logic.dart';
+import '../../core/autopay/autopay_panel.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/models/offro_location.dart';
 import '../../core/services/location_service.dart';
@@ -4267,6 +4268,8 @@ class _SubscribeState extends State<SubscribePage> {
   bool _apAvailable = false;   // server: India + INR + configured
   bool _apChoice = false;      // the merchant switched AutoPay on
   String _apSubId = "";        // the Razorpay subscription being authorised (empty = Pay Once)
+  bool _apShown = false;       // the AutoPay success screen was already opened for this checkout: a late callback never opens it twice
+  bool _checkoutOpen = false;  // AutoPay checkout is on screen: the set-up button stays disabled (no duplicate subscriptions)
   AutopayStatus? _apStatus;
   bool get _useAutopay => autopayEffective(userChoice: _apChoice, serverAvailable: _apAvailable, discountApplied: _appliedCode != null);
   AutopayStrings get _aps => AutopayStrings.forLanguage(Localizations.localeOf(context).languageCode);
@@ -4382,21 +4385,14 @@ class _SubscribeState extends State<SubscribePage> {
     bool verified = false;
     Object? verifyError;
     try {
-      for (int attempt = 0; attempt < 3; attempt++) {
+      if (_apSubId.isNotEmpty) {
+        // AutoPay: the server decides from Razorpay's own records (see _confirmAutopay); Pay Once below is unchanged.
+        final r = await _confirmAutopay(payId, sig);
+        verified = r.verified; verifyError = r.error;
+        if (r.invoiceNo.isNotEmpty) invoiceNo = r.invoiceNo;
+      }
+      for (int attempt = 0; attempt < 3 && _apSubId.isEmpty; attempt++) {
         try {
-          if (_apSubId.isNotEmpty) {
-            // AutoPay: the server confirms the payment with Razorpay itself; only `confirmed: true` counts as paid.
-            final result = await Api.autopayVerify(widget.token, {
-              "razorpay_payment_id":      payId,
-              "razorpay_subscription_id": _apSubId,
-              "razorpay_signature":       sig,
-              "store_id": widget.store["_id"],
-            });
-            if (!autopayVerifyConfirmed(result)) throw Exception(_aps.confirming);
-            invoiceNo = result["invoice_no"]?.toString() ?? payId;
-            verified = true;
-            break;
-          }
           final result = await Api.verifyPayment(widget.token, {
             "razorpay_payment_id": payId,
             "razorpay_order_id":   ordId,
@@ -4417,15 +4413,39 @@ class _SubscribeState extends State<SubscribePage> {
     Navigator.of(context).pop();
     // Only a server-verified payment reaches the success screen. If the server could not confirm it, say so honestly
     // ("not confirmed yet") instead of showing success - the payment is never reported as paid without verification.
+    final wasAutopay = _apSubId.isNotEmpty;
+    _apSubId = ""; _checkoutOpen = false;
+    if (wasAutopay) {
+      if (_apShown) return;                 // the post-error watcher already confirmed and opened the success screen
+      if (verified) _apShown = true;
+      _loadAutopay();
+    }
     if (!verified) {
-      setState(() => _msg = paymentVerifyErrorMessage(verifyError ?? "Unconfirmed", l10n: context.l10n));
+      setState(() => _msg = (wasAutopay && (verifyError == null || verifyError is AutopayPending))
+          ? _aps.confirming
+          : paymentVerifyErrorMessage(verifyError ?? "Unconfirmed", l10n: context.l10n));
       return;
     }
     // Navigate immediately to success screen
     // push (not pushReplacement) keeps MerchantHome in stack
+    _openSuccess(invoiceNo, autopay: wasAutopay);
+  }
+
+  /// The existing Payment Successful screen. The AutoPay section is passed ONLY for an AutoPay checkout; Pay Once passes nothing.
+  void _openSuccess(String invoiceNo, {required bool autopay}) {
+    final storeId = widget.store["_id"]?.toString() ?? "";
     Navigator.push(context, MaterialPageRoute(builder: (ctx) => PaymentSuccessScreen(
       storeName: widget.store["store_name"]?.toString() ?? "",
       invoiceNo: invoiceNo,
+      extraSection: autopay
+          ? AutopayPanel(
+              loadStatus: () async => AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId)),
+              cancel: () => autopayRunCancel(
+                call: () => Api.autopayCancel(widget.token, storeId),
+                status: () async => AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId)),
+              ),
+            )
+          : null,
       onDone: () {
         Navigator.of(ctx).popUntil((route) => route.isFirst);
       },
@@ -4433,7 +4453,64 @@ class _SubscribeState extends State<SubscribePage> {
   }
 
   void _onPayError(PaymentFailureResponse resp) {
+    if (_apSubId.isNotEmpty) { _afterAutopayError(resp); return; }
+    _checkoutOpen = false;                                // a failed / dismissed checkout leaves nothing stale behind
     if (mounted) setState(() { _msg = paymentFailureMessage(code: resp.code, message: resp.message, l10n: context.l10n); });
+  }
+
+  /// Razorpay can show an error (or the app can receive an error callback) for a payment that IS captured. For AutoPay the failure is
+  /// therefore never taken at face value: the server's own record decides. If it shows the first payment recorded (webhook or
+  /// reconcile) the purchase completes exactly once; an error callback can never override a recorded payment. Only if nothing is
+  /// recorded after a short wait is the failure shown - and the merchant is not asked to pay again while a payment may be in flight.
+  Future<void> _afterAutopayError(PaymentFailureResponse resp) async {
+    final storeId = widget.store["_id"]?.toString() ?? "";
+    final sub = _apSubId;
+    for (int i = 0; i < 6 && mounted; i++) {
+      if (_apShown || _apSubId != sub) return;            // the success callback got there first
+      try {
+        await Api.autopayVerify(widget.token, autopayVerifyBody(storeId: storeId, paymentId: "", signature: ""));   // server re-checks Razorpay
+      } catch (_) {}
+      final st = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId));
+      if (st != null && st.activated) {
+        if (!mounted || _apShown) return;
+        _apShown = true; _apSubId = ""; _checkoutOpen = false;
+        _loadAutopay();
+        _openSuccess(st.invoiceNo, autopay: true);
+        return;
+      }
+      await Future.delayed(const Duration(seconds: 3));
+    }
+    if (!mounted || _apShown || _apSubId != sub) return;
+    _apSubId = ""; _checkoutOpen = false;
+    _loadAutopay();
+    setState(() { _msg = paymentFailureMessage(code: resp.code, message: resp.message, l10n: context.l10n); });
+  }
+
+  /// Confirms one AutoPay checkout with the server. The server decides from Razorpay's own records; this only sends the payment id.
+  /// 200 {confirmed:true} = paid. 202 / network trouble = not decided yet -> look at the status (the server re-checks with Razorpay and
+  /// the signed webhook may land meanwhile) for ~20 s. A definite refusal (400/404/409/429) is never retried.
+  Future<AutopayConfirmResult> _confirmAutopay(String payId, String sig) async {
+    final storeId = widget.store["_id"]?.toString() ?? "";
+    Object? err;
+    for (int attempt = 0; attempt < 7; attempt++) {
+      try {
+        final r = await Api.autopayVerify(widget.token, autopayVerifyBody(storeId: storeId, paymentId: payId, signature: sig));
+        if (autopayVerifyConfirmed(r)) return AutopayConfirmResult(verified: true, invoiceNo: r["invoice_no"]?.toString() ?? payId);
+        err = const AutopayPending("not confirmed yet");
+      } catch (e) {
+        err = e;
+        if (!autopayShouldRetry(e)) {
+          // a refusal is never final on its own: the server may have recorded the payment (webhook) - its status decides
+          final st0 = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId));
+          if (st0 != null && st0.activated) return AutopayConfirmResult(verified: true, invoiceNo: st0.invoiceNo.isNotEmpty ? st0.invoiceNo : payId);
+          return AutopayConfirmResult(verified: false, error: e);
+        }
+      }
+      final st = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId));
+      if (st != null && st.activated) return AutopayConfirmResult(verified: true, invoiceNo: st.invoiceNo.isNotEmpty ? st.invoiceNo : payId);
+      await Future.delayed(const Duration(seconds: 3));
+    }
+    return AutopayConfirmResult(verified: false, error: err ?? const AutopayPending("not confirmed yet"));
   }
 
   void _onExtWallet(ExternalWalletResponse resp) {
@@ -4484,16 +4561,15 @@ class _SubscribeState extends State<SubscribePage> {
   Future<void> _subscribeAutopay() async {
     setState(()=>_loading=true); _msg="";
     try {
-      final order = await Api.autopaySubscribe(widget.token, {
-        "store_id":  widget.store["_id"],
-        "plan":      _selectedPlan,
-        "from_date": _fromDate,
-      });
+      final order = await Api.autopaySubscribe(widget.token, autopaySubscribeBody(
+          storeId: widget.store["_id"]?.toString() ?? "", plan: _selectedPlan, fromDate: _fromDate));
       final opts = autopayCheckoutOptions(order, logoUrl: '$kBaseUrl/static/offro_logo.png');
       if (opts == null) {
         if (mounted) setState(() => _msg = context.l10n.bizPaymentGatewayNotConfiguredContact);
       } else {
         _apSubId = opts['subscription_id'].toString();
+        _apShown = false;
+        _checkoutOpen = true;
         _razorpay.open(opts);
       }
     } catch (e) {
@@ -4738,7 +4814,7 @@ class _SubscribeState extends State<SubscribePage> {
         ])),
       const SizedBox(height:24),
       SizedBox(height:52,child:ElevatedButton(
-        onPressed:_loading?null:_subscribe,
+        onPressed:(_loading||_checkoutOpen)?null:_subscribe,
         style:ElevatedButton.styleFrom(elevation: 0, backgroundColor:kMerchantPrimary,shape: const StadiumBorder()),
         child:Text(_useAutopay?_aps.setUp:context.l10n.bizProceedToPay,style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w700)))),
       if (_msg.isNotEmpty)...[const SizedBox(height:10),Text(_msg,textAlign:TextAlign.center,style:TextStyle(color:Colors.red.shade700,fontSize:13))],
