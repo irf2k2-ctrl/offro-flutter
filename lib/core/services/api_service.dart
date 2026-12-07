@@ -417,8 +417,8 @@ class Api {
   static Future<Map<String,dynamic>> autopayVerify(String token, Map body) => _post("/merchant/autopay/verify", body, token: token,
       headers: AutopayDiag.I.headers, onResponse: (s, b) => AutopayDiag.I.onBackend('verify', s, b), onNetworkError: (e) => AutopayDiag.I.onNetwork('verify', e));
   /// Authorised testers only (the backend answers 404 to everyone else). [probe] makes one read-only Razorpay check.
-  static Future<Map<String,dynamic>> autopayDiagnostic(String token, String storeId, {bool probe = false}) async =>
-      Map<String,dynamic>.from(await _get("/merchant/autopay/diagnostic?store_id=$storeId&probe=${probe ? 1 : 0}", token: token) as Map);
+  static Future<Map<String,dynamic>> autopayDiagnostic(String token, String storeId, {bool probe = false, bool planCheck = false}) async =>
+      Map<String,dynamic>.from(await _get("/merchant/autopay/diagnostic?store_id=$storeId&probe=${probe ? 1 : 0}&plan_check=${planCheck ? 1 : 0}", token: token) as Map);
   static Future<Map<String,dynamic>> autopayCancel(String token, String storeId) => _post("/merchant/autopay/cancel", {"store_id": storeId}, token: token);
   static Future<Map<String,dynamic>> autopayStatus(String token, String storeId) async {
     try { return Map<String,dynamic>.from(await _get("/merchant/autopay/status?store_id=$storeId", token: token) as Map); } catch (_) { return {"autopay": null}; }

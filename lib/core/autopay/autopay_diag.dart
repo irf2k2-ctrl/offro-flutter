@@ -21,6 +21,16 @@ String? maskId(Object? v) {
   return '${m.group(1)}_...${t.length > 4 ? t.substring(t.length - 4) : t}';
 }
 
+/// "dns:HTTP 400 razorpay_id_not_found | ip1:network_unreachable | ip2:network_unreachable" - one entry per connection attempt, in order.
+String formatAttempts(Object? attempts) {
+  if (attempts is! List || attempts.isEmpty) return '';
+  return attempts.whereType<Map>().map((a) {
+    final t = a['target']?.toString() ?? '?';
+    final r = a['ok'] == true ? 'OK${a['http'] != null ? ' ${a['http']}' : ''}' : '${a['http'] != null ? 'HTTP ${a['http']} ' : ''}${a['code'] ?? a['exception'] ?? 'failed'}';
+    return sanitizeDiagText('$t:$r${a['ms'] != null ? ' (${a['ms']}ms)' : ''}', limit: 90);
+  }).join(' | ');
+}
+
 /// Removes keys, bearer tokens, e-mails, long hex (signatures), phone-like numbers and full Razorpay ids from any text, then shortens it.
 String sanitizeDiagText(Object? text, {int limit = 200}) {
   var s = text?.toString() ?? '';
@@ -115,7 +125,8 @@ class AutopayDiag {
     record('$what.backend_response', ok: ok, code: d['code']?.toString() ?? (okHttp ? 'http_$status' : 'http_$status'), http: status,
         message: d['description']?.toString() ?? (body?['detail'] is String ? body!['detail'] as String : ''),
         extra: {'backend_corr': d['corr'], 'razorpay_http': d['razorpay_http'], 'razorpay_code': d['razorpay_code'],
-          'razorpay_description': d['razorpay_description'], 'hint': d['hint']});
+          'razorpay_description': d['razorpay_description'], 'hint': d['hint'], 'attempts': formatAttempts(d['attempts']),
+          'final_attempt_code': d['final_attempt_code']});
     if (what == 'subscribe') {
       final st = d['stage']?.toString() ?? '';
       final planFailed = !okHttp && st == 'subscribe_plan';
@@ -167,8 +178,16 @@ class AutopayDiag {
             'activated=${m['activated']} sub=${sanitizeDiagText(m['subscription_id'])} first_payment_via=${sanitizeDiagText(m['first_payment_recorded_via'])} '
             'webhook_received=${m['webhook_received_for_first_payment']}');
       }
+      final planChecks = server['plan_check'];
+      if (planChecks is List) {
+        for (final p in planChecks.whereType<Map>()) {
+          b.writeln('Cached plan ${sanitizeDiagText(p['plan_id'])}: verdict=${sanitizeDiagText(p['verdict'])} cached_mode=${sanitizeDiagText(p['cached_mode'])} '
+              'current_key_mode=${sanitizeDiagText(p['current_key_mode'])} http=${p['razorpay_http']} code=${sanitizeDiagText(p['razorpay_code'])} '
+              'desc="${sanitizeDiagText(p['razorpay_description'])}" amount_matches=${p['matches_cached_amount']} attempts=${formatAttempts(p['attempts'])}');
+        }
+      }
       final pr = server['probe'];
-      if (pr is Map) b.writeln('Razorpay read-only check: ${pr['ok'] == true ? 'OK' : 'FAILED code=${sanitizeDiagText(pr['code'])} http=${pr['razorpay_http']} ${sanitizeDiagText(pr['razorpay_description'])}'}');
+      if (pr is Map) b.writeln('Razorpay read-only check: ${pr['ok'] == true ? 'OK' : 'FAILED code=${sanitizeDiagText(pr['code'])} http=${pr['razorpay_http']} ${sanitizeDiagText(pr['razorpay_description'])}'} attempts=${formatAttempts(pr['attempts'])}');
     }
     b.writeln('Correlation id (latest attempt): ${corr.isEmpty ? '-' : corr}');
     b.writeln('--- stages ---');

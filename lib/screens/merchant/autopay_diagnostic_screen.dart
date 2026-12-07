@@ -25,10 +25,10 @@ class _AutopayDiagnosticScreenState extends State<AutopayDiagnosticScreen> {
     _load(probe: false);
   }
 
-  Future<void> _load({required bool probe}) async {
+  Future<void> _load({required bool probe, bool planCheck = false}) async {
     setState(() { _busy = true; _error = ''; });
     try {
-      final r = await Api.autopayDiagnostic(widget.token, widget.storeId, probe: probe);
+      final r = await Api.autopayDiagnostic(widget.token, widget.storeId, probe: probe, planCheck: planCheck);
       if (r['mode'] != null) AutopayDiag.I.mode = r['mode'].toString();
       if (r['environment'] != null) AutopayDiag.I.environment = sanitizeDiagText(r['environment'], limit: 40);
       if (mounted) setState(() => _server = r);
@@ -58,6 +58,10 @@ class _AutopayDiagnosticScreenState extends State<AutopayDiagnosticScreen> {
         if (_server != null) _row('Webhook secret configured', '${_server!['webhook_secret_configured']}'),
         if (_server?['plan_cache_by_mode'] is Map) _row('Cached plan ids by mode', sanitizeDiagText(_server!['plan_cache_by_mode'], limit: 80)),
         if (_server?['mandate'] is Map) _row('Mandate', sanitizeDiagText(_server!['mandate'], limit: 220)),
+        if (_server?['plan_check'] is List)
+          for (final p in (_server!['plan_check'] as List).whereType<Map>())
+            _row('Cached plan ${sanitizeDiagText(p['plan_id'])}', '${sanitizeDiagText(p['verdict'])} (cached mode ${sanitizeDiagText(p['cached_mode'])}, key mode ${sanitizeDiagText(p['current_key_mode'])}) '
+                'HTTP ${p['razorpay_http']} ${sanitizeDiagText(p['razorpay_description'])} ${formatAttempts(p['attempts'])}'),
         if (_server?['probe'] is Map) _row('Razorpay read-only check', (_server!['probe'] as Map)['ok'] == true ? 'OK' : sanitizeDiagText(_server!['probe'], limit: 220)),
         _row('Correlation id (latest attempt)', d.corr.isEmpty ? '-' : d.corr),
         if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: TextStyle(color: Colors.red.shade700))),
@@ -66,6 +70,7 @@ class _AutopayDiagnosticScreenState extends State<AutopayDiagnosticScreen> {
           ElevatedButton(key: const ValueKey('diag_copy'), onPressed: _copy, child: const Text('Copy Diagnostic Report')),
           OutlinedButton(key: const ValueKey('diag_refresh'), onPressed: _busy ? null : () => _load(probe: false), child: const Text('Refresh')),
           OutlinedButton(key: const ValueKey('diag_probe'), onPressed: _busy ? null : () => _load(probe: true), child: const Text('Run read-only Razorpay check')),
+          OutlinedButton(key: const ValueKey('diag_plan_check'), onPressed: _busy ? null : () => _load(probe: false, planCheck: true), child: const Text('Check cached plan (read-only)')),
         ]),
         const Divider(height: 28),
         Text('Stages (latest first)', style: Theme.of(context).textTheme.titleSmall),

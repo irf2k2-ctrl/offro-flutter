@@ -109,6 +109,42 @@ void main() {
     });
   });
 
+  group('attempts and the cached-plan check', () {
+    final attempts = [
+      {'target': 'dns', 'ok': false, 'http': 400, 'code': 'razorpay_id_not_found', 'ms': 700},
+      {'target': 'ip1', 'ok': false, 'http': null, 'code': 'network_unreachable', 'ms': 7000},
+      {'target': 'ip2', 'ok': false, 'code': 'network_unreachable'},
+    ];
+    test('every attempt is listed separately and in order', () {
+      expect(formatAttempts(attempts), 'dns:HTTP 400 razorpay_id_not_found (700ms) | ip1:network_unreachable (7000ms) | ip2:network_unreachable');
+      expect(formatAttempts(null), '');
+      expect(formatAttempts([{'target': 'dns', 'ok': true, 'http': 200}]), 'dns:OK 200');
+    });
+    test('the first Razorpay answer and the attempts reach the stage list and the report', () {
+      final d = _on();
+      d.onBackend('subscribe', 502, {'diag': {'stage': 'subscribe_subscription', 'code': 'razorpay_id_not_found', 'outcome': 'failed', 'razorpay_http': 400,
+        'razorpay_description': 'The id provided does not exist', 'final_attempt_code': 'network_unreachable', 'attempts': attempts}});
+      final e = d.events.first;
+      expect(e.code, 'razorpay_id_not_found');
+      expect(e.extra['attempts'], contains('dns:HTTP 400'));
+      expect(e.extra['final_attempt_code'], 'network_unreachable');
+      expect(d.buildReport(), contains('razorpay_description=The id provided does not exist'));
+    });
+    test('the plan check appears in the report with masked ids', () {
+      final d = _on();
+      final r = d.buildReport(server: {'plan_check': [{'plan_id': 'plan_...4ag1', 'verdict': 'not_found_in_current_mode', 'cached_mode': 'unrecorded', 'current_key_mode': 'LIVE',
+        'razorpay_http': 400, 'razorpay_description': 'The id provided does not exist', 'attempts': attempts}]});
+      expect(r, contains('verdict=not_found_in_current_mode'));
+      expect(r, contains('current_key_mode=LIVE'));
+      expect(r, contains('plan_...4ag1'));
+    });
+    test('the screen only reads: it never calls anything that creates a payment or subscription', () {
+      final src = File('lib/screens/merchant/autopay_diagnostic_screen.dart').readAsStringSync();
+      expect(src.contains('planCheck: planCheck'), isTrue);
+      expect(RegExp(r'autopaySubscribe|autopayVerify|autopayCancel|initiateSubscription').hasMatch(src), isFalse);
+    });
+  });
+
   group('sanitisation', () {
     test('ids are masked', () {
       expect(maskId('pay_ABCDEF123456'), 'pay_...3456');
