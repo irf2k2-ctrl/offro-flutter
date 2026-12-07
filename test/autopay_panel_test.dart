@@ -162,9 +162,10 @@ void main() {
     expect(find.byKey(const ValueKey('autopay_panel')), findsNothing);
   });
 
-  test('only the AutoPay checkout passes the AutoPay section; other success screens are untouched', () {
+  test('no success screen shows an AutoPay section any more (management lives under Accounts); the screens themselves are untouched', () {
     final src = File('lib/screens/merchant/merchant_screens.dart').readAsStringSync();
-    expect(RegExp('extraSection:').allMatches(src).length, 1);
+    expect(RegExp('extraSection:').allMatches(src).length, 0);
+    expect(src.contains('AutopayPanel'), isFalse);
     expect(RegExp('PaymentSuccessScreen\\(').allMatches(src).length, 3);
     final err = src.substring(src.indexOf('void _onPayError(PaymentFailureResponse resp) {\n    if (_apSubId.isNotEmpty)'));
     expect(err.contains('_afterAutopayError'), isTrue);

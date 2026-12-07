@@ -30,7 +30,6 @@ import '../../core/services/api_service.dart';
 import '../../core/pricing/country_money.dart';
 import '../../core/autopay/autopay_logic.dart';
 import '../../core/autopay/autopay_diag.dart';
-import '../../core/autopay/autopay_panel.dart';
 import 'autopay_diagnostic_screen.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/models/offro_location.dart';
@@ -4438,24 +4437,14 @@ class _SubscribeState extends State<SubscribePage> {
     }
     // Navigate immediately to success screen
     // push (not pushReplacement) keeps MerchantHome in stack
-    _openSuccess(invoiceNo, autopay: wasAutopay);
+    _openSuccess(invoiceNo);
   }
 
-  /// The existing Payment Successful screen. The AutoPay section is passed ONLY for an AutoPay checkout; Pay Once passes nothing.
-  void _openSuccess(String invoiceNo, {required bool autopay}) {
-    final storeId = widget.store["_id"]?.toString() ?? "";
+  /// The existing Payment Successful screen - identical for Pay Once and AutoPay (mandate management lives under Accounts -> AutoPay Management).
+  void _openSuccess(String invoiceNo) {
     Navigator.push(context, MaterialPageRoute(builder: (ctx) => PaymentSuccessScreen(
       storeName: widget.store["store_name"]?.toString() ?? "",
       invoiceNo: invoiceNo,
-      extraSection: autopay
-          ? AutopayPanel(
-              loadStatus: () async => AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId)),
-              cancel: () => autopayRunCancel(
-                call: () => Api.autopayCancel(widget.token, storeId),
-                status: () async => AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId)),
-              ),
-            )
-          : null,
       onDone: () {
         Navigator.of(ctx).popUntil((route) => route.isFirst);
       },
@@ -4491,7 +4480,7 @@ class _SubscribeState extends State<SubscribePage> {
         _apShown = true; _apSubId = ""; _checkoutOpen = false;
         AutopayDiag.I.record('final_activation', ok: true, code: 'activated_on_server', message: 'Error callback, but the server shows the first payment recorded');
         _loadAutopay();
-        _openSuccess(st.invoiceNo, autopay: true);
+        _openSuccess(st.invoiceNo);
         return;
       }
       await Future.delayed(const Duration(seconds: 3));
