@@ -4,7 +4,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import '../autopay/autopay_diag.dart';
 import '../constants/app_constants.dart';
 import '../l10n/category_names.dart';
 import '../l10n/language_policy.dart';
@@ -32,12 +31,11 @@ class Api {
   };
 
   static Future<Map<String,dynamic>> _post(String path, Map body, {String? token, Duration timeout = const Duration(seconds: 20),
-      Map<String,String>? headers, void Function(int status, Map? body)? onResponse, void Function(Object e)? onNetworkError}) async {
+      Map<String,String>? headers}) async {
     http.Response r;
     try {
       r = await http.post(Uri.parse("$kBaseUrl$path"), headers: {..._h(token), if (headers != null) ...headers}, body: json.encode(body)).timeout(timeout);
     } catch (e) {
-      if (onNetworkError != null) onNetworkError(e);
       // Round 9: normalize network/timeout/TLS failures (SocketException,
       // TimeoutException, HandshakeException, certificate errors) into a
       // plain Exception carrying the original classifiable text, so they
@@ -55,10 +53,8 @@ class Api {
     try {
       d = Map<String, dynamic>.from(json.decode(r.body) as Map);
     } catch (_) {
-      if (onResponse != null) onResponse(r.statusCode, null);
       throw Exception("Invalid server response (HTTP ${r.statusCode})");
     }
-    if (onResponse != null) onResponse(r.statusCode, d);
     if (r.statusCode >= 400) {
       final code = apiDetailCode(d["detail"]);
       final msg = apiDetailText(d["detail"], fallback: "Error ${r.statusCode}");
@@ -411,14 +407,8 @@ class Api {
   static Future<Map<String,dynamic>> autopayEligibility(String token) async {
     try { return Map<String,dynamic>.from(await _get("/merchant/autopay/eligibility", token: token) as Map); } catch (_) { return {"available": false}; }
   }
-  // The diagnostic hooks are inert unless the backend authorised diagnostics for this account (AutopayDiag.I.enabled): headers are empty then.
-  static Future<Map<String,dynamic>> autopaySubscribe(String token, Map body) => _post("/merchant/autopay/subscribe", body, token: token,
-      headers: AutopayDiag.I.headers, onResponse: (s, b) => AutopayDiag.I.onBackend('subscribe', s, b), onNetworkError: (e) => AutopayDiag.I.onNetwork('subscribe', e));
-  static Future<Map<String,dynamic>> autopayVerify(String token, Map body) => _post("/merchant/autopay/verify", body, token: token,
-      headers: AutopayDiag.I.headers, onResponse: (s, b) => AutopayDiag.I.onBackend('verify', s, b), onNetworkError: (e) => AutopayDiag.I.onNetwork('verify', e));
-  /// Authorised testers only (the backend answers 404 to everyone else). [probe] makes one read-only Razorpay check.
-  static Future<Map<String,dynamic>> autopayDiagnostic(String token, String storeId, {bool probe = false, bool planCheck = false}) async =>
-      Map<String,dynamic>.from(await _get("/merchant/autopay/diagnostic?store_id=$storeId&probe=${probe ? 1 : 0}&plan_check=${planCheck ? 1 : 0}", token: token) as Map);
+  static Future<Map<String,dynamic>> autopaySubscribe(String token, Map body) => _post("/merchant/autopay/subscribe", body, token: token);
+  static Future<Map<String,dynamic>> autopayVerify(String token, Map body) => _post("/merchant/autopay/verify", body, token: token);
   static Future<Map<String,dynamic>> autopayCancel(String token, String storeId) => _post("/merchant/autopay/cancel", {"store_id": storeId}, token: token);
   static Future<Map<String,dynamic>> autopayStatus(String token, String storeId) async {
     try { return Map<String,dynamic>.from(await _get("/merchant/autopay/status?store_id=$storeId", token: token) as Map); } catch (_) { return {"autopay": null}; }

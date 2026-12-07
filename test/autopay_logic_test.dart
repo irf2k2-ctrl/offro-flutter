@@ -118,7 +118,7 @@ void main() {
     List<File> dartFiles() => Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')).toList();
 
     test('no other Dart file references the AutoPay API or logic', () {
-      const allowed = ['autopay_logic.dart', 'autopay_panel.dart', 'autopay_diag.dart', 'autopay_diagnostic_screen.dart', 'api_service.dart', 'merchant_screens.dart'];
+      const allowed = ['autopay_logic.dart', 'autopay_panel.dart', 'api_service.dart', 'merchant_screens.dart'];
       final offenders = <String>[];
       for (final f in dartFiles()) {
         final name = f.uri.pathSegments.last;
@@ -136,7 +136,7 @@ void main() {
       expect(start, greaterThan(0));
       expect(end, greaterThan(start));
       final outside = src.substring(0, start) + src.substring(end);
-      expect(RegExp('autopay', caseSensitive: false).hasMatch(outside.replaceAll("import '../../core/autopay/autopay_logic.dart';", '').replaceAll("import '../../core/autopay/autopay_panel.dart';", '').replaceAll("import '../../core/autopay/autopay_diag.dart';", '').replaceAll("import 'autopay_diagnostic_screen.dart';", '')), isFalse);
+      expect(RegExp('autopay', caseSensitive: false).hasMatch(outside.replaceAll("import '../../core/autopay/autopay_logic.dart';", '').replaceAll("import '../../core/autopay/autopay_panel.dart';", '')), isFalse);
     });
 
     test('the shared Payment Successful screen and the panel know nothing about stores, bookings or meal plans', () {
@@ -150,6 +150,22 @@ void main() {
       final api = File('lib/core/services/api_service.dart').readAsStringSync();
       expect(api.contains('"/merchant/subscribe/verify"'), isTrue);
       expect(api.contains('"/merchant/subscribe"'), isTrue);
+    });
+  });
+  group('production cleanup: no diagnostic or test-only AutoPay code remains', () {
+    test('the diagnostic recorder, screen and API method are gone, the real flow is intact', () {
+      expect(File('lib/core/autopay/autopay_diag.dart').existsSync(), isFalse);
+      expect(File('lib/screens/merchant/autopay_diagnostic_screen.dart').existsSync(), isFalse);
+      final api = File('lib/core/services/api_service.dart').readAsStringSync();
+      final ms = File('lib/screens/merchant/merchant_screens.dart').readAsStringSync();
+      for (final w in ['AutopayDiag', 'autopayDiagnostic', 'X-Autopay-Diag', 'autopay_diag']) {
+        expect(api.contains(w), isFalse, reason: w);
+        expect(ms.contains(w), isFalse, reason: w);
+      }
+      expect(api.contains('/merchant/autopay/subscribe'), isTrue);
+      expect(api.contains('/merchant/autopay/verify'), isTrue);
+      expect(api.contains('/merchant/autopay/cancel'), isTrue);
+      expect(ms.contains('AutopayCheckoutController'), isTrue);
     });
   });
 }
