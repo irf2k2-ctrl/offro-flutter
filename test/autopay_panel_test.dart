@@ -167,8 +167,8 @@ void main() {
     expect(RegExp('extraSection:').allMatches(src).length, 0);
     expect(src.contains('AutopayPanel'), isFalse);
     expect(RegExp('PaymentSuccessScreen\\(').allMatches(src).length, 3);
-    final err = src.substring(src.indexOf('void _onPayError(PaymentFailureResponse resp) {\n    if (_apSubId.isNotEmpty)'));
-    expect(err.contains('_afterAutopayError'), isTrue);
+    final err = src.substring(src.indexOf('void _onPayError(PaymentFailureResponse resp) {\n    if (_apAttempt)'));
+    expect(err.contains('_apc.onErrorCallback'), isTrue);   // AutoPay error callbacks go to the checkout controller, never the Pay Once code
   });
 
   group('autopayRunCancel', () {

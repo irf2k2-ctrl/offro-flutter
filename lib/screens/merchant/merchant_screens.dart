@@ -4269,8 +4269,11 @@ class _SubscribeState extends State<SubscribePage> {
   bool _apAvailable = false;   // server: India + INR + configured
   bool _apChoice = false;      // the merchant switched AutoPay on
   String _apSubId = "";        // the Razorpay subscription being authorised (empty = Pay Once)
-  bool _apShown = false;       // the AutoPay success screen was already opened for this checkout: a late callback never opens it twice
-  bool _checkoutOpen = false;  // AutoPay checkout is on screen: the set-up button stays disabled (no duplicate subscriptions)
+  bool _apAttempt = false;     // the LAST checkout on this page was an AutoPay one: every SDK callback is routed to _apc (never to the Pay Once code)
+  bool _apPending = false;     // "payment confirmation pending": unresolved, so the set-up button stays disabled and no second AutoPay is created
+  bool _checkoutOpen = false;  // AutoPay checkout is on screen / being confirmed: the set-up button stays disabled (no duplicate subscriptions)
+  bool _confirmDialogOpen = false; // the blocking "Confirming payment" dialog is on screen (closed ONLY through _closeConfirmDialog)
+  late final AutopayCheckoutController _apc;
   AutopayStatus? _apStatus;
   bool get _useAutopay => autopayEffective(userChoice: _apChoice, serverAvailable: _apAvailable, discountApplied: _appliedCode != null);
   AutopayStrings get _aps => AutopayStrings.forLanguage(Localizations.localeOf(context).languageCode);
@@ -4293,6 +4296,14 @@ class _SubscribeState extends State<SubscribePage> {
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _onPaySuccess);
     _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR,   _onPayError);
     _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _onExtWallet);
+    _apc = AutopayCheckoutController(
+      verify: (payId, sig) => Api.autopayVerify(widget.token, autopayVerifyBody(storeId: widget.store["_id"]?.toString() ?? "", paymentId: payId, signature: sig)),
+      status: () async => AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, widget.store["_id"]?.toString() ?? "")),
+      onChecking: _apOnChecking,
+      onSuccess: _apOnSuccess,
+      onPending: _apOnPending,
+      onFailed: _apOnFailed,
+    );
     _loadPlans();
     _loadAutopay();
     _fromDate = DateTime.now().toIso8601String().substring(0,10);
@@ -4367,10 +4378,13 @@ class _SubscribeState extends State<SubscribePage> {
     final payId = resp.paymentId ?? "";
     final ordId = resp.orderId ?? _pendingOrder["razorpay_order_id"] ?? "";
     final sig   = resp.signature ?? "";
-    if (_apSubId.isNotEmpty) {
-      // A callback is NOT proof of payment: only presence of the ids is recorded (masked); the server decides.
+    if (_apAttempt) {
+      // AutoPay: a callback is NOT proof of payment (only presence of the ids is recorded, masked); the controller asks the server, shows the
+      // success screen exactly once, and ignores this callback entirely if the attempt was already confirmed (a late / duplicate callback).
       AutopayDiag.I.record('checkout_callback', ok: null, code: 'success_callback', message: 'Checkout reported success - NOT proof of payment; waiting for server verification',
           extra: {'payment_id': payId.isEmpty ? 'ABSENT' : maskId(payId), 'subscription_id': _apSubId.isEmpty ? 'ABSENT' : maskId(_apSubId), 'signature': sig.isEmpty ? 'ABSENT' : 'present'});
+      await _apc.onSuccessCallback(payId, sig);
+      return;
     }
     // Show "Confirming payment" dialog immediately so user sees action right away
     showDialog(
@@ -4392,13 +4406,7 @@ class _SubscribeState extends State<SubscribePage> {
     bool verified = false;
     Object? verifyError;
     try {
-      if (_apSubId.isNotEmpty) {
-        // AutoPay: the server decides from Razorpay's own records (see _confirmAutopay); Pay Once below is unchanged.
-        final r = await _confirmAutopay(payId, sig);
-        verified = r.verified; verifyError = r.error;
-        if (r.invoiceNo.isNotEmpty) invoiceNo = r.invoiceNo;
-      }
-      for (int attempt = 0; attempt < 3 && _apSubId.isEmpty; attempt++) {
+      for (int attempt = 0; attempt < 3; attempt++) {
         try {
           final result = await Api.verifyPayment(widget.token, {
             "razorpay_payment_id": payId,
@@ -4420,19 +4428,8 @@ class _SubscribeState extends State<SubscribePage> {
     Navigator.of(context).pop();
     // Only a server-verified payment reaches the success screen. If the server could not confirm it, say so honestly
     // ("not confirmed yet") instead of showing success - the payment is never reported as paid without verification.
-    final wasAutopay = _apSubId.isNotEmpty;
-    _apSubId = ""; _checkoutOpen = false;
-    if (wasAutopay) {
-      if (_apShown) return;                 // the post-error watcher already confirmed and opened the success screen
-      AutopayDiag.I.record('final_activation', ok: verified ? true : (verifyError == null || verifyError is AutopayPending ? null : false),
-          code: verified ? 'activated_on_server' : 'not_confirmed', message: verified ? 'Server shows the first payment recorded' : (verifyError ?? 'not confirmed yet').toString());
-      if (verified) _apShown = true;
-      _loadAutopay();
-    }
     if (!verified) {
-      setState(() => _msg = (wasAutopay && (verifyError == null || verifyError is AutopayPending))
-          ? _aps.confirming
-          : paymentVerifyErrorMessage(verifyError ?? "Unconfirmed", l10n: context.l10n));
+      setState(() => _msg = paymentVerifyErrorMessage(verifyError ?? "Unconfirmed", l10n: context.l10n));
       return;
     }
     // Navigate immediately to success screen
@@ -4452,72 +4449,88 @@ class _SubscribeState extends State<SubscribePage> {
   }
 
   void _onPayError(PaymentFailureResponse resp) {
-    if (_apSubId.isNotEmpty) {
+    if (_apAttempt) {
+      // AutoPay: an error callback is never taken at face value - Razorpay can show an error for a payment that IS captured. The controller
+      // asks the server (bounded), ignores this entirely once the attempt was confirmed, and never lets it close or replace the success screen.
       AutopayDiag.I.record('checkout_callback', ok: false, code: 'error_callback_${resp.code}', message: resp.message ?? '',
           extra: {'subscription_id': maskId(_apSubId)});
-      _afterAutopayError(resp);
+      final quick = autopayIsCleanDecline(resp.message) && classifyPaymentFailure(code: resp.code, message: resp.message) == PaymentOutcome.failed;
+      _apLastError = resp;
+      _apc.onErrorCallback(quick: quick);
       return;
     }
     _checkoutOpen = false;                                // a failed / dismissed checkout leaves nothing stale behind
     if (mounted) setState(() { _msg = paymentFailureMessage(code: resp.code, message: resp.message, l10n: context.l10n); });
   }
 
-  /// Razorpay can show an error (or the app can receive an error callback) for a payment that IS captured. For AutoPay the failure is
-  /// therefore never taken at face value: the server's own record decides. If it shows the first payment recorded (webhook or
-  /// reconcile) the purchase completes exactly once; an error callback can never override a recorded payment. Only if nothing is
-  /// recorded after a short wait is the failure shown - and the merchant is not asked to pay again while a payment may be in flight.
-  Future<void> _afterAutopayError(PaymentFailureResponse resp) async {
-    final storeId = widget.store["_id"]?.toString() ?? "";
-    final sub = _apSubId;
-    for (int i = 0; i < 6 && mounted; i++) {
-      if (_apShown || _apSubId != sub) return;            // the success callback got there first
-      try {
-        await Api.autopayVerify(widget.token, autopayVerifyBody(storeId: storeId, paymentId: "", signature: ""));   // server re-checks Razorpay
-      } catch (_) {}
-      final st = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId));
-      if (st != null && st.activated) {
-        if (!mounted || _apShown) return;
-        _apShown = true; _apSubId = ""; _checkoutOpen = false;
-        AutopayDiag.I.record('final_activation', ok: true, code: 'activated_on_server', message: 'Error callback, but the server shows the first payment recorded');
-        _loadAutopay();
-        _openSuccess(st.invoiceNo);
-        return;
-      }
-      await Future.delayed(const Duration(seconds: 3));
+  PaymentFailureResponse? _apLastError;
+
+  // ── AutoPay checkout controller callbacks (see AutopayCheckoutController) ──────────────────────────────────────────────────────────────
+  void _apOnChecking(bool active, {required bool blocking}) {
+    if (!mounted) return;
+    if (active) {
+      setState(() { _checkoutOpen = true; _apPending = false; _msg = blocking ? "" : _aps.confirming; });
+      if (blocking && !_confirmDialogOpen) _showConfirmDialog();
+    } else {
+      _closeConfirmDialog();
     }
-    if (!mounted || _apShown || _apSubId != sub) return;
-    _apSubId = ""; _checkoutOpen = false;
-    AutopayDiag.I.record('final_activation', ok: null, code: 'not_recorded_after_error', message: 'Nothing recorded by the server after the error callback (payment state UNKNOWN)');
-    _loadAutopay();
-    setState(() { _msg = paymentFailureMessage(code: resp.code, message: resp.message, l10n: context.l10n); });
   }
 
-  /// Confirms one AutoPay checkout with the server. The server decides from Razorpay's own records; this only sends the payment id.
-  /// 200 {confirmed:true} = paid. 202 / network trouble = not decided yet -> look at the status (the server re-checks with Razorpay and
-  /// the signed webhook may land meanwhile) for ~20 s. A definite refusal (400/404/409/429) is never retried.
-  Future<AutopayConfirmResult> _confirmAutopay(String payId, String sig) async {
-    final storeId = widget.store["_id"]?.toString() ?? "";
-    Object? err;
-    for (int attempt = 0; attempt < 7; attempt++) {
-      try {
-        final r = await Api.autopayVerify(widget.token, autopayVerifyBody(storeId: storeId, paymentId: payId, signature: sig));
-        if (autopayVerifyConfirmed(r)) return AutopayConfirmResult(verified: true, invoiceNo: r["invoice_no"]?.toString() ?? payId);
-        err = const AutopayPending("not confirmed yet");
-      } catch (e) {
-        err = e;
-        if (!autopayShouldRetry(e)) {
-          // a refusal is never final on its own: the server may have recorded the payment (webhook) - its status decides
-          final st0 = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId));
-          if (st0 != null && st0.activated) return AutopayConfirmResult(verified: true, invoiceNo: st0.invoiceNo.isNotEmpty ? st0.invoiceNo : payId);
-          return AutopayConfirmResult(verified: false, error: e);
-        }
-      }
-      final st = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, storeId));
-      if (st != null && st.activated) return AutopayConfirmResult(verified: true, invoiceNo: st.invoiceNo.isNotEmpty ? st.invoiceNo : payId);
-      await Future.delayed(const Duration(seconds: 3));
-    }
-    return AutopayConfirmResult(verified: false, error: err ?? const AutopayPending("not confirmed yet"));
+  void _showConfirmDialog() {
+    _confirmDialogOpen = true;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(canPop: false, child: Center(child: Card(
+        color: Colors.white,
+        child: Padding(padding: EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
+          CircularProgressIndicator(color: kMerchantPrimary),
+          SizedBox(height: 16),
+          Text(context.l10n.bizConfirmingPayment, style: TextStyle(fontWeight: FontWeight.w600, color: kMerchantText)),
+          SizedBox(height: 4),
+          Text(context.l10n.bizPleaseWaitAMoment, style: TextStyle(color: kMerchantMuted, fontSize: 12)),
+        ])),
+      ))),
+    ).whenComplete(() => _confirmDialogOpen = false);
   }
+
+  /// The ONLY place the confirming dialog is closed. It pops only while that dialog is on screen AND is the top route, so it can never pop
+  /// the success screen (or any other route) however the callbacks interleave.
+  void _closeConfirmDialog() {
+    if (!_confirmDialogOpen || !mounted) return;
+    final route = ModalRoute.of(context);
+    if (route != null && route.isCurrent) return;         // the dialog is not on top: nothing of ours to pop
+    _confirmDialogOpen = false;
+    Navigator.of(context).pop();
+  }
+
+  void _apOnSuccess(String invoiceNo) {
+    if (!mounted) return;
+    _apSubId = ""; _checkoutOpen = false; _apPending = false;
+    AutopayDiag.I.record('final_activation', ok: true, code: 'activated_on_server', message: 'Server shows the first payment recorded');
+    setState(() => _msg = "");
+    _loadAutopay();
+    _openSuccess(invoiceNo);                              // reached once per attempt: the controller ignores every later callback
+  }
+
+  void _apOnPending() {
+    if (!mounted) return;
+    AutopayDiag.I.record('final_activation', ok: null, code: 'confirmation_pending', message: 'Server has not recorded the payment within the bounded wait (payment state UNKNOWN)');
+    _loadAutopay();
+    setState(() { _checkoutOpen = true; _apPending = true; _msg = _aps.confirmationPending; });   // stays blocked: no second AutoPay while unresolved
+  }
+
+  void _apOnFailed(Object? error) {
+    if (!mounted) return;
+    _apSubId = ""; _checkoutOpen = false; _apPending = false;
+    AutopayDiag.I.record('final_activation', ok: false, code: 'not_confirmed', message: (error ?? 'failed').toString());
+    _loadAutopay();
+    final r = _apLastError;
+    setState(() => _msg = error != null && r == null ? paymentVerifyErrorMessage(error, l10n: context.l10n)
+        : paymentFailureMessage(code: r?.code, message: r?.message, l10n: context.l10n));
+  }
+
+  Future<void> _apRecheck() => _apc.recheck();
 
   void _onExtWallet(ExternalWalletResponse resp) {
     if (mounted) setState(() { final w = resp.walletName ?? ""; _msg = context.l10n.bizExternalWallet(w); });
@@ -4571,6 +4584,7 @@ class _SubscribeState extends State<SubscribePage> {
   }
 
   Future<void> _subscribeAutopay() async {
+    if (_apc.blocksNewCheckout) { setState(() => _msg = _aps.confirmationPending); return; }   // unresolved attempt: no second subscription
     setState(()=>_loading=true); _msg="";
     try {
       AutopayDiag.I.record('subscribe_request_sent', ok: true, message: 'POST /merchant/autopay/subscribe');
@@ -4580,14 +4594,19 @@ class _SubscribeState extends State<SubscribePage> {
       if (opts == null) {
         if (mounted) setState(() => _msg = context.l10n.bizPaymentGatewayNotConfiguredContact);
       } else {
+        if (!_apc.begin()) {                            // a previous attempt is still unresolved: never create another AutoPay now
+          if (mounted) setState(() => _msg = _aps.confirmationPending);
+          return;
+        }
         _apSubId = opts['subscription_id'].toString();
-        _apShown = false;
+        _apAttempt = true; _apLastError = null; _apPending = false;
         _checkoutOpen = true;
         try {
           _razorpay.open(opts);
           AutopayDiag.I.record('checkout_launch', ok: true, message: 'Razorpay checkout opened', extra: {'subscription_id': maskId(_apSubId)});
         } catch (e) {
           AutopayDiag.I.record('checkout_launch', ok: false, code: 'checkout_open_exception', message: e.toString());
+          _apc.openFailed(); _apSubId = ""; _checkoutOpen = false;
           rethrow;
         }
       }
@@ -4607,7 +4626,7 @@ class _SubscribeState extends State<SubscribePage> {
       await _subscribeAutopay();
       return;
     }
-    _apSubId = "";
+    _apSubId = ""; _apAttempt = false;
     setState(()=>_loading=true); _msg="";
     try {
       final order = await Api.initiateSubscription(widget.token, {
@@ -4849,7 +4868,8 @@ class _SubscribeState extends State<SubscribePage> {
         onPressed:(_loading||_checkoutOpen)?null:_subscribe,
         style:ElevatedButton.styleFrom(elevation: 0, backgroundColor:kMerchantPrimary,shape: const StadiumBorder()),
         child:Text(_useAutopay?_aps.setUp:context.l10n.bizProceedToPay,style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w700)))),
-      if (_msg.isNotEmpty)...[const SizedBox(height:10),Text(_msg,textAlign:TextAlign.center,style:TextStyle(color:Colors.red.shade700,fontSize:13))],
+      if (_msg.isNotEmpty)...[const SizedBox(height:10),Text(_msg,textAlign:TextAlign.center,style:TextStyle(color:(_apPending||_apc.phase==AutopayCheckoutPhase.resolving)?kMerchantMuted:Colors.red.shade700,fontSize:13,height:1.4))],
+      if (_apPending) Center(child:TextButton(key:const ValueKey('autopay_check_status'),onPressed:_apRecheck,child:Text(_aps.checkStatus))),
       const SizedBox(height:24),
     ])),
   );
