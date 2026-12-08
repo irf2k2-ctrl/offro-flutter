@@ -208,10 +208,12 @@ class Api {
   /// REGISTRATION_CONSENT_VERSION in the backend (services/wa_consent.py).
   static const String registrationConsentVersion = "reg-wa-2026-11-18";
   static Future<Map<String,dynamic>> registerUser(String name, String phone,
-          {bool consent = false, bool whatsappConsent = false, String? country}) =>
+          {bool consent = false, bool whatsappConsent = false, String? country, String? referralCode}) =>
       _post("/user/register", {
         "name": name, "phone": phone, "city": "",
         if (country != null) "country": country,
+        // Share & Earn: optional code of the customer who invited this person. The backend decides whether it qualifies.
+        if (referralCode != null && referralCode.isNotEmpty) "referral_code": referralCode,
         if (consent) "consent": true,
         if (consent && whatsappConsent) ...{
           "whatsapp_consent": true,
@@ -279,6 +281,11 @@ class Api {
   }
   static Future<Map<String,dynamic>> withdraw(String token, int amount) async =>
       Map<String,dynamic>.from(await _post("/user/wallet/withdraw", {"amount": amount}, token: token));
+  // ── Share & Earn (Phase 1): all decisions are made by the backend ──
+  static Future<Map<String,dynamic>> shareEarnInfo(String token) async =>
+      Map<String,dynamic>.from(await _get("/user/share-earn", token: token) as Map);
+  static Future<Map<String,dynamic>> shareEarnRecordShare(String token, String shareId) =>
+      _post("/user/share-earn/share", {"share_id": shareId}, token: token);
   static Future<List> getRedemptions(String token) async {
     try { return await _get("/user/redemptions", token: token); } catch (_) { return []; }
   }

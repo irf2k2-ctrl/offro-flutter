@@ -8,6 +8,8 @@ import '../../core/services/api_service.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/services/prefs_service.dart';
 import '../../core/services/rewards_state.dart';
+import '../../core/services/share_earn_service.dart';
+import '../share_earn/share_earn_strings.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/design/design.dart';
 import '../../core/l10n/l10n.dart';
@@ -57,6 +59,16 @@ class _WalletState extends State<WalletPage> {
       if (mounted) setState(() => _history = h);
     } catch (e) {
       debugPrint('[OffrO] rewards activity load error: $e');
+    }
+    // Share & Earn credits are added to the SAME list (additive: scan history and /user/redemptions are unchanged). Any failure
+    // leaves the list exactly as it was.
+    try {
+      final se = await ShareEarnService.fetch(widget.token);
+      if (se != null && se.recent.isNotEmpty && mounted) {
+        setState(() => _history = mergeShareEarnActivity(_history, se.recent, title: ShareEarnStrings.activityTitle));
+      }
+    } catch (e) {
+      debugPrint('[OffrO] share & earn activity load error: $e');
     }
   }
 

@@ -69,6 +69,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/home/influencer_section.dart';
 import 'screens/influencer/my_influencer_profile.dart';
 import 'screens/wallet/wallet_page.dart';
+import 'screens/share_earn/share_earn_screens.dart';
 import 'screens/home/explore_tab.dart';
 import 'screens/home/profile_tab.dart';
 import 'screens/payment/payment_success_screen.dart';
@@ -2627,17 +2628,22 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
 
                                   // ══════ 7. REWARDS (real wallet points) ══════
                                   SliverToBoxAdapter(
-                                      child: _HomeRewardsCard(
-                                    points: _walletPoints,
-                                    onTap: () {
-                                      if (!_requireLogin(context,
-                                          context.l10n.homeFeatureRewards))
-                                        return;
-                                      Navigator.push(
-                                          context,
-                                          appRoute(
-                                              WalletPage(token: widget.token)));
-                                    },
+                                      child: HomeRewardsPager(
+                                    // Share & Earn: a second swipeable card, shown only when the campaign is enabled for this customer.
+                                    token: widget.token,
+                                    isGuest: widget.isGuest,
+                                    rewardsCard: _HomeRewardsCard(
+                                      points: _walletPoints,
+                                      onTap: () {
+                                        if (!_requireLogin(context,
+                                            context.l10n.homeFeatureRewards))
+                                          return;
+                                        Navigator.push(
+                                            context,
+                                            appRoute(
+                                                WalletPage(token: widget.token)));
+                                      },
+                                    ),
                                   )),
 
                                   // ══════ 8. LOCAL VOICES (screens/home/influencer_section.dart) ══════

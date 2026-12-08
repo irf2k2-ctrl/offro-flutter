@@ -33,6 +33,8 @@ import '../../core/phone/device_country.dart';
 import '../../core/services/staging_gate.dart';
 import 'otp_probe_results_screen.dart';
 import 'login_layout.dart';
+import '../../core/services/share_earn_service.dart';
+import '../share_earn/share_earn_strings.dart';
 
 // ── MSG91 Widget credentials ─────────────────────────────────────────────────
 const _kWidgetId  = '36656f6a786e313430373338';
@@ -1286,6 +1288,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
   // Registration mode
   bool _isReg = false;
   final _nameC = TextEditingController();
+  final _refC = TextEditingController();   // Share & Earn: optional referral code (manual entry; iPhone has no automatic attribution)
   bool _agreed = false;
 
   late AnimationController _slideCtrl;
@@ -1377,7 +1380,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
 
   @override void dispose() {
     _slideCtrl.dispose(); _fadeCtrl.dispose();
-    _phoneC.dispose(); _nameC.dispose(); _nameFocus.dispose();
+    _phoneC.dispose(); _nameC.dispose(); _refC.dispose(); _nameFocus.dispose();
     super.dispose();
   }
 
@@ -1401,7 +1404,9 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
         // Registration: block if already registered
         final check = await Api.checkUserPhone(phone, country: iso);
         if (check) { _setMsg(context.l10n.authAlreadyRegistered); setState(() => _loading = false); return; }
-        await Api.registerUser(_nameC.text.trim(), phone, consent: _agreed, whatsappConsent: _agreed, country: iso);
+        final refCode = ShareEarnService.clean(_refC.text);
+        await Api.registerUser(_nameC.text.trim(), phone, consent: _agreed, whatsappConsent: _agreed, country: iso,
+            referralCode: ShareEarnService.looksLikeCode(refCode) ? refCode : null);
       } else {
         // Login: block if NOT registered
         final check = await Api.checkUserPhone(phone, country: iso);
@@ -1620,6 +1625,14 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
                             LengthLimitingTextInputFormatter(40),
+                          ]),
+                        const SizedBox(height: 16),
+                        _label(ShareEarnStrings.referralCodeLabel),
+                        _field(_refC, ShareEarnStrings.referralCodeHint, Icons.card_giftcard_rounded,
+                          textCapitalization: TextCapitalization.characters,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9\s-]')),
+                            LengthLimitingTextInputFormatter(16),
                           ]),
                         const SizedBox(height: 16),
                       ],
