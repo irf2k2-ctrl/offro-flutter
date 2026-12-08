@@ -28,12 +28,16 @@ import '../../core/design/design.dart' show OffroBottomNav, OffroNavVariant, Off
 import '../../core/constants/india_locations.dart';
 import '../../core/services/api_service.dart';
 import '../../core/pricing/country_money.dart';
+import '../../core/autopay/autopay_logic.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/models/offro_location.dart';
 import '../../core/services/location_service.dart';
 import '../../core/services/location_store.dart';
+import '../../core/widgets/contact_offro_sheet.dart';
 import '../../core/services/merchant_store_logic.dart';
 import '../../core/services/gps_city_resolver.dart';
+import '../../core/services/store_location_picker_logic.dart' show GeoPoint, PickedStoreLocation, storeFormLocationFromPicked;
+import 'store_location_picker_page.dart' show StoreLocationPickerPage, ApiStoreLocationBackend;
 import '../../core/phone/phone_country.dart' show PhoneCountry, kDefaultPhoneCountry, phoneCountryByIso;
 import '../../core/phone/phone_input.dart' show checkPhoneInput, maxPhoneInputLength, splitE164;
 import '../../core/services/prefs_service.dart';
@@ -3532,7 +3536,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
   List<dynamic> _categories = [];
   // City / State are now editable text fields (same "Location captured"
   // card). _selState/_selCity keep their old String? API so every existing
-  // read/write (GPS, Maps resolve, edit-store populate, _save) is unchanged,
+  // read/write (GPS, map pick, edit-store populate, _save) is unchanged,
   // but they are backed by controllers so a manual edit is exactly what
   // Create Store submits.
   final _cityC = TextEditingController();
@@ -3544,7 +3548,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
 
   // ── Country (Phase 1): the ACCOUNT's, derived from the logged-in account's phone (Api.customerCountry). The merchant never chooses
   // it and no country field is shown. India / unknown keeps the existing experience exactly; another country gets City Master
-  // suggestions, a country-aware phone rule, and a refusal of a GPS / Maps place that lies in a different country.
+  // suggestions, a country-aware phone rule, and a refusal of a GPS / map place that lies in a different country.
   String? get _acctIso => Api.customerCountry;
   bool get _intl => !isIndiaAccount(_acctIso);
   PhoneCountry? get _phoneCountry => _intl ? phoneCountryByIso(_acctIso) : null;
@@ -3575,16 +3579,16 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     return (sp != null && sp.country.iso == pc.iso) ? sp.national : stored;
   }
 
-  /// A GPS / Maps place in ANOTHER country: nothing of it is kept, and the merchant is told why.
+  /// A GPS / map place in ANOTHER country: nothing of it is kept, and the merchant is told why.
   void _rejectForeignLocation() {
     final pc = phoneCountryByIso(_acctIso) ?? kDefaultPhoneCountry;
     final msg = context.l10n.bizStoreLocationOtherCountry(localizedCountryName(context, pc));
     setState(() {
       _lat.clear(); _lng.clear();
       _cityC.clear(); _stateC.clear(); _area.clear(); _addr.clear();
-      _locConfirmed = false; _mapsApplied = false;
+      _locConfirmed = false;
       _resolvedPlaceName = ''; _resolvedAddress = '';
-      _locMsg = msg; _mapsMsg = msg;
+      _locMsg = msg;
     });
   }
 
@@ -3627,14 +3631,12 @@ class _AddEditStoreState extends State<AddEditStorePage> {
   // Create Store validation) so a GPS/permission problem never appears at
   // the bottom of the whole form.
   String _locMsg = "";
-  // Maps-link resolve error — shown directly under the URL field / Resolve
-  // button (NOT in the form-wide _msg at the bottom).
-  String _mapsMsg = "";
-  final _mapsUrlCtrl = TextEditingController();
-  bool _mapsResolving = false;
-  bool _mapsApplied = false;
+  // Place name / address of the spot picked on the map (shown in the captured-location card).
   String _resolvedPlaceName = '';
   String _resolvedAddress = '';
+  // Postal code of the spot chosen on the map. Display only (the store has no postal-code field); it is shown while the coordinates are
+  // still the ones it belongs to, so a later GPS / map / manual change never shows a stale code.
+  String _postal = ''; String _postalAt = '';
   final _about = TextEditingController();
   String? _openTime;   // e.g. "09:00"
   String? _closeTime;  // e.g. "22:00"
@@ -3766,85 +3768,44 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     } catch (_) {}
   }
 
-  // ── Google Maps link resolution (inline Blinkit-style) ──
-  Future<void> _resolveMapsLink(String url) async {
-    final trimmed = url.trim();
-    if (trimmed.isEmpty) return;
+  // ── Map picker (Google Maps): opens at the saved spot when there is one; a confirmed spot fills the form below. ──
+  Future<void> _openMapPicker() async {
+    final la = double.tryParse(_lat.text.trim());
+    final ln = double.tryParse(_lng.text.trim());
+    final start = (la != null && ln != null) ? GeoPoint(la, ln) : null;
+    final pc = phoneCountryByIso(_acctIso) ?? kDefaultPhoneCountry;
+    final picked = await Navigator.of(context).push<PickedStoreLocation>(MaterialPageRoute(
+      builder: (_) => StoreLocationPickerPage(
+        backend: ApiStoreLocationBackend(token: widget.token, accountIso: _acctIso),
+        accountIso: _acctIso,
+        accountCountryName: localizedCountryName(context, pc),
+        initial: (start != null && start.isValid) ? start : null,
+        initialAddress: _addr.text.trim(),
+      ),
+    ));
+    if (picked == null || !mounted) return;
+    _applyPickedLocation(picked);
+  }
+
+  /// A spot confirmed on the map -> the same fields, matching and country rule as GPS. The picked place is authoritative:
+  /// State / City / Area / Address are replaced (an empty one is cleared, never left from a previous spot) and the merchant can still edit them.
+  void _applyPickedLocation(PickedStoreLocation p) {
+    if (otherCountryOfPlace(placeIso: p.country, accountIso: _acctIso) != null) { _rejectForeignLocation(); return; }
+    final f = storeFormLocationFromPicked(p, knownStates: kIndiaStates, citiesByState: kIndiaCities);
     setState(() {
-      _mapsResolving = true;
-      _mapsApplied = false;
-      _mapsMsg = '';
-      _resolvedPlaceName = '';
-      _resolvedAddress = '';
+      _lat.text = f.lat;
+      _lng.text = f.lng;
+      _locConfirmed = true; _locMsg = '';
+      _fieldErr..remove('coords')..remove('location')..remove('city');
+      _selState = f.state.isEmpty ? null : f.state;
+      _selCity = f.city.isEmpty ? null : f.city;
+      _area.text = f.area;
+      _addr.text = f.address;
+      _resolvedPlaceName = p.placeName; _resolvedAddress = p.address;
+      _postal = f.postal;
+      _postalAt = '${_lat.text.trim()}|${_lng.text.trim()}';
+      _snapCityToMaster();
     });
-    final res = await Api.resolveMapsLink(trimmed);
-    if (!mounted) return;
-    if (res.containsKey('error') || res['lat'] == null || res['lng'] == null) {
-      setState(() {
-        _mapsResolving = false;
-        _resolvedPlaceName = '';
-        _resolvedAddress = '';
-        // Friendly text only: a server detail / raw URL is never shown.
-        final e = res['error']?.toString() ?? '';
-        _mapsMsg = (e.isNotEmpty && e.startsWith('Network error'))
-            ? e
-            : context.l10n.bizUnableToIdentifyTheExact;
-      });
-    } else {
-      setState(() {
-        _mapsResolving = false;
-        _resolvedPlaceName = res['place_name']?.toString() ?? '';
-        _resolvedAddress   = res['address']?.toString() ?? '';
-        _lat.text = res['lat'].toString();
-        _lng.text = res['lng'].toString();
-        _mapsApplied  = true;
-        _mapsMsg = '';
-        _locConfirmed = true;
-      });
-      // A place in another country is refused (the resolver may not say which country: ask the geocoder, best effort).
-      var placeIso = res['country']?.toString() ?? '';
-      if (placeIso.isEmpty && _acctIso != null && _acctIso!.trim().isNotEmpty) {
-        try {
-          final geo = await Api.reverseGeocode(double.parse(res['lat'].toString()), double.parse(res['lng'].toString()));
-          placeIso = geo['country']?.toString() ?? '';
-        } catch (_) {}
-        if (!mounted) return;
-      }
-      if (otherCountryOfPlace(placeIso: placeIso, accountIso: _acctIso) != null) { _rejectForeignLocation(); return; }
-      // Auto-fill address fields from resolved location
-      final st = res['state']?.toString() ?? '';
-      final ct = res['city']?.toString() ?? '';
-      final ar = res['area']?.toString() ?? '';
-      final ad = res['address']?.toString() ?? '';
-      if (mounted && (st.isNotEmpty || ct.isNotEmpty || ar.isNotEmpty || ad.isNotEmpty)) {
-        setState(() {
-          // Case-insensitive state match
-          final matchedState = st.isNotEmpty
-              ? kIndiaStates.firstWhere((s) => s.toLowerCase() == st.toLowerCase(), orElse: () => '')
-              : '';
-          if (matchedState.isNotEmpty) _selState = matchedState;
-          else if (st.isNotEmpty) _selState = st;
-          // Case-insensitive city match within the matched state's city list
-          if (ct.isNotEmpty) {
-            final stateKey = matchedState.isNotEmpty ? matchedState : (_selState ?? '');
-            final cities = kIndiaCities[stateKey] ?? [];
-            final matchedCity = cities.firstWhere(
-                (c) => c.toLowerCase() == ct.toLowerCase(), orElse: () => '');
-            _selCity = matchedCity.isNotEmpty ? matchedCity : ct;
-          }
-          if (ar.isNotEmpty) _area.text = ar;
-          if (ad.isNotEmpty) _addr.text = ad;
-          _snapCityToMaster();
-        });
-      }
-      // Safety net: coordinates resolved but city/state still empty →
-      // fill them through the same reverse-geocode used for GPS.
-      if (mounted && (_selCity == null || _selState == null)) {
-        final la = double.tryParse(res['lat'].toString());
-        final ln = double.tryParse(res['lng'].toString());
-        if (la != null && ln != null) await _reverseGeocode(la, ln);
-      }
-    }
   }
 
   Widget _locTile(String label, String value) => Container(
@@ -3881,15 +3842,17 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     ]),
   );
 
-  /// Compact result card shown once a location exists (GPS, resolved Maps
-  /// link, or an already-saved store). Display only: it reads the same
+  /// Compact result card shown once a location exists (GPS, a spot picked on the
+  /// map, or an already-saved store). Display only: it reads the same
   /// state/city/area/address values the form already holds; lat/lng stay in
   /// their controllers and are saved exactly as before.
   Widget _capturedLocationCard() {
     final addr = _addr.text.trim().isNotEmpty
         ? _addr.text.trim()
         : (_resolvedAddress.trim().isNotEmpty ? _resolvedAddress.trim() : _resolvedPlaceName.trim());
-    final pin = RegExp(r'\b\d{6}\b').firstMatch(addr)?.group(0) ?? '';
+    final pin = (_postal.isNotEmpty && _postalAt == '${_lat.text.trim()}|${_lng.text.trim()}')
+        ? _postal
+        : (RegExp(r'\b\d{6}\b').firstMatch(addr)?.group(0) ?? '');
     final tiles = <Widget>[
       _locEdit(context.l10n.bizCity, _cityC),
       _locEdit(context.l10n.bizState, _stateC),
@@ -4005,7 +3968,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
       }
     } catch (_) {}
   }
-  @override void dispose() { _name.dispose();_area.dispose();_addr.dispose();_phone.dispose();_lat.dispose();_lng.dispose();_about.dispose();_mapsUrlCtrl.dispose();_cityC.dispose();_stateC.dispose(); super.dispose(); }
+  @override void dispose() { _name.dispose();_area.dispose();_addr.dispose();_phone.dispose();_lat.dispose();_lng.dispose();_about.dispose();_cityC.dispose();_stateC.dispose(); super.dispose(); }
 
   Future<void> _loadCategories() async { _categories = await Api.fetchCategories(token: widget.token); if (mounted) setState((){}); }
 
@@ -4061,8 +4024,8 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     }
 
     // COORDINATES ARE MANDATORY — a store cannot be created with only
-    // State + City. "Use Current Location" and the Google Maps link
-    // resolver both already populate _lat/_lng with valid values; this is
+    // State + City. "Use Current Location" and "Pick from Map"
+    // both already populate _lat/_lng with valid values; this is
     // the save-time gate that enforces it (mirrored server-side as
     // defense-in-depth in routers/merchant_app.py).
     final latVal = double.tryParse(_lat.text.trim());
@@ -4163,90 +4126,22 @@ class _AddEditStoreState extends State<AddEditStorePage> {
             const SizedBox(height: 8),
             Text(_locMsg, style: const TextStyle(color: Colors.red, fontSize: 12)),
           ],
-          const SizedBox(height: 14),
-          // ── Blinkit-style Google Maps inline input ──────────────────
-          Text(context.l10n.bizOrPasteGoogleMapsLink,
-              style: TextStyle(color: kMerchantMuted, fontSize: 11, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 6),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: _mapsApplied
-                    ? OffroColors.statusLive
-                    : _mapsMsg.isNotEmpty
-                        ? const Color(0xFFc0392b)
-                        : kMerchantBorder,
-              ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('store-pick-on-map'),
+            onPressed: _openMapPicker,
+            icon: const Icon(Icons.map_outlined, size: 18),
+            label: Text(context.l10n.bizPickOnMap),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: OffroColors.primary,        // OffrO dark green fill, white text + icon (size / placement unchanged)
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: OffroColors.primary),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: const StadiumBorder(),
             ),
-            child: Row(children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: _mapsResolving
-                    ? const SizedBox(width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: kMerchantPrimary))
-                    : Image.asset('assets/images/google_maps_pin.png',
-                        width: 22, height: 22,
-                        errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.place, color: Color(0xFF4285F4), size: 22)),
-              ),
-              Expanded(
-                child: TextField(
-                  controller: _mapsUrlCtrl,
-                  style: const TextStyle(fontSize: 13, color: kMerchantText),
-                  decoration: InputDecoration(
-                    hintText: context.l10n.bizPasteGoogleMapsLinkHere,
-                    hintStyle: TextStyle(fontSize: 12, color: kMerchantMuted),
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  onSubmitted: (v) => _resolveMapsLink(v),
-                  onChanged: (v) {
-                    if (_mapsApplied || _mapsMsg.isNotEmpty) setState(() { _mapsApplied = false; _mapsMsg = ''; _resolvedPlaceName = ''; _resolvedAddress = ''; });
-                  },
-                ),
-              ),
-              if (_mapsUrlCtrl.text.isNotEmpty)
-                GestureDetector(
-                  onTap: () => setState(() {
-                    _mapsUrlCtrl.clear();
-                    _mapsApplied = false;
-                    _mapsMsg = '';
-                    _resolvedPlaceName = '';
-                    _resolvedAddress = '';
-                  }),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Icon(Icons.close_rounded, size: 18, color: kMerchantMuted),
-                  ),
-                ),
-            ]),
           ),
-          const SizedBox(height: 6),
-          // Resolve button
-          if (!_mapsApplied)
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _mapsResolving ? null : () => _resolveMapsLink(_mapsUrlCtrl.text),
-                style: ElevatedButton.styleFrom(elevation: 0, 
-                  backgroundColor: kMerchantPrimary, foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: const StadiumBorder(),
-                ),
-                child: _mapsResolving
-                    ? const SizedBox(width: 18, height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(context.l10n.bizResolveLocation, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              ),
-            ),
-          // Resolve error — directly under the URL field / Resolve button.
-          if (_mapsMsg.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(_mapsMsg, style: const TextStyle(color: Color(0xFFc0392b), fontSize: 12)),
-          ],
-          // ── Compact captured-location card (GPS, Maps link, or saved store) ──
+          const SizedBox(height: 14),
+          // ── Compact captured-location card (GPS, map pick, or saved store) ──
           if (_locConfirmed || (_lat.text.trim().isNotEmpty && _lng.text.trim().isNotEmpty)) _capturedLocationCard(),
           const SizedBox(height: 10),
           Row(children: [
@@ -4368,6 +4263,18 @@ class _SubscribeState extends State<SubscribePage> {
   Map? _selectedPlanData; String _msg = "";
   final TextEditingController _discC = TextEditingController();
   String? _appliedCode; double _discountValue = 0; String? _discountType; bool _validatingDisc = false; String _discMsg = "";
+  // Razorpay UPI AutoPay (India / INR, optional). Pay Once stays the default and is untouched.
+  bool _apAvailable = false;   // server: India + INR + configured
+  bool _apChoice = false;      // the merchant switched AutoPay on
+  String _apSubId = "";        // the Razorpay subscription being authorised (empty = Pay Once)
+  bool _apAttempt = false;     // the LAST checkout on this page was an AutoPay one: every SDK callback is routed to _apc (never to the Pay Once code)
+  bool _apPending = false;     // "payment confirmation pending": unresolved, so the set-up button stays disabled and no second AutoPay is created
+  bool _checkoutOpen = false;  // AutoPay checkout is on screen / being confirmed: the set-up button stays disabled (no duplicate subscriptions)
+  bool _confirmDialogOpen = false; // the blocking "Confirming payment" dialog is on screen (closed ONLY through _closeConfirmDialog)
+  late final AutopayCheckoutController _apc;
+  AutopayStatus? _apStatus;
+  bool get _useAutopay => autopayEffective(userChoice: _apChoice, serverAvailable: _apAvailable, discountApplied: _appliedCode != null);
+  AutopayStrings get _aps => AutopayStrings.forLanguage(Localizations.localeOf(context).languageCode);
 
   // Delegates to the shared previewDiscountAmount() helper (top of file) —
   // same formula used by Add Banner and Add Product's discount previews.
@@ -4387,8 +4294,41 @@ class _SubscribeState extends State<SubscribePage> {
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _onPaySuccess);
     _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR,   _onPayError);
     _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _onExtWallet);
+    _apc = AutopayCheckoutController(
+      verify: (payId, sig) => Api.autopayVerify(widget.token, autopayVerifyBody(storeId: widget.store["_id"]?.toString() ?? "", paymentId: payId, signature: sig)),
+      status: () async => AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, widget.store["_id"]?.toString() ?? "")),
+      onChecking: _apOnChecking,
+      onSuccess: _apOnSuccess,
+      onPending: _apOnPending,
+      onFailed: _apOnFailed,
+    );
     _loadPlans();
+    _loadAutopay();
     _fromDate = DateTime.now().toIso8601String().substring(0,10);
+  }
+
+  Future<void> _loadAutopay() async {
+    final el = await Api.autopayEligibility(widget.token);
+    final st = AutopayStatus.fromResponse(await Api.autopayStatus(widget.token, widget.store["_id"]?.toString() ?? ""));
+    if (mounted) setState(() { _apAvailable = el["available"] == true; _apStatus = st; });
+  }
+
+  Future<void> _cancelAutopay() async {
+    final a = _aps;
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      content: Text(a.cancelAsk),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(a.keep)),
+        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(a.cancel, style: const TextStyle(color: Colors.red))),
+      ]));
+    if (ok != true || !mounted) return;
+    try {
+      await Api.autopayCancel(widget.token, widget.store["_id"]?.toString() ?? "");
+      await _loadAutopay();
+      if (mounted) setState(() => _msg = a.cancelled);
+    } catch (e) {
+      if (mounted) setState(() => _msg = friendlyError(e, l10n: context.l10n));
+    }
   }
 
   @override void dispose() {
@@ -4435,6 +4375,12 @@ class _SubscribeState extends State<SubscribePage> {
     final payId = resp.paymentId ?? "";
     final ordId = resp.orderId ?? _pendingOrder["razorpay_order_id"] ?? "";
     final sig   = resp.signature ?? "";
+    if (_apAttempt) {
+      // AutoPay: a callback is NOT proof of payment (only presence of the ids is recorded, masked); the controller asks the server, shows the
+      // success screen exactly once, and ignores this callback entirely if the attempt was already confirmed (a late / duplicate callback).
+      await _apc.onSuccessCallback(payId, sig);
+      return;
+    }
     // Show "Confirming payment" dialog immediately so user sees action right away
     showDialog(
       context: context,
@@ -4483,6 +4429,11 @@ class _SubscribeState extends State<SubscribePage> {
     }
     // Navigate immediately to success screen
     // push (not pushReplacement) keeps MerchantHome in stack
+    _openSuccess(invoiceNo);
+  }
+
+  /// The existing Payment Successful screen - identical for Pay Once and AutoPay (mandate management lives under Accounts -> AutoPay Management).
+  void _openSuccess(String invoiceNo) {
     Navigator.push(context, MaterialPageRoute(builder: (ctx) => PaymentSuccessScreen(
       storeName: widget.store["store_name"]?.toString() ?? "",
       invoiceNo: invoiceNo,
@@ -4493,8 +4444,83 @@ class _SubscribeState extends State<SubscribePage> {
   }
 
   void _onPayError(PaymentFailureResponse resp) {
+    if (_apAttempt) {
+      // AutoPay: an error callback is never taken at face value - Razorpay can show an error for a payment that IS captured. The controller
+      // asks the server (bounded), ignores this entirely once the attempt was confirmed, and never lets it close or replace the success screen.
+      final quick = autopayIsCleanDecline(resp.message) && classifyPaymentFailure(code: resp.code, message: resp.message) == PaymentOutcome.failed;
+      _apLastError = resp;
+      _apc.onErrorCallback(quick: quick);
+      return;
+    }
+    _checkoutOpen = false;                                // a failed / dismissed checkout leaves nothing stale behind
     if (mounted) setState(() { _msg = paymentFailureMessage(code: resp.code, message: resp.message, l10n: context.l10n); });
   }
+
+  PaymentFailureResponse? _apLastError;
+
+  // ── AutoPay checkout controller callbacks (see AutopayCheckoutController) ──────────────────────────────────────────────────────────────
+  void _apOnChecking(bool active, {required bool blocking}) {
+    if (!mounted) return;
+    if (active) {
+      setState(() { _checkoutOpen = true; _apPending = false; _msg = blocking ? "" : _aps.confirming; });
+      if (blocking && !_confirmDialogOpen) _showConfirmDialog();
+    } else {
+      _closeConfirmDialog();
+    }
+  }
+
+  void _showConfirmDialog() {
+    _confirmDialogOpen = true;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(canPop: false, child: Center(child: Card(
+        color: Colors.white,
+        child: Padding(padding: EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
+          CircularProgressIndicator(color: kMerchantPrimary),
+          SizedBox(height: 16),
+          Text(context.l10n.bizConfirmingPayment, style: TextStyle(fontWeight: FontWeight.w600, color: kMerchantText)),
+          SizedBox(height: 4),
+          Text(context.l10n.bizPleaseWaitAMoment, style: TextStyle(color: kMerchantMuted, fontSize: 12)),
+        ])),
+      ))),
+    ).whenComplete(() => _confirmDialogOpen = false);
+  }
+
+  /// The ONLY place the confirming dialog is closed. It pops only while that dialog is on screen AND is the top route, so it can never pop
+  /// the success screen (or any other route) however the callbacks interleave.
+  void _closeConfirmDialog() {
+    if (!_confirmDialogOpen || !mounted) return;
+    final route = ModalRoute.of(context);
+    if (route != null && route.isCurrent) return;         // the dialog is not on top: nothing of ours to pop
+    _confirmDialogOpen = false;
+    Navigator.of(context).pop();
+  }
+
+  void _apOnSuccess(String invoiceNo) {
+    if (!mounted) return;
+    _apSubId = ""; _checkoutOpen = false; _apPending = false;
+    setState(() => _msg = "");
+    _loadAutopay();
+    _openSuccess(invoiceNo);                              // reached once per attempt: the controller ignores every later callback
+  }
+
+  void _apOnPending() {
+    if (!mounted) return;
+    _loadAutopay();
+    setState(() { _checkoutOpen = true; _apPending = true; _msg = _aps.confirmationPending; });   // stays blocked: no second AutoPay while unresolved
+  }
+
+  void _apOnFailed(Object? error) {
+    if (!mounted) return;
+    _apSubId = ""; _checkoutOpen = false; _apPending = false;
+    _loadAutopay();
+    final r = _apLastError;
+    setState(() => _msg = error != null && r == null ? paymentVerifyErrorMessage(error, l10n: context.l10n)
+        : paymentFailureMessage(code: r?.code, message: r?.message, l10n: context.l10n));
+  }
+
+  Future<void> _apRecheck() => _apc.recheck();
 
   void _onExtWallet(ExternalWalletResponse resp) {
     if (mounted) setState(() { final w = resp.walletName ?? ""; _msg = context.l10n.bizExternalWallet(w); });
@@ -4541,8 +4567,43 @@ class _SubscribeState extends State<SubscribePage> {
   }
   CountryMoney get _cm => CountryMoney.from(_selectedPlanData);
 
+  Future<void> _subscribeAutopay() async {
+    if (_apc.blocksNewCheckout) { setState(() => _msg = _aps.confirmationPending); return; }   // unresolved attempt: no second subscription
+    setState(()=>_loading=true); _msg="";
+    try {
+      final order = await Api.autopaySubscribe(widget.token, autopaySubscribeBody(
+          storeId: widget.store["_id"]?.toString() ?? "", plan: _selectedPlan, fromDate: _fromDate));
+      final opts = autopayCheckoutOptions(order, logoUrl: '$kBaseUrl/static/offro_logo.png');
+      if (opts == null) {
+        if (mounted) setState(() => _msg = context.l10n.bizPaymentGatewayNotConfiguredContact);
+      } else {
+        if (!_apc.begin()) {                            // a previous attempt is still unresolved: never create another AutoPay now
+          if (mounted) setState(() => _msg = _aps.confirmationPending);
+          return;
+        }
+        _apSubId = opts['subscription_id'].toString();
+        _apAttempt = true; _apLastError = null; _apPending = false;
+        _checkoutOpen = true;
+        try {
+          _razorpay.open(opts);
+        } catch (e) {
+          _apc.openFailed(); _apSubId = ""; _checkoutOpen = false;
+          rethrow;
+        }
+      }
+    } catch (e) {
+      if (mounted) setState(() => _msg = friendlyError(e, l10n: mounted ? context.l10n : null));
+    }
+    if (mounted) setState(()=>_loading=false);
+  }
+
   Future<void> _subscribe() async {
     if (_selectedPlan.isEmpty) return;
+    if (_useAutopay) {
+      await _subscribeAutopay();
+      return;
+    }
+    _apSubId = ""; _apAttempt = false;
     setState(()=>_loading=true); _msg="";
     try {
       final order = await Api.initiateSubscription(widget.token, {
@@ -4716,6 +4777,33 @@ class _SubscribeState extends State<SubscribePage> {
             ]));
         }),
       ],
+      if (_apStatus != null && _apStatus!.isLive) ...[
+        const SizedBox(height:16),
+        Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_apStatus!.hasProblem?Colors.red.shade300:kMerchantBorder)),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(_aps.statusTitle,style:const TextStyle(fontWeight:FontWeight.w600,color:kMerchantText,fontSize:13)),
+            const SizedBox(height:4),
+            Text(_aps.statusLabel(_apStatus!.status),style:TextStyle(fontSize:13,color:_apStatus!.hasProblem?Colors.red.shade700:OffroColors.statusLive,fontWeight:FontWeight.w600)),
+            if ((_apStatus!.noticeMessage ?? '').isNotEmpty) Padding(padding:const EdgeInsets.only(top:4),child:Text(_apStatus!.noticeMessage!,style:const TextStyle(fontSize:12,color:kMerchantMuted,height:1.4))),
+            if (_apStatus!.canCancel) Align(alignment:AlignmentDirectional.centerStart,child:TextButton(onPressed:_cancelAutopay,child:Text(_aps.cancel,style:const TextStyle(color:Colors.red)))),
+          ])),
+      ],
+      if (_apAvailable && !(_apStatus?.isLive ?? false)) ...[
+        const SizedBox(height:16),
+        Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_useAutopay?kMerchantPrimary:kMerchantBorder)),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            SwitchListTile(
+              key:const ValueKey('autopay_switch'),
+              contentPadding:EdgeInsets.zero,
+              activeColor:kMerchantPrimary,
+              title:Text(_aps.title,style:const TextStyle(fontWeight:FontWeight.w600,color:kMerchantText,fontSize:14)),
+              subtitle:Text(_aps.subtitle,style:const TextStyle(fontSize:12,color:kMerchantMuted,height:1.4)),
+              value:_useAutopay,
+              onChanged:_appliedCode!=null?null:(v)=>setState(()=>_apChoice=v),
+            ),
+            if (_appliedCode!=null) Text(_aps.discountNote,style:const TextStyle(fontSize:11,color:kMerchantMuted)),
+          ])),
+      ],
       const SizedBox(height:16),
       // ── Discount Code ──
       Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:kMerchantBorder)),
@@ -4748,10 +4836,11 @@ class _SubscribeState extends State<SubscribePage> {
         ])),
       const SizedBox(height:24),
       SizedBox(height:52,child:ElevatedButton(
-        onPressed:_loading?null:_subscribe,
+        onPressed:(_loading||_checkoutOpen)?null:_subscribe,
         style:ElevatedButton.styleFrom(elevation: 0, backgroundColor:kMerchantPrimary,shape: const StadiumBorder()),
-        child:Text(context.l10n.bizProceedToPay,style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w700)))),
-      if (_msg.isNotEmpty)...[const SizedBox(height:10),Text(_msg,textAlign:TextAlign.center,style:TextStyle(color:Colors.red.shade700,fontSize:13))],
+        child:Text(_useAutopay?_aps.setUp:context.l10n.bizProceedToPay,style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w700)))),
+      if (_msg.isNotEmpty)...[const SizedBox(height:10),Text(_msg,textAlign:TextAlign.center,style:TextStyle(color:(_apPending||_apc.phase==AutopayCheckoutPhase.resolving)?kMerchantMuted:Colors.red.shade700,fontSize:13,height:1.4))],
+      if (_apPending) Center(child:TextButton(key:const ValueKey('autopay_check_status'),onPressed:_apRecheck,child:Text(_aps.checkStatus))),
       const SizedBox(height:24),
     ])),
   );
@@ -5264,15 +5353,8 @@ class _MerchantProfileState extends State<MerchantProfilePage> {
     if (mounted) setState(() => _uploading = false);
   }
 
-  Future<void> _contactOffro() async {
-    final s = await Api.getSocialLinks();
-    final rawWa = s["whatsapp"] ?? "";
-    if (rawWa.isNotEmpty) {
-      final digits = rawWa.replaceAll(RegExp(r'[^0-9]'), '');
-      final waNum = digits.length >= 10 ? (digits.length == 10 ? "91$digits" : digits) : digits;
-      await launchUrl(Uri.parse("https://wa.me/$waNum"), mode: LaunchMode.externalApplication);
-    }
-  }
+  // Same Contact OffrO sheet and logic as the Customer profile (core/widgets/contact_offro_sheet.dart).
+  Future<void> _contactOffro() => openContactOffro(context, mode: LocationMode.merchant);
 
   void _openSwitchMode() {
     showModalBottomSheet(
@@ -5301,11 +5383,9 @@ class _MerchantProfileState extends State<MerchantProfilePage> {
   Future<void> _logout() async {
     await Prefs.clear(keepMode: false);
     Api.clearCache();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => LoginScreen()),
-      (_) => false,
-    );
+    // The standard login entry (it carries the post-login navigation); a bare LoginScreen() has none, so choosing a role after
+    // logging in again would save the role but never open it.
+    MyApp.goLogin();
   }
 
   Widget _group(String eyebrow, List<Widget> rows) => Padding(
@@ -6498,11 +6578,7 @@ class _MerchantDeleteAccountReasonPageState extends State<MerchantDeleteAccountR
               onPressed: () async {
                 await Prefs.clear(keepMode: false);
                 Api.clearCache();
-                if (!ctx.mounted) return;
-                Navigator.of(ctx).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => LoginScreen()),
-                  (_) => false,
-                );
+                MyApp.goLogin(); // standard login entry (carries the post-login navigation)
               },
               style: ElevatedButton.styleFrom(elevation: 0, 
                 backgroundColor: kMerchantPrimary, foregroundColor: Colors.white,

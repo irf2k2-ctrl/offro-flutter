@@ -208,7 +208,7 @@ void main() {
   // Ratchet: sentences migrated in this batch must not come back as hard-coded literals in the same file.
   group('no hard-coded copies of migrated Merchant and Influencer text', () {
     String strip(String s) {
-      final noBlock = s.replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');
+      final noBlock = s.replaceAll('\r\n', '\n').replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');   // CRLF working copies (Windows): '.' and '$' below cannot see past a '\r'
       return noBlock.split('\n').map((l) => l.replaceAll(RegExp(r'''(?<![:'"])//.*$'''), '')).join('\n');
     }
 
@@ -392,7 +392,6 @@ void main() {
       en.bizGenQR,
       en.bizShowThisToCustomersTo,
       en.bizDeviceLocationIsTurnedOff,
-      en.bizUnableToIdentifyTheExact,
       en.bizCity,
       en.bizState,
       en.bizArea,
@@ -411,9 +410,6 @@ void main() {
       en.bizStoreLocation,
       en.bizUseGPSOrPasteA,
       en.bizUseCurrentLocation,
-      en.bizOrPasteGoogleMapsLink,
-      en.bizPasteGoogleMapsLinkHere,
-      en.bizResolveLocation,
       en.bizLatitude,
       en.bizLongitude,
       en.bizAutoFilledByGPSOr,

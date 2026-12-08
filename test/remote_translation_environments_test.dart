@@ -447,14 +447,15 @@ void main() {
   group('build configuration (iOS and Android) carries the remote translation flag', () {
     const flag = '--dart-define=ENABLE_REMOTE_TRANSLATIONS=true';
     const stagingApi = '--dart-define=API_BASE_URL=https://offro-backend-staging-d375.up.railway.app';
+    const productionApi = '--dart-define=API_BASE_URL=https://offro-backend-production.up.railway.app';
 
-    test('Codemagic iOS workflow: flag present, still the staging API host only', () {
+    test('Codemagic iOS (TestFlight) workflow: flag present, production API host only, staging host never used', () {
       final y = File('codemagic.yaml').readAsStringSync();
       final build = y.substring(y.indexOf('flutter build ipa'), y.indexOf('artifacts:'));
       expect(build.contains(flag), isTrue);
-      expect(build.contains(stagingApi), isTrue);
+      expect(build.contains(productionApi), isTrue);
       expect(RegExp(r'API_BASE_URL=').allMatches(y).length, 1, reason: 'no other host was added');
-      expect(y.contains('production'), isFalse);
+      expect(y.contains('offro-backend-staging'), isFalse);
     });
 
     test('Android staging script: flag present with the staging API host', () {

@@ -132,7 +132,7 @@ void main() {
   });
 
   group('Home wiring (the store listing and the error states are untouched)', () {
-    final main = File('lib/main.dart').readAsStringSync();
+    final main = File('lib/main.dart').readAsStringSync().replaceAll('\r\n', '\n');
 
     test('the image block is reached only without network error, timeout or failed load', () {
       expect(main.contains('if (!_netError && !_isTimeout && !_fetchFailed && emptyImg.isNotEmpty) {'), isTrue); // old screen: errors / no default image

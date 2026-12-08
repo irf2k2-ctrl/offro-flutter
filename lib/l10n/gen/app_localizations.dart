@@ -4043,12 +4043,6 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Unable to identify the exact location from this Google Maps link. Please open Google Maps, drop a pin on the exact location, tap Share → Copy link, and try again.'**
-  String get bizUnableToIdentifyTheExact;
-
-  /// Merchant/Influencer text
-  ///
-  /// In en, this message translates to:
   /// **'City'**
   String get bizCity;
 
@@ -4091,7 +4085,7 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Please set the store location using \"Use current location\" or a Google Maps link'**
+  /// **'Please set the store location using \"Use current location\" or \"Pick on map\"'**
   String get bizPleaseSetTheStoreLocation;
 
   /// Merchant/Influencer text
@@ -4157,7 +4151,7 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Use GPS or paste a Maps link.'**
+  /// **'Use GPS or pick the location on the map.'**
   String get bizUseGPSOrPasteA;
 
   /// Merchant/Influencer text
@@ -4165,24 +4159,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use current location'**
   String get bizUseCurrentLocation;
-
-  /// Merchant/Influencer text
-  ///
-  /// In en, this message translates to:
-  /// **'or paste Google Maps link'**
-  String get bizOrPasteGoogleMapsLink;
-
-  /// Merchant/Influencer text
-  ///
-  /// In en, this message translates to:
-  /// **'Paste Google Maps link here'**
-  String get bizPasteGoogleMapsLinkHere;
-
-  /// Merchant/Influencer text
-  ///
-  /// In en, this message translates to:
-  /// **'Resolve Location'**
-  String get bizResolveLocation;
 
   /// Merchant/Influencer text
   ///
@@ -4199,7 +4175,7 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Auto-filled by GPS or Google Maps — you can edit any value. Edited values are saved as entered.'**
+  /// **'Auto-filled by GPS or Pick on map — you can edit any value. Edited values are saved as entered.'**
   String get bizAutoFilledByGPSOr;
 
   /// Merchant/Influencer text
@@ -6095,13 +6071,13 @@ abstract class AppLocalizations {
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'Please set the store\'s location using \"Use Current Location\" or a Google Maps link before creating the store.'**
+  /// **'Please set the store\'s location using \"Use Current Location\" or \"Pick on map\" before creating the store.'**
   String get bizSetStoreLocationFirst;
 
   /// Merchant/Influencer text
   ///
   /// In en, this message translates to:
-  /// **'The store location looks incomplete. Use \"Use Current Location\" or a Google Maps link to set a valid location.'**
+  /// **'The store location looks incomplete. Use \"Use Current Location\" or \"Pick on map\" to set a valid location.'**
   String get bizStoreLocationIncomplete;
 
   /// Merchant/Influencer text
@@ -7003,6 +6979,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n}s ago'**
   String notifDiagSecondsAgo(String n);
+
+  /// Browse All / Product Detail: the bold label in front of the disclaimer text
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimer:'**
+  String get disclaimerLabel;
+
+  /// Browse All / Product Detail: link at the end of the shortened disclaimer
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get disclaimerReadMore;
+
+  /// Disclaimer popup: button that closes it
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get disclaimerOkay;
+
+  /// Merchant Add/Edit Store: button that opens the map location picker
+  ///
+  /// In en, this message translates to:
+  /// **'Pick on map'**
+  String get bizPickOnMap;
+
+  /// Map location picker: screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Store location'**
+  String get bizPickLocationTitle;
+
+  /// Map location picker: search field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search your store or address'**
+  String get bizMapSearchHint;
+
+  /// Map location picker: instruction under the map
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map or drag the pin to the exact spot'**
+  String get bizMapMoveMarkerHint;
+
+  /// Map location picker: confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm location'**
+  String get bizMapConfirmLocation;
+
+  /// Map location picker: use the device's current location
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get bizMapMyLocation;
+
+  /// Map location picker: shown while the address of the chosen spot is being looked up
+  ///
+  /// In en, this message translates to:
+  /// **'Finding address...'**
+  String get bizMapFindingAddress;
+
+  /// Map location picker: search returned nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No places found'**
+  String get bizMapNoResults;
+
+  /// Map location picker: place search failed
+  ///
+  /// In en, this message translates to:
+  /// **'Search is unavailable right now. Check your connection, or tap the map to choose the spot.'**
+  String get bizMapSearchFailed;
+
+  /// Map location picker: reverse geocoding failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the address of this spot. You can still confirm it and fill in the city and state yourself.'**
+  String get bizMapAddressUnavailable;
+
+  /// Map location picker: location permission denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is off. You can still search or tap the map to choose the spot.'**
+  String get bizMapPermissionDenied;
+
+  /// Map location picker: location permission permanently denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Allow it in your phone settings, or choose the spot on the map.'**
+  String get bizMapPermissionDeniedForever;
+
+  /// Map location picker: opens the phone's app settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get bizMapOpenSettings;
+
+  /// Map location picker: GPS / location services disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Device location is turned off. You can still search or tap the map to choose the spot.'**
+  String get bizMapServiceOff;
+
+  /// Map location picker: current location failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get your location. Try again, or choose the spot on the map.'**
+  String get bizMapCouldNotLocate;
+
+  /// Map location picker: the map did not load (network or Google Maps key problem)
+  ///
+  /// In en, this message translates to:
+  /// **'The map could not be loaded. Check your connection and try again. You can search for the place meanwhile.'**
+  String get bizMapLoadFailed;
+
+  /// Map location picker: confirm pressed or disabled without a chosen spot
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a spot on the map first'**
+  String get bizMapChooseSpotFirst;
+
+  /// Map location picker: heading of the selected address card
+  ///
+  /// In en, this message translates to:
+  /// **'Selected location'**
+  String get bizMapSelectedSpot;
+
+  /// Contact OffrO sheet: title
+  ///
+  /// In en, this message translates to:
+  /// **'Contact OffrO'**
+  String get contactOffroTitle;
+
+  /// Contact OffrO sheet: WhatsApp the associate assigned to the customer's city
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with OffrO Associates'**
+  String get contactOffroAssociate;
+
+  /// Contact OffrO sheet: WhatsApp the central customer support
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Customer Support'**
+  String get contactOffroSupport;
+
+  /// Login screen: accessibility label of the website icon
+  ///
+  /// In en, this message translates to:
+  /// **'OffrO website'**
+  String get loginSocialWebsite;
 }
 
 class _AppLocalizationsDelegate

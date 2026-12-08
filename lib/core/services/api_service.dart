@@ -30,10 +30,11 @@ class Api {
     if (token != null) "Authorization": "Bearer $token",
   };
 
-  static Future<Map<String,dynamic>> _post(String path, Map body, {String? token, Duration timeout = const Duration(seconds: 20)}) async {
+  static Future<Map<String,dynamic>> _post(String path, Map body, {String? token, Duration timeout = const Duration(seconds: 20),
+      Map<String,String>? headers}) async {
     http.Response r;
     try {
-      r = await http.post(Uri.parse("$kBaseUrl$path"), headers: _h(token), body: json.encode(body)).timeout(timeout);
+      r = await http.post(Uri.parse("$kBaseUrl$path"), headers: {..._h(token), if (headers != null) ...headers}, body: json.encode(body)).timeout(timeout);
     } catch (e) {
       // Round 9: normalize network/timeout/TLS failures (SocketException,
       // TimeoutException, HandshakeException, certificate errors) into a
@@ -330,6 +331,25 @@ class Api {
     }
   }
 
+  /// Store location picker: place suggestions for [query] (server-side Google Places; the app holds no Places key). Throws on a network /
+  /// server failure so the picker can say so; an empty list means "no places found".
+  static Future<List<Map<String,dynamic>>> placesAutocomplete(String token, String query,
+      {required String session, String? country, double? lat, double? lng}) async {
+    final qs = StringBuffer("q=${Uri.encodeQueryComponent(query)}&session=${Uri.encodeQueryComponent(session)}&lang=${_geoLang()}");
+    if (country != null && country.trim().isNotEmpty) qs.write("&country=${Uri.encodeQueryComponent(country.trim())}");
+    if (lat != null && lng != null) qs.write("&lat=$lat&lng=$lng");
+    final d = await _get("/places/autocomplete?$qs", token: token);
+    final list = (d is Map ? d["predictions"] : null);
+    return list is List ? [for (final e in list) if (e is Map) Map<String,dynamic>.from(e)] : <Map<String,dynamic>>[];
+  }
+
+  /// Store location picker: coordinates + address parts of one suggestion. Throws when the place cannot be read.
+  static Future<Map<String,dynamic>> placeDetails(String token, String placeId, {required String session}) async {
+    final d = await _get("/places/details?place_id=${Uri.encodeQueryComponent(placeId)}&session=${Uri.encodeQueryComponent(session)}&lang=${_geoLang()}", token: token);
+    if (d is! Map) throw Exception("Invalid server response");
+    return Map<String,dynamic>.from(d);
+  }
+
   static Future<Map<String,dynamic>> reverseGeocode(double lat, double lng) async {
     try {
       final r = await http.get(
@@ -383,6 +403,16 @@ class Api {
       _post("/merchant/subscribe", body, token: token);
   static Future<Map<String,dynamic>> verifyPayment(String token, Map body) =>
       _post("/merchant/subscribe/verify", body, token: token);
+  // Razorpay UPI AutoPay (India / INR). Pay Once above is unchanged.
+  static Future<Map<String,dynamic>> autopayEligibility(String token) async {
+    try { return Map<String,dynamic>.from(await _get("/merchant/autopay/eligibility", token: token) as Map); } catch (_) { return {"available": false}; }
+  }
+  static Future<Map<String,dynamic>> autopaySubscribe(String token, Map body) => _post("/merchant/autopay/subscribe", body, token: token);
+  static Future<Map<String,dynamic>> autopayVerify(String token, Map body) => _post("/merchant/autopay/verify", body, token: token);
+  static Future<Map<String,dynamic>> autopayCancel(String token, String storeId) => _post("/merchant/autopay/cancel", {"store_id": storeId}, token: token);
+  static Future<Map<String,dynamic>> autopayStatus(String token, String storeId) async {
+    try { return Map<String,dynamic>.from(await _get("/merchant/autopay/status?store_id=$storeId", token: token) as Map); } catch (_) { return {"autopay": null}; }
+  }
   static Future<Map<String,dynamic>> activateFreeSubscription(String token, Map body) =>
       _post("/merchant/subscribe/free", body, token: token);
   static Future<List> getInvoices(String token) async {
@@ -531,8 +561,35 @@ class Api {
   static Future<String> fetchPolicy(String type) async {
     try { final d = await _get(_docPath("/policy/$type")); return d["content"] ?? ""; } catch (_) { return ""; }
   }
-  static Future<Map<String,dynamic>> getSocialLinks() async {
-    try { return Map<String,dynamic>.from(await _get("/social")); } catch(_){ return {}; }
+  /// The Disclaimer (Administrator > Content & Settings > Disclaimer) in the language the app shows: the published translation, else English.
+  /// "" when no text has been entered yet (the server answers 404), when it is empty, or on any network error: the caller then shows nothing.
+  static Future<String> getDisclaimer() async {
+    try {
+      final d = await _get(_docPath("/legal/disclaimer"));
+      final c = d is Map ? d["content"] : null;
+      return c is String ? c.trim() : "";
+    } catch (_) { return ""; }
+  }
+  /// Path of the social-links request: plain "/social" (exactly what older apps sent) when the country is unknown.
+  static String socialPath([String? country]) => withCountryQuery("/social", country ?? customerCountry);
+  /// The customer's country's social links (instagram / facebook / youtube / tiktok) + the ONE global WhatsApp number. A link the
+  /// admin has not set comes back empty and is simply not shown.
+  static Future<Map<String,dynamic>> getSocialLinks({String? country}) async {
+    try { return Map<String,dynamic>.from(await _get(socialPath(country))); } catch(_){ return {}; }
+  }
+
+  /// Profile > Contact OffrO: the WhatsApp number (digits) of the OffrO Associate assigned to this CITY + COUNTRY, or '' when there is none
+  /// (no country-only match, no global fallback: the server answers {available:false}). Nothing else about the associate is returned.
+  static Future<String> getSupportAssociateWhatsapp({required String city, String? country}) async {
+    final c = city.trim();
+    final iso = (country ?? customerCountry ?? '').trim();
+    if (c.isEmpty || iso.isEmpty) return '';
+    try {
+      final r = Map<String,dynamic>.from(await _get('/support/associate?country=${Uri.encodeQueryComponent(iso)}&city=${Uri.encodeQueryComponent(c)}').timeout(const Duration(seconds: 8)));
+      if (r['available'] != true) return '';
+      final d = (r['whatsapp'] ?? '').toString().replaceAll(RegExp(r'[^0-9]'), '');
+      return (d.length >= 7 && d.length <= 15) ? d : '';
+    } catch (_) { return ''; }
   }
 
   static Future<Map<String,dynamic>> requestDeleteAccount(String token, String reason, {String feedback = ""}) async {
@@ -662,6 +719,14 @@ class Api {
     customerCountry = countryIsoForPhone(phone);
     // The same country drives the language policy (Customer, Merchant and Influencer share this phone), see language_policy.dart.
     ActiveCountry.instance.setAccount(customerCountry);
+  }
+  /// A GUEST has no account phone, so the country of the place the guest is in (detected on Continue as Guest, or of the city picked)
+  /// plays the account's role for the marketplace: stores, products, cities and the rest are requested for that country. Only a
+  /// supported country is accepted; anything else leaves the guest without a country (the long-standing unfiltered behaviour).
+  /// A signed-in account's country is never touched here - it is set from the phone by [setCustomerCountryFromPhone].
+  static void setGuestCountry(String? iso) {
+    final c = phoneCountryByIso(iso);
+    if (c != null) customerCountry = c.iso;
   }
   /// Path of the default-images request for [country]: plain "/default-images" when the country is unknown.
   static String defaultImagesPath([String? country]) {

@@ -2185,9 +2185,6 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   String get bizDeviceLocationIsTurnedOff => _overrides['bizDeviceLocationIsTurnedOff'] ?? super.bizDeviceLocationIsTurnedOff;
 
   @override
-  String get bizUnableToIdentifyTheExact => _overrides['bizUnableToIdentifyTheExact'] ?? super.bizUnableToIdentifyTheExact;
-
-  @override
   String get bizCity => _overrides['bizCity'] ?? super.bizCity;
 
   @override
@@ -2249,15 +2246,6 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
 
   @override
   String get bizUseCurrentLocation => _overrides['bizUseCurrentLocation'] ?? super.bizUseCurrentLocation;
-
-  @override
-  String get bizOrPasteGoogleMapsLink => _overrides['bizOrPasteGoogleMapsLink'] ?? super.bizOrPasteGoogleMapsLink;
-
-  @override
-  String get bizPasteGoogleMapsLinkHere => _overrides['bizPasteGoogleMapsLinkHere'] ?? super.bizPasteGoogleMapsLinkHere;
-
-  @override
-  String get bizResolveLocation => _overrides['bizResolveLocation'] ?? super.bizResolveLocation;
 
   @override
   String get bizLatitude => _overrides['bizLatitude'] ?? super.bizLatitude;
@@ -3917,5 +3905,80 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
     final t = _overrides['notifDiagSecondsAgo'];
     return t == null ? super.notifDiagSecondsAgo(n) : fillRemoteTemplate(t, <String, String>{'n': n});
   }
+
+  @override
+  String get disclaimerLabel => _overrides['disclaimerLabel'] ?? super.disclaimerLabel;
+
+  @override
+  String get disclaimerReadMore => _overrides['disclaimerReadMore'] ?? super.disclaimerReadMore;
+
+  @override
+  String get disclaimerOkay => _overrides['disclaimerOkay'] ?? super.disclaimerOkay;
+
+  @override
+  String get bizPickOnMap => _overrides['bizPickOnMap'] ?? super.bizPickOnMap;
+
+  @override
+  String get bizPickLocationTitle => _overrides['bizPickLocationTitle'] ?? super.bizPickLocationTitle;
+
+  @override
+  String get bizMapSearchHint => _overrides['bizMapSearchHint'] ?? super.bizMapSearchHint;
+
+  @override
+  String get bizMapMoveMarkerHint => _overrides['bizMapMoveMarkerHint'] ?? super.bizMapMoveMarkerHint;
+
+  @override
+  String get bizMapConfirmLocation => _overrides['bizMapConfirmLocation'] ?? super.bizMapConfirmLocation;
+
+  @override
+  String get bizMapMyLocation => _overrides['bizMapMyLocation'] ?? super.bizMapMyLocation;
+
+  @override
+  String get bizMapFindingAddress => _overrides['bizMapFindingAddress'] ?? super.bizMapFindingAddress;
+
+  @override
+  String get bizMapNoResults => _overrides['bizMapNoResults'] ?? super.bizMapNoResults;
+
+  @override
+  String get bizMapSearchFailed => _overrides['bizMapSearchFailed'] ?? super.bizMapSearchFailed;
+
+  @override
+  String get bizMapAddressUnavailable => _overrides['bizMapAddressUnavailable'] ?? super.bizMapAddressUnavailable;
+
+  @override
+  String get bizMapPermissionDenied => _overrides['bizMapPermissionDenied'] ?? super.bizMapPermissionDenied;
+
+  @override
+  String get bizMapPermissionDeniedForever => _overrides['bizMapPermissionDeniedForever'] ?? super.bizMapPermissionDeniedForever;
+
+  @override
+  String get bizMapOpenSettings => _overrides['bizMapOpenSettings'] ?? super.bizMapOpenSettings;
+
+  @override
+  String get bizMapServiceOff => _overrides['bizMapServiceOff'] ?? super.bizMapServiceOff;
+
+  @override
+  String get bizMapCouldNotLocate => _overrides['bizMapCouldNotLocate'] ?? super.bizMapCouldNotLocate;
+
+  @override
+  String get bizMapLoadFailed => _overrides['bizMapLoadFailed'] ?? super.bizMapLoadFailed;
+
+  @override
+  String get bizMapChooseSpotFirst => _overrides['bizMapChooseSpotFirst'] ?? super.bizMapChooseSpotFirst;
+
+  @override
+  String get bizMapSelectedSpot => _overrides['bizMapSelectedSpot'] ?? super.bizMapSelectedSpot;
+
+  @override
+  String get contactOffroTitle => _overrides['contactOffroTitle'] ?? super.contactOffroTitle;
+
+  @override
+  String get contactOffroAssociate => _overrides['contactOffroAssociate'] ?? super.contactOffroAssociate;
+
+  @override
+  String get contactOffroSupport => _overrides['contactOffroSupport'] ?? super.contactOffroSupport;
+
+  @override
+  String get loginSocialWebsite => _overrides['loginSocialWebsite'] ?? super.loginSocialWebsite;
 
 }

@@ -61,3 +61,6 @@ firebase-debug.*.log
 
 # Dart
 .dart_tool/
+
+# Google Maps keys (never commit)
+ios/Flutter/Secrets.xcconfig

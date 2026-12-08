@@ -1244,6 +1244,22 @@ class _ModeTile extends StatelessWidget {
 // LOGIN SCREEN — REDESIGNED
 // Single phone input → OTP → Continue As
 // ══════════════════════════════════════════════════════════════════════════════
+/// The customer's country website (admin: Social Media > Website). Only a real web address is opened: http(s) with a host, or a
+/// domain-like value (https:// is added). Anything else (empty, a bare word, spaces, another scheme) gives '' = no icon, never a
+/// blank page or an invalid URL.
+String offroWebsiteUrl(String raw) {
+  final v = raw.trim();
+  if (v.isEmpty || RegExp(r'\s').hasMatch(v)) return '';
+  final lower = v.toLowerCase();
+  final candidate = (lower.startsWith('http://') || lower.startsWith('https://'))
+      ? v
+      : (v.contains('.') && !v.contains(':') ? 'https://$v' : '');
+  if (candidate.isEmpty) return '';
+  final u = Uri.tryParse(candidate);
+  return (u != null && u.hasAuthority && u.host.contains('.')) ? candidate : '';
+}
+
+
 class LoginScreen extends StatefulWidget {
   final Future<void> Function(String token, String name, String phone, String userId, String role, String city)? onSuccess;
   final void Function()? onGuest;
@@ -1314,10 +1330,21 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _slideCtrl.forward();
     _fadeCtrl.forward();
-    _socialFuture = (LoginScreen.debugSocialLoader ?? Api.getSocialLinks)();
+    _socialFuture = _loadSocial();
     // the icons arrive after the first frame: re-check the fit once they are there
     _socialFuture.then((_) { if (mounted) setState(() {}); }, onError: (_) {});
     _suggestCountry();
+  }
+
+  /// The social links of the country selected on this screen (nobody is signed in yet); the debug loader is used by tests.
+  Future<Map<String, dynamic>> _loadSocial() =>
+      LoginScreen.debugSocialLoader != null ? LoginScreen.debugSocialLoader!() : Api.getSocialLinks(country: _country.iso);
+
+  /// Another country was selected: show ITS links (a slower answer for the previous country is ignored by the FutureBuilder).
+  void _reloadSocial() {
+    final f = _loadSocial();
+    setState(() => _socialFuture = f);
+    f.then((_) { if (mounted) setState(() {}); }, onError: (_) {});
   }
 
   /// Pre-selects a country from the SIM / network / device locale (no permission, nothing sent anywhere).
@@ -1330,7 +1357,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     ActiveCountry.instance.setSelected(_country.iso);
     final s = await detectInitialCountry();
     if (!mounted || _countryChosenByUser) return;
-    if (s.country != _country) setState(() => _country = s.country);
+    if (s.country != _country) { setState(() => _country = s.country); _reloadSocial(); }
     ActiveCountry.instance.setSelected(_country.iso);
   }
 
@@ -1345,6 +1372,7 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     });
     // A language the new country may not use (e.g. Arabic after switching to India) is replaced by English straight away.
     ActiveCountry.instance.setSelected(c.iso);
+    _reloadSocial();
   }
 
   @override void dispose() {
@@ -1450,6 +1478,9 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     final token = accountData['token']?.toString() ?? '';
     final name  = accountData['name']?.toString()  ?? '';
     if (token.isEmpty) throw Exception(context.l10n.authLoginFailed);
+    // A LoginScreen without onSuccess cannot open the chosen role. Fail BEFORE saving anything: saving the role and then doing
+    // nothing left the Continue button dead and made the next app start open in that role.
+    if (widget.onSuccess == null) throw Exception(context.l10n.authLoginFailed);
 
     final roles      = (accountData['roles'] as List?)?.map((r) => r.toString()).toList() ?? [role];
     final isMerchant = roles.contains('merchant');
@@ -1473,9 +1504,8 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
     // Do NOT popUntil here — the destination screen (goMerchantViaUnified /
     // goHome) already calls pushAndRemoveUntil((r) => false) which clears the
     // entire stack including OtpScreen and ContinueAsScreen.
-    if (mounted && widget.onSuccess != null) {
-      await widget.onSuccess!(token, name, phone, userId, role, city);
-    }
+    // Not gated on `mounted`: the callback navigates through the global navigator key, and this screen may already be gone.
+    await widget.onSuccess!(token, name, phone, userId, role, city);
   }
 
   @override
@@ -1824,25 +1854,30 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
       future: _socialFuture,
       builder: (ctx, snap) {
         final links = snap.data ?? {};
-        final wa    = (links['whatsapp']  ?? '') as String;
+        final web   = (links['website']   ?? '') as String;
         final insta = (links['instagram'] ?? '') as String;
         final fb    = (links['facebook']  ?? '') as String;
         final yt    = (links['youtube']   ?? '') as String;
+        final tt    = (links['tiktok']    ?? '') as String;
 
-        // WhatsApp: admin stores a phone number, so always wrap with wa.me
-        final waUrl  = wa.isNotEmpty ? 'https://wa.me/' + wa.replaceAll(RegExp(r'[^0-9]'), '') : '';
+        // Website: the customer's country website, validated (see websiteUrl).
+        final webUrl = offroWebsiteUrl(web);
         // The other three: admin stores full URLs — use as-is, but handle
         // legacy handle-only values gracefully.
         final instaUrl = _normaliseSocialUrl(insta, 'https://instagram.com/');
         final fbUrl    = _normaliseSocialUrl(fb,    'https://facebook.com/');
         final ytUrl    = _normaliseSocialUrl(yt,    'https://youtube.com/@');
+        final ttUrl    = _normaliseSocialUrl(tt,    'https://tiktok.com/@');
 
         // Wrap (centred, same 12dp icon gap) instead of a Row: identical on normal widths, never overflows on a narrow one.
         return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 8, children: [
-          _socialIcon(waUrl,     const Color(0xFF25D366), Icons.chat_rounded,         'WhatsApp',  active: waUrl.isNotEmpty),
+          if (webUrl.isNotEmpty)
+            Semantics(label: context.l10n.loginSocialWebsite, button: true,
+              child: _socialIcon(webUrl, OffroColors.primary, Icons.language_rounded, 'Website', active: true)),
           _socialIcon(instaUrl,   const Color(0xFFE1306C), Icons.camera_alt_rounded,  'Instagram', active: instaUrl.isNotEmpty),
           _socialIcon(fbUrl,      const Color(0xFF1877F2), Icons.facebook_rounded,    'Facebook',  active: fbUrl.isNotEmpty),
           _socialIcon(ytUrl,      const Color(0xFFFF0000), Icons.play_circle_fill_rounded, 'YouTube', active: ytUrl.isNotEmpty),
+          _socialIcon(ttUrl,      const Color(0xFF111111), Icons.music_note_rounded,  'TikTok',    active: ttUrl.isNotEmpty),
         ]));
       },
     );

@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// Optional, git-ignored: defines GOOGLE_MAPS_IOS_API_KEY (see docs/GOOGLE_MAPS_SETUP.md). Missing file = empty key.
+#include? "Secrets.xcconfig"

@@ -28,10 +28,14 @@ import 'core/utils/geo.dart';
 import 'core/utils/navigation.dart';
 import 'core/utils/store_hours.dart';
 import 'core/widgets/shimmer_box.dart';
+import 'core/widgets/disclaimer_note.dart';
+import 'core/widgets/contact_offro_sheet.dart';
 import 'core/widgets/base64_image.dart';
 import 'core/design/design.dart';
 import 'screens/legal/privacy_policy_page.dart';
-import 'core/phone/phone_country.dart' show countryIsoForPhone;
+import 'core/phone/phone_country.dart' show CountrySource, PhoneCountry, countryIsoForPhone, phoneCountryByIso;
+import 'core/phone/device_country.dart' show detectInitialCountry;
+import 'core/phone/country_picker_sheet.dart' show CountryPickerSheet;
 import 'core/services/api_service.dart';
 import 'core/services/error_mapper.dart';
 import 'core/services/fav_state.dart';
@@ -187,6 +191,10 @@ Future<void> main() async {
   // Country-specific default images: the customer's country comes from the stored account phone (read before the request starts).
   try {
     Api.setCustomerCountryFromPhone((await Prefs.get())['phone']);
+    // A guest session restored on this device keeps the country of the location it chose / was detected in.
+    if (Api.customerCountry == null && await Prefs.isGuest()) {
+      Api.setGuestCountry((await LocationStore.load(LocationMode.customer))?.country);
+    }
   } catch (_) {}
   // Start /default-images NOW (Home reuses it) and load last session's copy for an instant hero.
   Api.prefetchDefaultImages();
@@ -455,6 +463,10 @@ class MyApp extends StatelessWidget {
     required String phone,
     required String userId,
     String legacyCity = '',
+    // true only for a tap on "Continue as Guest": the device location is requested again even when an older location is saved,
+    // so a valid new detection always wins over a stale saved country (a previous session / account). A guest session restored at
+    // app start (false) does not prompt again.
+    bool freshGuest = false,
   }) async {
     // A location PICKED under another country's account (previous login on this device) is not carried over to this account.
     OffroLocation? saved = await LocationStore.loadForAccount(countryIsoForPhone(phone), LocationMode.customer);
@@ -468,7 +480,25 @@ class MyApp extends StatelessWidget {
       );
       await LocationStore.save(LocationMode.customer, saved);
     }
+    final hasSaved = saved != null && saved.hasCity;
+    // Continue as Guest: ask for the device location here. When it is granted the country and the city are detected and used to open
+    // the marketplace (replacing any saved / previous country); denied / switched off / not detectable falls through below.
+    if (token.isEmpty && (freshGuest || !hasSaved)) {
+      final det = await _detectGuestLocation();
+      if (det != null) {
+        Api.setGuestCountry(det.country);
+        Api.clearCache();
+        await LocationStore.save(LocationMode.customer, det);
+        _pushLoader(token: token, name: name, phone: phone, userId: userId, city: det.city);
+        return;
+      }
+    }
     if (saved != null && saved.hasCity) {
+      if (token.isEmpty) {
+        Api.setGuestCountry(saved.country);
+        // An older saved guest location without a country: identify it now. No country = no marketplace: back to login.
+        if (!await _ensureGuestCountry()) { goLogin(); return; }
+      }
       _pushLoader(
           token: token,
           name: name,
@@ -478,8 +508,16 @@ class MyApp extends StatelessWidget {
       return;
     }
 
+    if (token.isEmpty) {
+      // GPS not granted / not available: the device (SIM, network, locale) country; when even that is unknown the guest picks a
+      // country. Either way the Location screen below lists only that country's cities.
+      if (!await _ensureGuestCountry()) { goLogin(); return; } // no valid country: never continue to the Location screen / marketplace
+      Api.clearCache();
+    }
+
     // No saved location → the customer must choose one before Home.
     Future<void> onPicked(OffroLocation loc) async {
+      if (token.isEmpty) Api.setGuestCountry(loc.country);
       await LocationStore.save(LocationMode.customer, loc);
       if (token.isNotEmpty)
         unawaited(Api.updateCity(token, loc.city, state: loc.state));
@@ -498,6 +536,65 @@ class MyApp extends StatelessWidget {
             mode: LocationMode.customer, mandatory: true, onSelected: onPicked);
     navigatorKey.currentState
         ?.pushAndRemoveUntil(appRoute(first), (r) => false);
+  }
+
+  /// Guest only: asks for the location permission (the system dialog), reads the position and reverse-geocodes it. Returns the
+  /// detected place (city + a SUPPORTED country) or null when the permission is not granted, location is off, no fix / city could
+  /// be determined, or the country is not one OffrO serves - the caller then keeps the manual selection flow. Never throws.
+  static Future<OffroLocation?> _detectGuestLocation() async {
+    try {
+      if (await LocationService.requestPermission() != LocationAccess.ready) return null;
+      final fix = await LocationService.acquireFix();
+      if (fix == null) return null;
+      final supported = await LocationService.fetchSupportedCities();
+      final loc = await LocationService.resolveFix(fix, supported);
+      if (loc == null || !loc.hasCity || phoneCountryByIso(loc.country) == null) return null;
+      return loc;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Guest without a country: the device country (SIM, network, locale region - the mechanism the login screen uses). When the
+  /// device gives none of them (only the India last resort is left) the guest is asked to pick a country first. Afterwards
+  /// [Api.customerCountry] is always set, so cities of several countries are never listed together.
+  /// Returns true only when a valid country is set; false (never a silent pass) when the picker could not be shown, so the caller
+  /// stops the guest from continuing.
+  static Future<bool> _ensureGuestCountry() async {
+    if (Api.customerCountry != null) return true;
+    try {
+      final s = await detectInitialCountry();
+      if (s.source != CountrySource.defaultIndia) {
+        Api.setGuestCountry(s.country.iso);
+        ActiveCountry.instance.setSelected(Api.customerCountry);
+        return Api.customerCountry != null;
+      }
+    } catch (_) {}
+    var unavailable = 0;
+    while (Api.customerCountry == null) {
+      var ctx = navigatorKey.currentContext;
+      // The navigator may not be ready for a moment (e.g. right after a route change): wait briefly and retry, then give up safely.
+      for (var i = 0; (ctx == null || !ctx.mounted) && i < 10; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        ctx = navigatorKey.currentContext;
+      }
+      if (ctx == null || !ctx.mounted) {
+        if (++unavailable >= 2) return false;
+        continue;
+      }
+      final c = await showModalBottomSheet<PhoneCountry>(
+        context: ctx,
+        isDismissible: false,
+        enableDrag: false,
+        isScrollControlled: true,
+        builder: (_) => const CountryPickerSheet(),
+      );
+      if (c != null) {
+        Api.setGuestCountry(c.iso);
+        ActiveCountry.instance.setSelected(Api.customerCountry);
+      }
+    }
+    return true;
   }
 
   /// Fetches stores for [city] (pure loader — no location logic) then opens Home.
@@ -557,8 +654,9 @@ class MyApp extends StatelessWidget {
     navigatorKey.currentState?.pushAndRemoveUntil(
       appRoute(LoginScreen(onGuest: () {
         Prefs.saveGuest(true);
+        Api.customerCountry = null; // a previous account's country never carries over to a guest
         Api.clearCache();
-        unawaited(_enterHome(token: '', name: 'Guest', phone: '', userId: ''));
+        unawaited(_enterHome(token: '', name: 'Guest', phone: '', userId: '', freshGuest: true));
       }, onSuccess: (tok, nm, ph, uid, role, city) async {
         if (role == 'merchant') {
           // Merchant role selected → straight to the merchant loader. The
@@ -2215,6 +2313,8 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _applyLocation(OffroLocation loc) async {
     final oldCity = city;
     final cityChanged = !loc.sameCity(oldCity);
+    // A guest's marketplace follows the country of the place chosen (an account's country never changes here).
+    if (widget.isGuest) Api.setGuestCountry(loc.country);
     await LocationStore.save(LocationMode.customer, loc);
     if (!mounted) return;
     final gps =
@@ -3110,18 +3210,8 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             icon: OffroIcons.message,
             label: context.l10n.profileContact,
             note: context.l10n.profileContactNote,
-            onTap: () async {
-              final s = await Api.getSocialLinks();
-              final rawWa = s["whatsapp"] ?? "";
-              if (rawWa.isNotEmpty) {
-                final digits = rawWa.replaceAll(RegExp(r'[^0-9]'), '');
-                final waNum = digits.length >= 10
-                    ? (digits.length == 10 ? "91$digits" : digits)
-                    : digits;
-                await launchUrl(Uri.parse("https://wa.me/$waNum"),
-                    mode: LaunchMode.externalApplication);
-              }
-            }),
+            // Shared with the Merchant profile: the associate lookup completes first, then both options show together.
+            onTap: () => openContactOffro(context)),
       ],
       legal: [
         ProfileEntry(
@@ -8521,19 +8611,36 @@ class _BrowseAllCategoriesScreenState
               eyebrow: context.l10n.homeCategoriesEyebrow,
               title: context.l10n.catAllCategories,
               showBack: true,
+              inlineTitle: true,
+              padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 10, OffroSpacing.gutter, 0),
               onBack: () => Navigator.maybePop(context),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Expanded(
               child: _loading
                   ? const Center(
                       child:
                           CircularProgressIndicator(color: OffroColors.primary))
                   : _cats.isEmpty
-                      ? Center(
-                          child: Text(context.l10n.catNoCategories,
-                              style: OffroText.body
-                                  .copyWith(color: OffroColors.secondarySolid)))
+                      // Empty message + the disclaimer together in the visible area (scrolls only when the screen is tiny).
+                      ? LayoutBuilder(
+                          builder: (ctx, c) => SingleChildScrollView(
+                                child: ConstrainedBox(
+                                  constraints:
+                                      BoxConstraints(minHeight: c.maxHeight),
+                                  child: Center(
+                                      child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                        Text(context.l10n.catNoCategories,
+                                            style: OffroText.body.copyWith(
+                                                color:
+                                                    OffroColors.secondarySolid)),
+                                        const SizedBox(height: 20),
+                                        const DisclaimerNote(),
+                                      ])),
+                                ),
+                              ))
                       : GridView.builder(
                           padding: const EdgeInsets.fromLTRB(
                               OffroSpacing.gutter, 4, OffroSpacing.gutter, 32),
@@ -10450,6 +10557,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   ]),
             ),
           ),
+          // Disclaimer, at the very bottom (managed in Administrator > Content & Settings > Disclaimer)
+          const DisclaimerNote(),
         ]),
       ),
     ));
@@ -10581,9 +10690,11 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
               eyebrow: context.l10n.homeProductsEyebrow,
               title: context.l10n.prodAllProducts,
               showBack: true,
+              inlineTitle: true,
+              padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 10, OffroSpacing.gutter, 0),
               onBack: () => Navigator.maybePop(context),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             const _VapSearchBar(),
           ]),
         )),
@@ -10630,22 +10741,8 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
                   child: CircularProgressIndicator(
                       color: kPrimary, strokeWidth: 2)))
         else if (_filtered.isEmpty)
-          SliverFillRemaining(
-              child: Center(
-                  child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                Container(
-                    width: 80,
-                    height: 80,
-                    decoration: const BoxDecoration(
-                        color: OffroColors.beige, shape: BoxShape.circle),
-                    child: const Icon(Icons.storefront_outlined,
-                        color: OffroColors.secondarySolid, size: 40)),
-                const SizedBox(height: 16),
-                Text(context.l10n.prodNoProducts,
-                    style: OffroText.cardTitle.copyWith(fontSize: 16)),
-              ])))
+          // The empty state fills the area above the disclaimer (see the footer sliver below).
+          const SliverToBoxAdapter(child: SizedBox.shrink())
         else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(14, 4, 14, 80),
@@ -10665,6 +10762,36 @@ class _ProductViewAllPageState extends State<ProductViewAllPage> {
                 childCount: _filtered.length,
               ),
             ),
+          ),
+        // Footer: the Disclaimer (managed in Administrator > Content & Settings > Disclaimer; nothing is shown when it has no text) is
+        // ALWAYS at the bottom of the screen. This sliver takes whatever height is left under the products (or under the empty
+        // state), so on a tall screen the disclaimer sits at the bottom edge and on a short one it simply follows the content;
+        // hasScrollBody:false means it never covers content and the page still scrolls when the products are longer than the screen.
+        if (!(_fetching && _all.isEmpty))
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Column(children: [
+              Expanded(
+                child: _filtered.isEmpty
+                    ? Center(
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Container(
+                            width: 80,
+                            height: 80,
+                            decoration: const BoxDecoration(
+                                color: OffroColors.beige, shape: BoxShape.circle),
+                            child: const Icon(Icons.storefront_outlined,
+                                color: OffroColors.secondarySolid, size: 40)),
+                        const SizedBox(height: 16),
+                        Text(context.l10n.prodNoProducts,
+                            style: OffroText.cardTitle.copyWith(fontSize: 16)),
+                      ]))
+                    : const SizedBox.shrink(),
+              ),
+              const Padding(
+                  padding: EdgeInsets.only(top: 8, bottom: 12),
+                  child: DisclaimerNote()),
+            ]),
           ),
       ]),
     ));

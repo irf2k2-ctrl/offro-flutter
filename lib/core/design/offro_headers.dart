@@ -79,6 +79,9 @@ class OffroScreenHeader extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? trailing;
   final EdgeInsetsGeometry padding;
+  /// Compact layout for list screens: the eyebrow + title sit BESIDE the back button (same fonts, sizes and colours) instead of
+  /// under it, which saves a full row of vertical space. Default false: every existing screen is unchanged.
+  final bool inlineTitle;
 
   const OffroScreenHeader({
     super.key,
@@ -89,10 +92,39 @@ class OffroScreenHeader extends StatelessWidget {
     this.onBack,
     this.trailing,
     this.padding = const EdgeInsets.fromLTRB(OffroSpacing.gutter, 20, OffroSpacing.gutter, 0),
+    this.inlineTitle = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (inlineTitle && showBack) {
+      return Padding(
+        padding: padding,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            OffroBackButton(onPressed: onBack),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (eyebrow != null) Text(eyebrow!.toUpperCase(), style: OffroText.eyebrow.copyWith(letterSpacing: 2)),
+                  if (eyebrow != null) const SizedBox(height: 2),
+                  Text(title, style: OffroText.headline),
+                  if (description != null) ...[
+                    const SizedBox(height: 4),
+                    Text(description!, style: OffroText.body),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null) trailing!,
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: padding,
       child: Column(

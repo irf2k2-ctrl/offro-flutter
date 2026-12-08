@@ -2178,10 +2178,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Device location is turned off. Turn it on and try again.';
 
   @override
-  String get bizUnableToIdentifyTheExact =>
-      'Unable to identify the exact location from this Google Maps link. Please open Google Maps, drop a pin on the exact location, tap Share → Copy link, and try again.';
-
-  @override
   String get bizCity => 'City';
 
   @override
@@ -2204,7 +2200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizPleaseSetTheStoreLocation =>
-      'Please set the store location using \"Use current location\" or a Google Maps link';
+      'Please set the store location using \"Use current location\" or \"Pick on map\"';
 
   @override
   String get bizMobileNumberIsRequired => 'Mobile number is required';
@@ -2241,19 +2237,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizStoreLocation => 'Store location';
 
   @override
-  String get bizUseGPSOrPasteA => 'Use GPS or paste a Maps link.';
+  String get bizUseGPSOrPasteA => 'Use GPS or pick the location on the map.';
 
   @override
   String get bizUseCurrentLocation => 'Use current location';
-
-  @override
-  String get bizOrPasteGoogleMapsLink => 'or paste Google Maps link';
-
-  @override
-  String get bizPasteGoogleMapsLinkHere => 'Paste Google Maps link here';
-
-  @override
-  String get bizResolveLocation => 'Resolve Location';
 
   @override
   String get bizLatitude => 'Latitude';
@@ -2263,7 +2250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizAutoFilledByGPSOr =>
-      'Auto-filled by GPS or Google Maps — you can edit any value. Edited values are saved as entered.';
+      'Auto-filled by GPS or Pick on map — you can edit any value. Edited values are saved as entered.';
 
   @override
   String get bizPhone => 'Phone';
@@ -3313,11 +3300,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizSetStoreLocationFirst =>
-      'Please set the store\'s location using \"Use Current Location\" or a Google Maps link before creating the store.';
+      'Please set the store\'s location using \"Use Current Location\" or \"Pick on map\" before creating the store.';
 
   @override
   String get bizStoreLocationIncomplete =>
-      'The store location looks incomplete. Use \"Use Current Location\" or a Google Maps link to set a valid location.';
+      'The store location looks incomplete. Use \"Use Current Location\" or \"Pick on map\" to set a valid location.';
 
   @override
   String bizPaymentCancelledOrFailed(String error) {
@@ -3919,4 +3906,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifDiagSecondsAgo(String n) {
     return '${n}s ago';
   }
+
+  @override
+  String get disclaimerLabel => 'Disclaimer:';
+
+  @override
+  String get disclaimerReadMore => 'Read more';
+
+  @override
+  String get disclaimerOkay => 'Okay';
+
+  @override
+  String get bizPickOnMap => 'Pick on map';
+
+  @override
+  String get bizPickLocationTitle => 'Store location';
+
+  @override
+  String get bizMapSearchHint => 'Search your store or address';
+
+  @override
+  String get bizMapMoveMarkerHint =>
+      'Tap the map or drag the pin to the exact spot';
+
+  @override
+  String get bizMapConfirmLocation => 'Confirm location';
+
+  @override
+  String get bizMapMyLocation => 'My location';
+
+  @override
+  String get bizMapFindingAddress => 'Finding address...';
+
+  @override
+  String get bizMapNoResults => 'No places found';
+
+  @override
+  String get bizMapSearchFailed =>
+      'Search is unavailable right now. Check your connection, or tap the map to choose the spot.';
+
+  @override
+  String get bizMapAddressUnavailable =>
+      'Could not read the address of this spot. You can still confirm it and fill in the city and state yourself.';
+
+  @override
+  String get bizMapPermissionDenied =>
+      'Location permission is off. You can still search or tap the map to choose the spot.';
+
+  @override
+  String get bizMapPermissionDeniedForever =>
+      'Location permission is blocked. Allow it in your phone settings, or choose the spot on the map.';
+
+  @override
+  String get bizMapOpenSettings => 'Open settings';
+
+  @override
+  String get bizMapServiceOff =>
+      'Device location is turned off. You can still search or tap the map to choose the spot.';
+
+  @override
+  String get bizMapCouldNotLocate =>
+      'Could not get your location. Try again, or choose the spot on the map.';
+
+  @override
+  String get bizMapLoadFailed =>
+      'The map could not be loaded. Check your connection and try again. You can search for the place meanwhile.';
+
+  @override
+  String get bizMapChooseSpotFirst => 'Choose a spot on the map first';
+
+  @override
+  String get bizMapSelectedSpot => 'Selected location';
+
+  @override
+  String get contactOffroTitle => 'Contact OffrO';
+
+  @override
+  String get contactOffroAssociate => 'Chat with OffrO Associates';
+
+  @override
+  String get contactOffroSupport => 'Chat with Customer Support';
+
+  @override
+  String get loginSocialWebsite => 'OffrO website';
 }

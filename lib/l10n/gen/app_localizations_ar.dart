@@ -2171,10 +2171,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'خدمة الموقع في الجهاز متوقفة. شغّلها وحاول مرة أخرى.';
 
   @override
-  String get bizUnableToIdentifyTheExact =>
-      'تعذر تحديد الموقع الدقيق من رابط خرائط Google هذا. يرجى فتح خرائط Google، وتحديد الموقع الدقيق بدبوس، ثم اضغط مشاركة ← نسخ الرابط، وحاول مرة أخرى.';
-
-  @override
   String get bizCity => 'المدينة';
 
   @override
@@ -2198,7 +2194,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bizPleaseSetTheStoreLocation =>
-      'يرجى تحديد موقع المتجر باستخدام \"استخدام الموقع الحالي\" أو رابط خرائط Google';
+      'يرجى تحديد موقع المتجر باستخدام \"استخدام الموقع الحالي\" أو \"اختر على الخريطة\"';
 
   @override
   String get bizMobileNumberIsRequired => 'رقم الجوال مطلوب';
@@ -2234,19 +2230,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bizStoreLocation => 'موقع المتجر';
 
   @override
-  String get bizUseGPSOrPasteA => 'استخدم GPS أو الصق رابط الخرائط.';
+  String get bizUseGPSOrPasteA => 'استخدم GPS أو حدّد الموقع على الخريطة.';
 
   @override
   String get bizUseCurrentLocation => 'استخدام الموقع الحالي';
-
-  @override
-  String get bizOrPasteGoogleMapsLink => 'أو الصق رابط خرائط Google';
-
-  @override
-  String get bizPasteGoogleMapsLinkHere => 'الصق رابط خرائط Google هنا';
-
-  @override
-  String get bizResolveLocation => 'تحديد الموقع';
 
   @override
   String get bizLatitude => 'خط العرض';
@@ -2256,7 +2243,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bizAutoFilledByGPSOr =>
-      'تمت التعبئة تلقائيًا بواسطة GPS أو خرائط Google — يمكنك تعديل أي قيمة. تُحفظ القيم المعدّلة كما أدخلتها.';
+      'تمت التعبئة تلقائيًا بواسطة GPS أو الاختيار على الخريطة — يمكنك تعديل أي قيمة. تُحفظ القيم المعدّلة كما أدخلتها.';
 
   @override
   String get bizPhone => 'الهاتف';
@@ -3295,11 +3282,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bizSetStoreLocationFirst =>
-      'يرجى تحديد موقع المتجر باستخدام \"استخدام الموقع الحالي\" أو رابط خرائط Google قبل إنشاء المتجر.';
+      'يرجى تحديد موقع المتجر باستخدام \"استخدام الموقع الحالي\" أو \"اختر على الخريطة\" قبل إنشاء المتجر.';
 
   @override
   String get bizStoreLocationIncomplete =>
-      'يبدو موقع المتجر غير مكتمل. استخدم \"استخدام الموقع الحالي\" أو رابط خرائط Google لتحديد موقع صحيح.';
+      'يبدو موقع المتجر غير مكتمل. استخدم \"استخدام الموقع الحالي\" أو \"اختر على الخريطة\" لتحديد موقع صحيح.';
 
   @override
   String bizPaymentCancelledOrFailed(String error) {
@@ -3900,4 +3887,87 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifDiagSecondsAgo(String n) {
     return 'منذ $n ث';
   }
+
+  @override
+  String get disclaimerLabel => 'إخلاء المسؤولية:';
+
+  @override
+  String get disclaimerReadMore => 'اقرأ المزيد';
+
+  @override
+  String get disclaimerOkay => 'حسنًا';
+
+  @override
+  String get bizPickOnMap => 'اختر على الخريطة';
+
+  @override
+  String get bizPickLocationTitle => 'موقع المتجر';
+
+  @override
+  String get bizMapSearchHint => 'ابحث عن متجرك أو عنوانك';
+
+  @override
+  String get bizMapMoveMarkerHint =>
+      'اضغط على الخريطة أو اسحب الدبوس إلى الموقع الدقيق';
+
+  @override
+  String get bizMapConfirmLocation => 'تأكيد الموقع';
+
+  @override
+  String get bizMapMyLocation => 'موقعي';
+
+  @override
+  String get bizMapFindingAddress => 'جارٍ تحديد العنوان...';
+
+  @override
+  String get bizMapNoResults => 'لا توجد أماكن مطابقة';
+
+  @override
+  String get bizMapSearchFailed =>
+      'البحث غير متاح حاليًا. تحقق من اتصالك أو اضغط على الخريطة لاختيار الموقع.';
+
+  @override
+  String get bizMapAddressUnavailable =>
+      'تعذّر قراءة عنوان هذا الموقع. يمكنك تأكيده وإدخال المدينة والولاية بنفسك.';
+
+  @override
+  String get bizMapPermissionDenied =>
+      'إذن الموقع غير مفعّل. يمكنك البحث أو الضغط على الخريطة لاختيار الموقع.';
+
+  @override
+  String get bizMapPermissionDeniedForever =>
+      'إذن الموقع محظور. اسمح به من إعدادات الهاتف أو اختر الموقع على الخريطة.';
+
+  @override
+  String get bizMapOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get bizMapServiceOff =>
+      'خدمة الموقع في الجهاز متوقفة. يمكنك البحث أو الضغط على الخريطة لاختيار الموقع.';
+
+  @override
+  String get bizMapCouldNotLocate =>
+      'تعذّر الحصول على موقعك. حاول مرة أخرى أو اختر الموقع على الخريطة.';
+
+  @override
+  String get bizMapLoadFailed =>
+      'تعذّر تحميل الخريطة. تحقق من اتصالك وحاول مرة أخرى. يمكنك البحث عن المكان في الأثناء.';
+
+  @override
+  String get bizMapChooseSpotFirst => 'اختر موقعًا على الخريطة أولًا';
+
+  @override
+  String get bizMapSelectedSpot => 'الموقع المحدد';
+
+  @override
+  String get contactOffroTitle => 'تواصل مع OffrO';
+
+  @override
+  String get contactOffroAssociate => 'الدردشة مع مندوبي OffrO';
+
+  @override
+  String get contactOffroSupport => 'الدردشة مع دعم العملاء';
+
+  @override
+  String get loginSocialWebsite => 'موقع OffrO';
 }

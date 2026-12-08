@@ -309,7 +309,7 @@ void main() {
   // (Generated from the files at the time of the batch; a file may only get cleaner.)
   group('no hard-coded copies of migrated customer text', () {
     String strip(String s) {
-      final noBlock = s.replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');
+      final noBlock = s.replaceAll('\r\n', '\n').replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');   // CRLF working copies (Windows): '.' and '$' below cannot see past a '\r'
       return noBlock.split('\n').map((l) => l.replaceAll(RegExp(r'''(?<![:'"])//.*$'''), '')).join('\n');
     }
 

@@ -68,6 +68,9 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>OffrO needs camera access to scan QR codes for store offers and vouchers.</string>
+	<!-- Google Maps SDK for iOS key (store location picker): injected from GOOGLE_MAPS_IOS_API_KEY via ios/Flutter/Secrets.xcconfig (git-ignored), never committed. -->
+	<key>GMSApiKey</key>
+	<string>$(GOOGLE_MAPS_IOS_API_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>OffrO needs your location to show nearby stores, deals, and offers around you.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>

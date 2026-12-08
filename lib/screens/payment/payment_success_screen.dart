@@ -9,12 +9,15 @@ class PaymentSuccessScreen extends StatelessWidget {
   final String storeName;
   final String invoiceNo;
   final VoidCallback onDone;
+  /// Optional extra section shown between the info box and the button (null for every existing caller).
+  final Widget? extraSection;
 
   const PaymentSuccessScreen({
     super.key,
     required this.storeName,
     required this.invoiceNo,
     required this.onDone,
+    this.extraSection,
   });
 
   @override
@@ -22,10 +25,13 @@ class PaymentSuccessScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: OffroColors.background,
       body: SafeArea(
+        // Centered exactly as before when it fits; scrolls on small screens / large text instead of overflowing.
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
+           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // ── Success icon ──────────────────────────────────────
@@ -107,6 +113,8 @@ class PaymentSuccessScreen extends StatelessWidget {
                   ),
                 ),
 
+                if (extraSection != null) extraSection!,
+
                 const SizedBox(height: 32),
 
                 // ── Button ────────────────────────────────────────────
@@ -133,6 +141,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                 ),
               ],
             ),
+           ),
           ),
         ),
       ),
