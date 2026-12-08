@@ -447,15 +447,125 @@ void main() {
   group('build configuration (iOS and Android) carries the remote translation flag', () {
     const flag = '--dart-define=ENABLE_REMOTE_TRANSLATIONS=true';
     const stagingApi = '--dart-define=API_BASE_URL=https://offro-backend-staging-d375.up.railway.app';
-    const productionApi = '--dart-define=API_BASE_URL=https://offro-backend-production.up.railway.app';
 
-    test('Codemagic iOS (TestFlight) workflow: flag present, production API host only, staging host never used', () {
-      final y = File('codemagic.yaml').readAsStringSync();
-      final build = y.substring(y.indexOf('flutter build ipa'), y.indexOf('artifacts:'));
-      expect(build.contains(flag), isTrue);
-      expect(build.contains(productionApi), isTrue);
-      expect(RegExp(r'API_BASE_URL=').allMatches(y).length, 1, reason: 'no other host was added');
-      expect(y.contains('offro-backend-staging'), isFalse);
+    // CRLF-safe (Windows checkouts). Workflows are read ONLY from the top-level `workflows:` section, by their direct-child keys,
+    // so other YAML keys (steps, vars, a future top-level section) can never be mistaken for a workflow boundary.
+    String codemagic() => File('codemagic.yaml').readAsStringSync().replaceAll('\r\n', '\n');
+    Map<String, String> workflows(String y) {
+      final lines = y.split('\n');
+      final start = lines.indexWhere((l) => l.trimRight() == 'workflows:');
+      expect(start, greaterThanOrEqualTo(0), reason: 'top-level "workflows:" key is missing');
+      var end = lines.length;
+      for (var i = start + 1; i < lines.length; i++) {
+        final l = lines[i];
+        if (l.isNotEmpty && !l.startsWith(' ') && !l.startsWith('#')) {
+          end = i;
+          break;
+        }
+      }
+      final body = lines.sublist(start + 1, end);
+      int indentOf(String l) => l.length - l.trimLeft().length;
+      final real = body.where((l) => l.trim().isNotEmpty && !l.trimLeft().startsWith('#')).toList();
+      expect(real, isNotEmpty, reason: 'no workflows are defined');
+      final childIndent = indentOf(real.first);
+      final header = RegExp(r'^([A-Za-z0-9_-]+):\s*$');
+      final out = <String, List<String>>{};
+      String? current;
+      for (final l in body) {
+        final t = l.trim();
+        if (t.isNotEmpty && indentOf(l) == childIndent && header.hasMatch(t)) {
+          current = header.firstMatch(t)!.group(1)!;
+          expect(out.containsKey(current), isFalse, reason: 'duplicate workflow id $current');
+          out[current] = <String>[];
+        }
+        if (current != null) out[current]!.add(l);
+      }
+      return out.map((k, v) => MapEntry(k, v.join('\n')));
+    }
+
+    void iosWorkflowTests({
+      required String id,
+      required String displayName,
+      required String env,
+      required String api,
+      required String otherHost,
+    }) {
+      final label = env.toUpperCase();
+      final otherLabel = env == 'staging' ? 'PRODUCTION' : 'STAGING';
+      group('Codemagic $id', () {
+        late String w;
+        setUp(() {
+          final all = workflows(codemagic());
+          expect(all.containsKey(id), isTrue, reason: 'workflow $id is missing');
+          w = all[id]!;
+        });
+
+        test('has the agreed display name', () {
+          expect(w.contains('name: $displayName\n'), isTrue);
+        });
+
+        test('declares its own environment and API URL', () {
+          expect(w.contains('OFFRO_ENVIRONMENT: $env'), isTrue);
+          expect(w.contains('API_BASE_URL: $api'), isTrue);
+        });
+
+        test('the guard rejects any other environment/API and runs before the build', () {
+          expect(w.contains('EXPECTED="$api"'), isTrue);
+          expect(w.contains('[ "\${OFFRO_ENVIRONMENT:-}" != "$env" ]'), isTrue);
+          expect(w.contains('exit 1'), isTrue);
+          expect(w.indexOf('EXPECTED='), lessThan(w.indexOf('flutter pub get')));
+          expect(w.indexOf('EXPECTED='), lessThan(w.indexOf('flutter build ipa')));
+        });
+
+        test('the build uses \$API_BASE_URL (no second hardcoded URL) and enables remote translations', () {
+          final build = w.substring(w.indexOf('flutter build ipa'), w.indexOf('artifacts:'));
+          expect(build.contains(r'--dart-define=API_BASE_URL="$API_BASE_URL"'), isTrue);
+          expect(build.contains('API_BASE_URL=https://'), isFalse);
+          expect(build.contains(flag), isTrue);
+        });
+
+        test('validates GOOGLE_MAPS_IOS_API_KEY and writes it to ios/Flutter/Secrets.xcconfig', () {
+          expect(w.contains(r'-z "${GOOGLE_MAPS_IOS_API_KEY:-}"'), isTrue);
+          expect(w.contains('ios/Flutter/Secrets.xcconfig'), isTrue);
+          expect(w.contains('printf '), isTrue);
+        });
+
+        test('TestFlight publishing, signing, secret group and integration are preserved', () {
+          expect(w.contains('submit_to_testflight: true'), isTrue);
+          expect(w.contains('bundle_identifier: com.mibtech.offro'), isTrue);
+          expect(w.contains('- OFFRO_IOS_SECRETS'), isTrue);
+          expect(w.contains('app_store_connect: Offro Apple Developer'), isTrue);
+          expect(w.contains('distribution_type: app_store'), isTrue);
+        });
+
+        test('writes TestFlight release notes that identify this environment', () {
+          expect(w.contains('release_notes.json'), isTrue);
+          expect(w.contains('$label build'), isTrue);
+          expect(w.contains('$otherLabel build'), isFalse);
+        });
+
+        test('never mentions the other environment\'s API host', () {
+          expect(w.contains(otherHost), isFalse);
+        });
+      });
+    }
+
+    iosWorkflowTests(
+        id: 'ios-staging', displayName: 'OFFRO iOS STAGING', env: 'staging', api: stagingUrl, otherHost: 'offro-backend-production');
+    iosWorkflowTests(
+        id: 'ios-app-store', displayName: 'OFFRO iOS PRODUCTION', env: 'production', api: productionUrl, otherHost: 'offro-backend-staging');
+
+    test('ios/Flutter/Secrets.xcconfig (where the Google Maps key is written) is listed in .gitignore', () {
+      final ignored = File('.gitignore').readAsStringSync().replaceAll('\r\n', '\n').split('\n').map((l) => l.trim());
+      expect(ignored.contains('ios/Flutter/Secrets.xcconfig'), isTrue);
+    });
+
+    test('the existing production workflow id is preserved and no hardcoded build API URL remains', () {
+      final y = codemagic();
+      final ids = workflows(y).keys.toList();
+      expect(ids, containsAll(<String>['ios-staging', 'ios-app-store']));
+      expect(ids.contains('ios-production'), isFalse, reason: 'the production id must stay ios-app-store');
+      expect(RegExp(r'--dart-define=API_BASE_URL=https://').hasMatch(y), isFalse);
     });
 
     test('Android staging script: flag present with the staging API host', () {

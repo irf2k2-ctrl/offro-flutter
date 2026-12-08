@@ -1,6 +1,6 @@
 workflows:
   ios-app-store:
-    name: OFFRO iOS App Store
+    name: OFFRO iOS PRODUCTION
     max_build_duration: 120
     instance_type: mac_mini_m2
 
@@ -16,6 +16,9 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
+      vars:
+        OFFRO_ENVIRONMENT: production
+        API_BASE_URL: https://offro-backend-production.up.railway.app
 
     cache:
       cache_paths:
@@ -23,6 +26,21 @@ workflows:
         - $HOME/Library/Caches/CocoaPods
 
     scripts:
+      - name: Verify environment and API (production)
+        script: |
+          EXPECTED="https://offro-backend-production.up.railway.app"
+          if [ "${OFFRO_ENVIRONMENT:-}" != "production" ] || [ "${API_BASE_URL:-}" != "$EXPECTED" ]; then
+            echo "Error: the production workflow must build against $EXPECTED."
+            echo "Got environment='${OFFRO_ENVIRONMENT:-}' api='${API_BASE_URL:-}'"
+            exit 1
+          fi
+          echo "Environment: production | API: $API_BASE_URL"
+
+      - name: Write TestFlight release notes (production)
+        script: |
+          printf '%s\n' '[{"language": "en-US", "text": "PRODUCTION build - uses the production API. Production release build."}]' > release_notes.json
+          echo "Release notes written for the production build."
+
       - name: Get Flutter packages
         script: |
           flutter pub get
@@ -44,7 +62,84 @@ workflows:
         script: |
           flutter build ipa \
             --release \
-            --dart-define=API_BASE_URL=https://offro-backend-production.up.railway.app \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=ENABLE_REMOTE_TRANSLATIONS=true \
+            --export-options-plist /Users/builder/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /Users/builder/export_options.plist
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  ios-staging:
+    name: OFFRO iOS STAGING
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: Offro Apple Developer
+
+    environment:
+      groups:
+        - OFFRO_IOS_SECRETS
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.mibtech.offro
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        OFFRO_ENVIRONMENT: staging
+        API_BASE_URL: https://offro-backend-staging-d375.up.railway.app
+
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+
+    scripts:
+      - name: Verify environment and API (staging)
+        script: |
+          EXPECTED="https://offro-backend-staging-d375.up.railway.app"
+          if [ "${OFFRO_ENVIRONMENT:-}" != "staging" ] || [ "${API_BASE_URL:-}" != "$EXPECTED" ]; then
+            echo "Error: the staging workflow must build against $EXPECTED."
+            echo "Got environment='${OFFRO_ENVIRONMENT:-}' api='${API_BASE_URL:-}'"
+            exit 1
+          fi
+          echo "Environment: staging | API: $API_BASE_URL"
+
+      - name: Write TestFlight release notes (staging)
+        script: |
+          printf '%s\n' '[{"language": "en-US", "text": "STAGING build - uses the staging API. Internal testing only, not the production release."}]' > release_notes.json
+          echo "Release notes written for the staging build."
+
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+
+      - name: Set up code signing settings on Xcode project
+        script: xcode-project use-profiles
+
+      - name: Configure Google Maps key for iOS
+        script: |
+          if [ -z "${GOOGLE_MAPS_IOS_API_KEY:-}" ]; then
+            echo "Error: GOOGLE_MAPS_IOS_API_KEY is missing in Codemagic."
+            exit 1
+          fi
+
+          printf 'GOOGLE_MAPS_IOS_API_KEY=%s\n' "$GOOGLE_MAPS_IOS_API_KEY" > ios/Flutter/Secrets.xcconfig
+          echo "Google Maps iOS key configured successfully."
+
+      - name: Build IPA
+        script: |
+          flutter build ipa \
+            --release \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=ENABLE_REMOTE_TRANSLATIONS=true \
             --export-options-plist /Users/builder/export_options.plist
 
