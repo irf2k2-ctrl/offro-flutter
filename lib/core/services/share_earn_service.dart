@@ -3,8 +3,6 @@
 // reads what the backend returns, reports a completed share, and remembers a referral code until the customer registers.
 import 'dart:math';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'api_service.dart';
 
 class ShareEarnActivity {
@@ -15,13 +13,13 @@ class ShareEarnActivity {
 
 class ShareEarnInfo {
   final bool enabled;
-  final String title, description, shareText, terms, referralCode, referralLink, imagePath;
+  final String shareText, terms, referralCode, referralLink, imagePath;
   final int points, maxReferrals, shared, registered;
   final bool limitReached;
   final List<ShareEarnActivity> recent;
 
   const ShareEarnInfo({
-    this.enabled = false, this.title = '', this.description = '', this.shareText = '', this.terms = '', this.referralCode = '',
+    this.enabled = false, this.shareText = '', this.terms = '', this.referralCode = '',
     this.referralLink = '', this.imagePath = '', this.points = 0, this.maxReferrals = 0, this.shared = 0, this.registered = 0,
     this.limitReached = false, this.recent = const [],
   });
@@ -37,8 +35,6 @@ class ShareEarnInfo {
     ];
     return ShareEarnInfo(
       enabled: j['enabled'] == true,
-      title: '${j['title'] ?? ''}',
-      description: '${j['description'] ?? ''}',
       shareText: '${j['share_text'] ?? ''}',
       terms: '${j['terms'] ?? ''}',
       referralCode: '${j['referral_code'] ?? ''}',
@@ -73,7 +69,41 @@ List mergeShareEarnActivity(List history, List<ShareEarnActivity> credits, {Stri
   return all;
 }
 
+/// My Activity > Share & Earn: the customer's own counts and Share & Earn reward credits.
+class ShareEarnActivityData {
+  final bool enabled, limitReached;
+  final int shared, registered, maxReferrals, pointsEarned;
+  final List<ShareEarnActivity> credits;
+  const ShareEarnActivityData({this.enabled = false, this.limitReached = false, this.shared = 0, this.registered = 0,
+      this.maxReferrals = 0, this.pointsEarned = 0, this.credits = const []});
+
+  factory ShareEarnActivityData.fromJson(Map<String, dynamic> j) {
+    int n(dynamic v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
+    return ShareEarnActivityData(
+      enabled: j['enabled'] == true,
+      limitReached: j['limit_reached'] == true,
+      shared: n(j['shared']),
+      registered: n(j['registered']),
+      maxReferrals: n(j['max_referrals']),
+      pointsEarned: n(j['points_earned']),
+      credits: [
+        for (final r in (j['credits'] is List ? j['credits'] as List : const []))
+          if (r is Map) ShareEarnActivity(n(r['points']), '${r['date'] ?? ''}'),
+      ],
+    );
+  }
+}
+
 class ShareEarnService {
+  static Future<ShareEarnActivityData?> fetchActivity(String token) async {
+    if (token.isEmpty) return null;
+    try {
+      return ShareEarnActivityData.fromJson(await Api.shareEarnActivity(token));
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// The customer's campaign view, or null when it cannot be loaded (the Home card then simply stays hidden).
   static Future<ShareEarnInfo?> fetch(String token) async {
     if (token.isEmpty) return null;
@@ -101,31 +131,6 @@ class ShareEarnService {
   static String newShareId() =>
       'sh${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${_rnd.nextInt(1 << 32).toRadixString(36)}';
 
-  // ── a referral code waiting for registration (typed by hand, e.g. on iPhone) ──
-  static const _kPending = 'share_earn_pending_code';
-
   static String clean(String v) => v.replaceAll(RegExp(r'[\s-]+'), '').toUpperCase();
   static bool looksLikeCode(String v) => RegExp(r'^[A-Z0-9]{6,12}$').hasMatch(clean(v));
-
-  static Future<void> savePendingCode(String code) async {
-    final c = clean(code);
-    if (!looksLikeCode(c)) return;
-    try {
-      (await SharedPreferences.getInstance()).setString(_kPending, c);
-    } catch (_) {}
-  }
-
-  static Future<String> pendingCode() async {
-    try {
-      return (await SharedPreferences.getInstance()).getString(_kPending) ?? '';
-    } catch (_) {
-      return '';
-    }
-  }
-
-  static Future<void> clearPendingCode() async {
-    try {
-      (await SharedPreferences.getInstance()).remove(_kPending);
-    } catch (_) {}
-  }
 }

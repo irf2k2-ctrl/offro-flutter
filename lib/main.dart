@@ -70,6 +70,8 @@ import 'screens/home/influencer_section.dart';
 import 'screens/influencer/my_influencer_profile.dart';
 import 'screens/wallet/wallet_page.dart';
 import 'screens/share_earn/share_earn_screens.dart';
+import 'screens/share_earn/share_earn_strings.dart';
+import 'core/services/referral_capture.dart';
 import 'screens/home/explore_tab.dart';
 import 'screens/home/profile_tab.dart';
 import 'screens/payment/payment_success_screen.dart';
@@ -398,6 +400,7 @@ Future<void> main() async {
   await enforceLanguagePolicy();
   LanguagePolicyWatcher.attach();
   runApp(const MyApp());
+  unawaited(ReferralCapture.start()); // Share & Earn: automatic referral-link capture (no UI)
   unawaited(RemoteTranslationService.instance
       .refresh(reason: RemoteRefreshReason.startup));
 }
@@ -2628,22 +2631,17 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
 
                                   // ══════ 7. REWARDS (real wallet points) ══════
                                   SliverToBoxAdapter(
-                                      child: HomeRewardsPager(
-                                    // Share & Earn: a second swipeable card, shown only when the campaign is enabled for this customer.
-                                    token: widget.token,
-                                    isGuest: widget.isGuest,
-                                    rewardsCard: _HomeRewardsCard(
-                                      points: _walletPoints,
-                                      onTap: () {
-                                        if (!_requireLogin(context,
-                                            context.l10n.homeFeatureRewards))
-                                          return;
-                                        Navigator.push(
-                                            context,
-                                            appRoute(
-                                                WalletPage(token: widget.token)));
-                                      },
-                                    ),
+                                      child: _HomeRewardsCard(
+                                    points: _walletPoints,
+                                    onTap: () {
+                                      if (!_requireLogin(context,
+                                          context.l10n.homeFeatureRewards))
+                                        return;
+                                      Navigator.push(
+                                          context,
+                                          appRoute(
+                                              WalletPage(token: widget.token)));
+                                    },
                                   )),
 
                                   // ══════ 8. LOCAL VOICES (screens/home/influencer_section.dart) ══════
@@ -3204,6 +3202,14 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             note: context.l10n.profileNotificationsNote,
             onTap: () =>
                 Navigator.push(context, appRoute(NotificationsPage()))),
+        // Share & Earn: the customer's own referral counts and reward credits (separate from scan and voucher activity).
+        if (!widget.isGuest)
+          ProfileEntry(
+              icon: OffroIcons.share,
+              label: ShareEarnStrings.heading,
+              note: ShareEarnStrings.profileNote,
+              onTap: () => Navigator.push(
+                  context, appRoute(ShareEarnActivityScreen(token: widget.token)))),
       ],
       account: [
         if (!widget.isGuest)

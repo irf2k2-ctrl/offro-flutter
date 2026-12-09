@@ -208,12 +208,12 @@ class Api {
   /// REGISTRATION_CONSENT_VERSION in the backend (services/wa_consent.py).
   static const String registrationConsentVersion = "reg-wa-2026-11-18";
   static Future<Map<String,dynamic>> registerUser(String name, String phone,
-          {bool consent = false, bool whatsappConsent = false, String? country, String? referralCode}) =>
+          {bool consent = false, bool whatsappConsent = false, String? country, String? referralClaimId}) =>
       _post("/user/register", {
         "name": name, "phone": phone, "city": "",
         if (country != null) "country": country,
-        // Share & Earn: optional code of the customer who invited this person. The backend decides whether it qualifies.
-        if (referralCode != null && referralCode.isNotEmpty) "referral_code": referralCode,
+        // Share & Earn: the claim captured automatically from a referral link (never typed). The backend decides whether it qualifies.
+        if (referralClaimId != null && referralClaimId.isNotEmpty) "referral_claim_id": referralClaimId,
         if (consent) "consent": true,
         if (consent && whatsappConsent) ...{
           "whatsapp_consent": true,
@@ -284,6 +284,13 @@ class Api {
   // ── Share & Earn (Phase 1): all decisions are made by the backend ──
   static Future<Map<String,dynamic>> shareEarnInfo(String token) async =>
       Map<String,dynamic>.from(await _get("/user/share-earn", token: token) as Map);
+  static Future<Map<String,dynamic>> shareEarnClaim(String code, String installId, int? openedAtSeconds) =>
+      _post("/share-earn/claim", {"code": code, "install_id": installId, if (openedAtSeconds != null) "opened_at": openedAtSeconds});
+  static Future<Map<String,dynamic>> shareEarnActivity(String token) async =>
+      Map<String,dynamic>.from(await _get("/user/share-earn/activity", token: token) as Map);
+  static Future<List> walletVouchers(String token) async {
+    try { return List.from(await _get("/user/wallet/vouchers", token: token) as List); } catch (_) { return []; }
+  }
   static Future<Map<String,dynamic>> shareEarnRecordShare(String token, String shareId) =>
       _post("/user/share-earn/share", {"share_id": shareId}, token: token);
   static Future<List> getRedemptions(String token) async {

@@ -9,6 +9,8 @@ import '../../core/services/error_mapper.dart';
 import '../../core/services/prefs_service.dart';
 import '../../core/services/rewards_state.dart';
 import '../../core/services/share_earn_service.dart';
+import '../../core/services/voucher_filter.dart';
+import '../share_earn/share_earn_screens.dart';
 import '../share_earn/share_earn_strings.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/design/design.dart';
@@ -34,6 +36,7 @@ class _WalletState extends State<WalletPage> {
   int vp = 0, pp = 0;
   bool loading = true;
   List _history = [];
+  List _vouchers = [];
 
   @override void initState() {
     super.initState();
@@ -53,6 +56,11 @@ class _WalletState extends State<WalletPage> {
     } catch (_) {
       if (mounted) setState(() => loading = false);
     }
+    // Vouchers genuinely requested/allocated for this customer (empty list = empty state).
+    try {
+      final v = await Api.walletVouchers(widget.token);
+      if (mounted) setState(() => _vouchers = allocatedVouchersOnly(v));
+    } catch (_) {}
     // Recent activity = the user's real scan history (same call as Scan History).
     try {
       final h = await Api.getRedemptions(widget.token);
@@ -183,6 +191,22 @@ class _WalletState extends State<WalletPage> {
                     style: OffroText.caption.copyWith(fontSize: 10, fontWeight: FontWeight.w400, color: Colors.white.withValues(alpha: .45))),
                 ],
               ]),
+              const SizedBox(height: 12),
+              // Opens the existing "How rewards work" explanation in a bottom sheet (it used to be a separate section below).
+              GestureDetector(
+                onTap: _showHowSheet,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.info_outline_rounded, size: 14, color: Colors.white.withValues(alpha: .85)),
+                    const SizedBox(width: 6),
+                    Text(ShareEarnStrings.howRewardsWork,
+                      style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .90),
+                        decoration: TextDecoration.underline, decorationColor: Colors.white.withValues(alpha: .60))),
+                  ]),
+                ),
+              ),
             ]),
           ]),
         ),
@@ -190,55 +214,74 @@ class _WalletState extends State<WalletPage> {
     );
   }
 
-  Widget _voucherCard(int total) {
-    final redeemable = _reward.redeemable;
-    final canRedeem = redeemable && total >= _redeemAt;
-    final toGo = redeemable ? (_redeemAt - total).clamp(0, _redeemAt) : 0;
-    final partners = _reward.partnersLabel(_lang);
-    return Padding(
+  /// Vouchers Admin has actually ALLOCATED (fulfilled) to THIS customer, with the provider and code. A pending request is not a voucher
+  /// and a placeholder is never shown; with none, a clean empty state.
+  Widget _vouchersSection() {
+    Widget shell(Widget child) => Padding(
       padding: OffroSpacing.gutterH,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: OffroColors.beige,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const OffroIcon(OffroIcons.gift, size: 20, color: OffroColors.primary),
-            const Spacer(),
-            if (redeemable)
-              Text(context.l10n.walletPtsOnly('$_redeemAt'),
-                style: OffroText.caption.copyWith(fontSize: 10, fontWeight: FontWeight.w400, color: OffroColors.textSubtle)),
-          ]),
-          const SizedBox(height: 36),
-          if (redeemable) ...[
-            Text(_reward.amountLabel(_lang) ?? '', style: OffroText.headline.copyWith(fontSize: 30, letterSpacing: -1.8)),
-            const SizedBox(height: 4),
-            Text(partners.isEmpty ? context.l10n.walletVoucherDesc : context.l10n.walletVoucherDescPartners(partners),
-              style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w400, color: OffroColors.textMuted)),
-          ] else if (_reward.country.isNotEmpty)
-            // The server answered and this country has no (active) reward settings: say so, show no amount.
-            Text(context.l10n.walletRewardsUnavailable,
-              style: OffroText.caption.copyWith(fontSize: 13, fontWeight: FontWeight.w400, color: OffroColors.textMuted)),
-          const SizedBox(height: 16),
-          GestureDetector(
-            onTap: canRedeem ? _withdraw : null,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: canRedeem ? OffroColors.primary : OffroColors.primary.withValues(alpha: .35),
-                borderRadius: OffroRadii.pillRadius,
+        decoration: BoxDecoration(color: OffroColors.surface, borderRadius: BorderRadius.circular(24)),
+        child: child,
+      ),
+    );
+    if (_vouchers.isEmpty) {
+      return shell(Row(children: [
+        const OffroIcon(OffroIcons.gift, size: 22, color: OffroColors.primary),
+        const SizedBox(width: 14),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(ShareEarnStrings.vouchersEmptyTitle, style: OffroText.cardTitle.copyWith(fontSize: 14)),
+          const SizedBox(height: 2),
+          Text(ShareEarnStrings.vouchersEmptyNote,
+            style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w400, color: OffroColors.textMuted)),
+        ])),
+      ]));
+    }
+    return Column(children: [
+      for (final v in _vouchers)
+        if (v is Map)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Padding(
+              padding: OffroSpacing.gutterH,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(color: OffroColors.beige, borderRadius: BorderRadius.circular(24)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const OffroIcon(OffroIcons.gift, size: 20, color: OffroColors.primary),
+                    const Spacer(),
+                    Text(ShareEarnStrings.voucherAllocated,
+                      style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: OffroColors.primary)),
+                  ]),
+                  const SizedBox(height: 20),
+                  Text('${v['currency_symbol'] ?? ''}${v['voucher_value'] ?? ''}',
+                    style: OffroText.headline.copyWith(fontSize: 30, letterSpacing: -1.8)),
+                  if ('${v['voucher_type'] ?? ''}'.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text('${v['voucher_type']}', style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w400, color: OffroColors.textMuted)),
+                  ],
+                  if ('${v['voucher_code'] ?? ''}'.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text('${ShareEarnStrings.voucherCode}: ${v['voucher_code']}',
+                      style: OffroText.caption.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: OffroColors.text)),
+                  ],
+                ]),
               ),
-              child: Text(canRedeem || !redeemable ? context.l10n.walletRedeem : context.l10n.walletEarnMore('$toGo'),
-                style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
             ),
           ),
-        ]),
-      ),
+    ]);
+  }
+
+  void _showHowSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: OffroColors.background,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.only(bottom: 16), child: _howItWorks())),
     );
   }
 
@@ -356,7 +399,8 @@ class _WalletState extends State<WalletPage> {
                   description: ctx.l10n.walletDesc,
                   showBack: !widget.embedded,
                 ),
-                _balanceCard(total),
+                // Share & Earn: a second swipeable card, shown only when the campaign is enabled for this customer.
+                RewardsCardPager(token: widget.token, rewardsCard: _balanceCard(total)),
                 Padding(
                   padding: const EdgeInsets.only(top: 28),
                   child: OffroSectionTitle(
@@ -367,8 +411,7 @@ class _WalletState extends State<WalletPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _voucherCard(total),
-                _howItWorks(),
+                _vouchersSection(),
                 _activity(),
               ],
             ),
