@@ -13,13 +13,13 @@ class ShareEarnActivity {
 
 class ShareEarnInfo {
   final bool enabled;
-  final String shareText, terms, referralCode, referralLink, imagePath;
+  final String shareText, shareMessage, terms, referralCode, referralLink, imagePath;
   final int points, maxReferrals, shared, registered;
   final bool limitReached;
   final List<ShareEarnActivity> recent;
 
   const ShareEarnInfo({
-    this.enabled = false, this.shareText = '', this.terms = '', this.referralCode = '',
+    this.enabled = false, this.shareText = '', this.shareMessage = '', this.terms = '', this.referralCode = '',
     this.referralLink = '', this.imagePath = '', this.points = 0, this.maxReferrals = 0, this.shared = 0, this.registered = 0,
     this.limitReached = false, this.recent = const [],
   });
@@ -36,6 +36,7 @@ class ShareEarnInfo {
     return ShareEarnInfo(
       enabled: j['enabled'] == true,
       shareText: '${j['share_text'] ?? ''}',
+      shareMessage: '${j['share_message'] ?? ''}',
       terms: '${j['terms'] ?? ''}',
       referralCode: '${j['referral_code'] ?? ''}',
       referralLink: '${j['referral_link'] ?? ''}',

@@ -1,11 +1,14 @@
 // OffrO Share & Earn - Flutter tests: model parsing, referral link / install-referrer parsing, activity merge, share-string rules and
 // source-level guarantees that Home, the Reward Points card, QR redemption and balance logic are untouched.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offro_user/core/services/referral_capture.dart';
 import 'package:offro_user/core/services/share_earn_service.dart';
 import 'package:offro_user/core/services/voucher_filter.dart';
+import 'package:offro_user/l10n/gen/app_localizations_ar.dart';
+import 'package:offro_user/l10n/gen/app_localizations_en.dart';
 import 'package:offro_user/screens/share_earn/share_earn_strings.dart';
 
 String src(String p) => File(p).readAsStringSync().replaceAll('\r\n', '\n');
@@ -62,6 +65,20 @@ void main() {
     });
     test('production host cannot use the staging path and staging host cannot use /open', () {
       expect(p('https://theoffro.com/share-earn/join?ref=ABCD2345'), isNull);
+    });
+    test('short link https://<host>/r/CODE (production host, and exactly the configured staging host)', () {
+      expect(p('https://theoffro.com/r/abcd2345', staging: '')?.code, 'ABCD2345');
+      expect(p('https://$stg/r/ABCD2345')?.code, 'ABCD2345');
+      expect(p('https://theoffro.com/r/ABCD2345?t=1765000000', staging: '')?.openedAtSeconds, 1765000000);
+      for (final u in [
+        'https://theoffro.com/r/', 'https://theoffro.com/r', 'https://theoffro.com/r/ABCD2345/x', 'https://theoffro.com/r/ab',
+        'https://theoffro.com/R/ABCD2345', 'http://theoffro.com/r/ABCD2345', 'https://www.theoffro.com/r/ABCD2345',
+        'https://theoffro.com.evil.com/r/ABCD2345', 'https://user@theoffro.com/r/ABCD2345', 'https://theoffro.com:8443/r/ABCD2345',
+        'https://other-staging-x.up.railway.app/r/ABCD2345', 'https://example.com/r/ABCD2345',
+      ]) {
+        expect(p(u), isNull, reason: u);
+      }
+      expect(p('https://$stg/r/ABCD2345', staging: '')?.code, isNull); // production build never accepts a staging host
     });
     test('the offro:// scheme link', () {
       expect(p('offro://share-earn/join?ref=ABCD2345&t=1765000001')?.openedAtSeconds, 1765000001);
@@ -166,7 +183,7 @@ void main() {
     test('the Rewards tab uses the filter, has an empty state, no placeholder and no Processing card', () {
       final w = src('lib/screens/wallet/wallet_page.dart');
       expect(w, contains('allocatedVouchersOnly(v)'));
-      expect(w, contains('ShareEarnStrings.vouchersEmptyTitle'));
+      expect(w, contains('context.l10n.walletVouchersEmptyTitle'));
       expect(w.contains('voucherProcessing'), isFalse);
       expect(w.contains('_voucherCard('), isFalse);
     });
@@ -174,9 +191,12 @@ void main() {
 
   group('wording', () {
     test('the reward line uses the configured points, never a hardcoded value', () {
-      expect(ShareEarnStrings.earnLine(1), 'Earn 1 point for every successful referral.');
-      expect(ShareEarnStrings.earnLine(50), 'Earn 50 points for every successful referral.');
-      expect(ShareEarnStrings.heading, 'Share & Earn');
+      final en = AppLocalizationsEn();
+      expect(en.shareEarnEarn(1), 'Earn 1 point for every successful referral.');
+      expect(en.shareEarnEarn(50), 'Earn 50 points for every successful referral.');
+      expect(en.shareEarnHeading, 'Share & Earn');
+      expect(AppLocalizationsAr().shareEarnEarn(1), contains('1 نقطة'));
+      expect(AppLocalizationsAr().shareEarnEarn(50), contains('50 نقاط'));
     });
   });
 
@@ -196,6 +216,59 @@ void main() {
     });
   });
 
+  group('translations (English + Arabic, RTL)', () {
+    Map<String, dynamic> arb(String lang) => json.decode(File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map<String, dynamic>;
+    const keys = [
+      'shareEarnHeading', 'shareEarnRewardPoints', 'shareEarnHowItWorks', 'shareEarnTermsLink', 'shareEarnTermsText',
+      'shareEarnPointsPerReferral', 'shareEarnShared', 'shareEarnRegistered', 'shareEarnSuccessfulReferral', 'shareEarnPendingReferral',
+      'shareEarnLimitReached', 'shareEarnWhatsApp', 'shareEarnShareMessage', 'shareEarnDownload', 'shareEarnStatusSuccess',
+      'shareEarnStatusAlreadyRegistered', 'shareEarnStatusInvalid', 'shareEarnStatusFailed',
+    ];
+    test('every requested Share & Earn text has an English and an Arabic value (Arabic really is Arabic)', () {
+      final en = arb('en'), ar = arb('ar');
+      for (final k in keys) {
+        expect((en[k] as String).trim(), isNotEmpty, reason: k);
+        expect((ar[k] as String).trim(), isNotEmpty, reason: k);
+        if (k != 'shareEarnDownload') expect(RegExp(r'[\u0600-\u06FF]').hasMatch(ar[k] as String), isTrue, reason: k);
+      }
+      Set<String> textKeys(Map<String, dynamic> m) => m.keys.where((k) => !k.startsWith('@')).toSet(); // '@key' metadata and '@@locale' headers are not texts
+      expect(textKeys(ar), textKeys(en)); // both files have exactly the same keys
+    });
+    test('terms moved into the translation system word for word', () {
+      final en = arb('en');
+      expect(en['shareEarnTermsText'],
+          '1. Rewards apply to eligible referrals only.\n2. Rewards are credited after successful registration and campaign requirements are met.\n3. Self-referrals, duplicate or fraudulent accounts are not eligible.\n4. OffrO may modify or end the programme at any time.');
+      expect(AppLocalizationsEn().shareEarnTermsText, en['shareEarnTermsText']);
+      expect(AppLocalizationsAr().shareEarnTermsText, arb('ar')['shareEarnTermsText']);
+    });
+    test('the generated code, remote-override layer and schema know the new keys (Arabic can be changed remotely)', () {
+      for (final k in keys) {
+        expect(src('lib/l10n/gen/app_localizations.dart'), contains(k), reason: k);
+        expect(src('lib/core/l10n/remote/generated/app_localizations_ar_remote.dart'), contains("_overrides['$k']"), reason: k);
+        expect(src('lib/core/l10n/remote/generated/remote_l10n_schema.dart'), contains("'$k'"), reason: k);
+      }
+    });
+    test('no hard-coded English in the Share & Earn widgets; layout is direction-aware (RTL)', () {
+      for (final f in ['lib/screens/share_earn/share_earn_screens.dart', 'lib/core/widgets/share_earn_share.dart']) {
+        final s = src(f);
+        expect(s.contains('ShareEarnStrings'), isFalse, reason: f);
+        expect(RegExp(r"Text\(\s*'[A-Za-z]").hasMatch(s), isFalse, reason: f);
+        expect(s.contains('TextAlign.left'), isFalse, reason: f);
+        expect(s.contains('Alignment.centerLeft'), isFalse, reason: f);
+        expect(s.contains('EdgeInsets.only(left'), isFalse, reason: f);
+      }
+      final c = src('lib/screens/share_earn/share_earn_screens.dart');
+      expect(c, contains('AlignmentDirectional'));
+      expect(c, contains('PositionedDirectional('));
+      expect(c, contains('context.l10n'));
+    });
+    test('caption: Arabic uses the translated message; both end with the short link; no referral code', () {
+      final h = src('lib/core/widgets/share_earn_share.dart');
+      expect(h, contains("lang == 'ar' ? l.shareEarnShareMessage : i.shareMessage"));
+      expect(h, contains("[msg.trim(), link].join('\\n')")); // the source has the two characters \ and n
+    });
+  });
+
   group('source guarantees', () {
     test('Home is exactly as before: no Share & Earn UI in the Home screen code', () {
       final m = src('lib/main.dart');
@@ -207,7 +280,7 @@ void main() {
     test('Profile > My activity has Share & Earn right after Notifications and opens its own screen', () {
       final m = src('lib/main.dart');
       final n = m.indexOf('label: context.l10n.profileNotifications');
-      final s = m.indexOf('label: ShareEarnStrings.heading');
+      final s = m.indexOf('label: context.l10n.shareEarnHeading');
       expect(n, greaterThan(0));
       expect(s, greaterThan(n));
       expect(m, contains('ShareEarnActivityScreen(token: widget.token)'));
@@ -227,7 +300,7 @@ void main() {
       final w = src('lib/screens/wallet/wallet_page.dart');
       expect(w.contains('_voucherCard('), isFalse);
       expect(w, contains('_vouchersSection(),'));
-      expect(w, contains('ShareEarnStrings.vouchersEmptyTitle'));
+      expect(w, contains('context.l10n.walletVouchersEmptyTitle'));
       expect(w, contains('Api.walletVouchers(widget.token)'));
       expect(w, contains('showModalBottomSheet('));
       expect(w.contains('                _howItWorks(),\n'), isFalse); // no longer a separate section
@@ -243,15 +316,16 @@ void main() {
       expect(h, contains('i.shareText'));
       expect(File('assets/whatsapp_white.png').existsSync(), isTrue);
     });
-    test('details open in place (bottom sheet): no separate Share & Earn screen or route', () {
+    test('card tap does nothing new; How it works / Terms keep their panels (bottom sheet), no new screen, route or popup on the card', () {
       final s = src('lib/screens/share_earn/share_earn_screens.dart');
       expect(s.contains('class ShareEarnScreen'), isFalse);
       expect(s.contains('Navigator.push'), isFalse);
       expect(s.contains('appRoute('), isFalse);
-      expect(s, contains('showModalBottomSheet('));
-      expect(s, contains('onOpen: () => _openSheet(ShareEarnSection.all)'));
+      expect(s.contains('onOpen'), isFalse);
+      expect(s.contains('GestureDetector('), isFalse); // the card body has no tap handler at all
       expect(s, contains('onHow: () => _openSheet(ShareEarnSection.how)'));
       expect(s, contains('onTerms: () => _openSheet(ShareEarnSection.terms)'));
+      expect(s, contains('showModalBottomSheet(')); // the existing panels, unchanged
       expect(s, contains('Color(0x8CB8D9C3)')); // same check-circle colour as "How rewards work"
     });
     test('carousel: second card peeks in, swipe + dots, same height via the hidden balance card', () {
@@ -261,15 +335,21 @@ void main() {
       expect(s, contains('for (int i = 0; i < 2; i++)'));
       expect(s, contains('widget.rewardsCard'));
     });
-    test('card layout: image contained above the curve, stats on their own line, whole block scales instead of clipping', () {
+    test('card layout: image fills the top edge to edge (cover), curve clip, badge, stats line, pills with (i) icon', () {
       final s = src('lib/screens/share_earn/share_earn_screens.dart');
-      expect(s, contains('fit: BoxFit.contain'));
-      expect(s.contains('BoxFit.cover'), isFalse);
+      expect(s, contains('fit: BoxFit.cover'));
+      expect(s, contains('child: ClipPath('));
+      expect(s, contains('height: curveY + 20'));
+      expect(s, contains('_AboveCurveClipper'));
+      expect(s, contains('l.shareEarnHeading.toUpperCase()')); // the name badge, styled like the Reward Points badge
+      expect(s, contains('OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6'));
+      expect(s, contains("'\${l.shareEarnShared} \${info.shared}  |  \${l.shareEarnRegistered} \${info.registered}'"));
+      expect(s, contains('Icons.info_outline_rounded'));
+      expect(s, contains('class _InfoPill'));
+      expect(s, contains('OffroRadii.pillRadius'));
       expect(s, contains('FittedBox('));
       expect(s, contains('BoxFit.scaleDown'));
-      expect(s, contains("'\${ShareEarnStrings.shared} \${info.shared}  |  \${ShareEarnStrings.registered} \${info.registered}'"));
-      expect(s, contains('WhatsAppButton('));
-      expect(s.contains('ShareEarnStrings.cardAction'), isFalse); // the old green "Share & earn" pill is gone
+      expect(s.contains('shareEarnCardAction'), isFalse);
     });
     test('sharing: original campaign image only, no referral code, native WhatsApp with share-sheet fallback', () {
       final h = src('lib/core/widgets/share_earn_share.dart');
@@ -304,7 +384,7 @@ void main() {
       final s = src('lib/screens/share_earn/share_earn_screens.dart');
       expect(s.contains('info.title'), isFalse);
       expect(s.contains('.description'), isFalse);
-      expect(s, contains('ShareEarnStrings.earnLine(info.points)'));
+      expect(s, contains('l.shareEarnEarn(info.points)'));
     });
     test('Android/iOS link configuration: verified production App Link untouched, additive offro:// scheme', () {
       final m = src('android/app/src/main/AndroidManifest.xml');

@@ -18,6 +18,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../screens/share_earn/share_earn_strings.dart';
 import '../constants/app_constants.dart';
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../services/share_earn_service.dart';
 import 'brand_logo.dart';
 
@@ -36,10 +37,10 @@ class ShareEarnImageCard extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         buildImageLogo(height: 38, white: true), // the existing logo asset, unmodified
         const SizedBox(height: 26),
-        const Text(ShareEarnStrings.shareImageHeadline,
-            style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800, height: 1.15, decoration: TextDecoration.none)),
+        Text(context.l10n.shareEarnImageHeadline,
+            style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800, height: 1.15, decoration: TextDecoration.none)),
         const SizedBox(height: 10),
-        Text(ShareEarnStrings.earnLine(info.points),
+        Text(context.l10n.shareEarnEarn(info.points),
             style: const TextStyle(color: OffroColors.mint, fontSize: 16, fontWeight: FontWeight.w500, height: 1.3, decoration: TextDecoration.none)),
       ]),
     );
@@ -51,12 +52,21 @@ class ShareEarnShare {
 
   static const MethodChannel _whatsapp = MethodChannel('com.offro.app/whatsapp_share');
 
-  /// Caption: the campaign's share message and the clickable link (the backend builds it; no referral code line).
-  static String caption(ShareEarnInfo i) => i.shareText;
+  /// Caption: the share message and the clickable link; no referral code line. Arabic app language: the translated message
+  /// (Translation Management key `shareEarnShareMessage`); otherwise the country's admin-configured message, as before.
+  static String caption(BuildContext context, ShareEarnInfo i) {
+    final l = context.l10n;
+    final lang = (Localizations.maybeLocaleOf(context) ?? const Locale('en')).languageCode;
+    var msg = lang == 'ar' ? l.shareEarnShareMessage : i.shareMessage;
+    if (msg.trim().isEmpty) msg = l.shareEarnShareMessage;
+    final link = i.referralLink.trim();
+    if (link.isEmpty) return i.shareText; // older server answer: keep what it built
+    return [msg.trim(), link].join('\n');
+  }
 
   /// Returns true when WhatsApp or a share sheet was opened for this action. Never throws.
   static Future<bool> share(BuildContext context, ShareEarnInfo info) async {
-    final text = caption(info);
+    final text = caption(context, info);
     if (text.trim().isEmpty) return false;
     final origin = _origin(context);
 

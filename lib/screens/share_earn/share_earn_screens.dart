@@ -1,10 +1,12 @@
 // lib/screens/share_earn/share_earn_screens.dart
-// OffrO Share & Earn - Rewards-tab pager (second swipeable card), the card, the in-place detail sheet and My Activity > Share & Earn.
+// OffrO Share & Earn - Rewards-tab pager (second swipeable card), the card, its How it works / Terms panels and My Activity > Share & Earn.
 // The existing Reward Points card is passed in and shown as before; this file never changes its logic.
+// All text comes from the app's translation keys (`shareEarn*`), so English and Arabic (RTL) are managed in Translation Management.
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/design/design.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/services/share_earn_service.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/share_earn_share.dart';
@@ -12,12 +14,13 @@ import 'share_earn_strings.dart';
 
 const Color kWhatsAppGreen = Color(0xFF25D366);
 
-enum ShareEarnSection { all, how, terms }
+/// The two information panels of the card (the same bottom-sheet presentation as "How rewards work" on the Reward Points card).
+enum ShareEarnSection { how, terms }
 
 /// Rewards tab: the Reward Points balance card, plus a second swipeable Share & Earn card ONLY when the backend says the campaign is
 /// enabled for this customer's country. Guests, a disabled campaign, or any load failure leave the original single card untouched.
 /// The balance card is also laid out (invisibly) underneath so the pager is exactly as tall as that card and both cards match.
-/// Details (counts, WhatsApp, How it works, Terms) open in a bottom sheet over the Rewards tab, like "How rewards work": no new screen.
+/// Tapping the card itself does nothing; only its own buttons (WhatsApp, How it works, Terms & conditions) act.
 class RewardsCardPager extends StatefulWidget {
   final Widget rewardsCard;
   final String token;
@@ -80,6 +83,7 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
     if (i == null || _busyN.value || i.limitReached) return;
     _busyN.value = true;
     final messenger = ScaffoldMessenger.maybeOf(ctx);
+    final failed = ctx.l10n.shareEarnShareFailed;
     try {
       final opened = await ShareEarnShare.share(ctx, i);
       if (opened) {
@@ -90,10 +94,10 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
           _set(updated);
         }
       } else {
-        messenger?.showSnackBar(const SnackBar(content: Text(ShareEarnStrings.shareFailed)));
+        messenger?.showSnackBar(SnackBar(content: Text(failed)));
       }
     } catch (_) {
-      messenger?.showSnackBar(const SnackBar(content: Text(ShareEarnStrings.shareFailed)));
+      messenger?.showSnackBar(SnackBar(content: Text(failed)));
     } finally {
       _busyN.value = false;
     }
@@ -101,7 +105,6 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
 
   void _openSheet(ShareEarnSection section) {
     if (_info == null) return;
-    _load(); // counters may have changed since the card was drawn
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -112,11 +115,7 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
           padding: const EdgeInsets.only(bottom: 16),
           child: ValueListenableBuilder<ShareEarnInfo>(
             valueListenable: _infoN,
-            builder: (_, info, __) => ValueListenableBuilder<bool>(
-              valueListenable: _busyN,
-              builder: (_, busy, __) => ShareEarnDetails(
-                  info: info, section: section, busy: busy, onShare: (bc) => _share(bc)),
-            ),
+            builder: (_, info, __) => ShareEarnDetails(info: info, section: section),
           ),
         ),
       ),
@@ -152,7 +151,6 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
                   builder: (_, busy, __) => ShareEarnCard(
                     info: info,
                     busy: busy,
-                    onOpen: () => _openSheet(ShareEarnSection.all),
                     onHow: () => _openSheet(ShareEarnSection.how),
                     onTerms: () => _openSheet(ShareEarnSection.terms),
                     onShare: (bc) => _share(bc),
@@ -182,15 +180,13 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
   }
 }
 
-/// The WhatsApp-style button used on the card and in the detail sheet: official white glyph + "WhatsApp" on #25D366.
+/// The WhatsApp-style button used on the card: official white glyph + "WhatsApp" on #25D366 (rounded pill).
 class WhatsAppButton extends StatelessWidget {
   final bool enabled;
   final bool busy;
-  final bool compact;
   final String label;
   final VoidCallback onPressed;
-  const WhatsAppButton(
-      {super.key, required this.enabled, required this.onPressed, this.busy = false, this.compact = false, this.label = ShareEarnStrings.shareButton});
+  const WhatsAppButton({super.key, required this.enabled, required this.onPressed, required this.label, this.busy = false});
 
   @override
   Widget build(BuildContext context) {
@@ -206,12 +202,16 @@ class WhatsAppButton extends StatelessWidget {
           borderRadius: OffroRadii.pillRadius,
           onTap: on ? onPressed : null,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 20, vertical: compact ? 8 : 14),
-            child: Row(mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Image.asset('assets/whatsapp_white.png', width: compact ? 18 : 22, height: compact ? 18 : 22, semanticLabel: 'WhatsApp'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+            child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+              Image.asset('assets/whatsapp_white.png', width: 22, height: 22, semanticLabel: 'WhatsApp'),
               const SizedBox(width: 8),
-              Text(label,
-                  style: TextStyle(color: Colors.white, fontSize: compact ? 12 : 15, fontWeight: FontWeight.w700, decoration: TextDecoration.none)),
+              Flexible(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700, decoration: TextDecoration.none)),
+              ),
             ]),
           ),
         ),
@@ -220,38 +220,85 @@ class WhatsAppButton extends StatelessWidget {
   }
 }
 
-/// Curved divider with a soft glossy line. The campaign image sits above it; a small part of the image may run behind the line.
-class _DividerPainter extends CustomPainter {
+/// Rounded pill with an (i) icon: "How it works" and "Terms & conditions" on the card.
+class _InfoPill extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _InfoPill({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: const Color(0xFFE4F5DA),
+        elevation: 1.5,
+        shadowColor: Colors.black.withValues(alpha: .25),
+        borderRadius: OffroRadii.pillRadius,
+        child: InkWell(
+          borderRadius: OffroRadii.pillRadius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(children: [
+              const Icon(Icons.info_outline_rounded, size: 17, color: OffroColors.primary),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: OffroText.caption.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, color: OffroColors.text)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Path _curvePath(double w, double curveY) => Path()
+  ..moveTo(0, curveY + 16)
+  ..quadraticBezierTo(w * 0.5, curveY - 30, w, curveY + 16);
+
+/// Clips the image to the area above the curved divider; the image runs to the top-left and top-right corners of the card.
+class _AboveCurveClipper extends CustomClipper<Path> {
   final double curveY;
-  const _DividerPainter(this.curveY);
+  const _AboveCurveClipper(this.curveY);
+
+  @override
+  Path getClip(Size size) => Path.from(_curvePath(size.width, curveY))
+    ..lineTo(size.width, 0)
+    ..lineTo(0, 0)
+    ..close();
+
+  @override
+  bool shouldReclip(covariant _AboveCurveClipper old) => old.curveY != curveY;
+}
+
+/// Soft glossy highlight along the curve between the image and the lower content section.
+class _CurveGlossPainter extends CustomPainter {
+  final double curveY;
+  const _CurveGlossPainter(this.curveY);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
-    final curve = Path()
-      ..moveTo(0, curveY + 16)
-      ..quadraticBezierTo(w * 0.5, curveY - 30, w, curveY + 16);
-    // Below the curve: solid card colour (covers any image part that runs past the line).
-    final below = Path.from(curve)
-      ..lineTo(w, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(below, Paint()..color = OffroColors.beige);
+    final curve = _curvePath(w, curveY);
     final rect = Rect.fromLTWH(0, curveY - 30, w, 60);
     final gloss = LinearGradient(colors: [
-      Colors.white.withValues(alpha: 0),
+      Colors.white.withValues(alpha: .55),
       Colors.white.withValues(alpha: .95),
-      Colors.white.withValues(alpha: .25),
-      Colors.white.withValues(alpha: .90),
-      Colors.white.withValues(alpha: 0),
-    ], stops: const [0, .25, .5, .75, 1]).createShader(rect);
+      Colors.white.withValues(alpha: .55),
+    ]).createShader(rect);
     canvas.drawPath(
         curve,
         Paint()
           ..shader = gloss
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 6
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+          ..strokeWidth = 5
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5));
     canvas.drawPath(
         curve,
         Paint()
@@ -261,113 +308,120 @@ class _DividerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _DividerPainter old) => old.curveY != curveY;
+  bool shouldRepaint(covariant _CurveGlossPainter old) => old.curveY != curveY;
 }
 
 /// The Share & Earn card. Same footprint as the Reward Points balance card (same padding and corner radius), a different solid brand
-/// colour (beige with dark-green text). The campaign image is shown whole (contain) above the curve; everything below the curve is
-/// scaled down as one block if the card is small, so the stats line and the buttons are never clipped.
+/// colour (beige lower section, green promotional image on top). The image fills the whole top section edge to edge (cover: never
+/// stretched); below the curve are the points line, the statistics line, the WhatsApp button and the two information pills. The lower block
+/// is scaled down as one piece on a small card so nothing is clipped. Tapping the card itself does nothing.
 class ShareEarnCard extends StatelessWidget {
   final ShareEarnInfo info;
   final bool busy;
-  final VoidCallback onOpen, onHow, onTerms;
+  final VoidCallback onHow, onTerms;
   final void Function(BuildContext) onShare;
-  const ShareEarnCard(
-      {super.key, required this.info, required this.onOpen, required this.onHow, required this.onTerms, required this.onShare, this.busy = false});
-
-  Widget _link(String text, VoidCallback onTap) => GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Text(text,
-              style: OffroText.caption.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: OffroColors.primary,
-                  decoration: TextDecoration.underline,
-                  decorationColor: OffroColors.primary.withValues(alpha: .6))),
-        ),
-      );
+  const ShareEarnCard({super.key, required this.info, required this.onHow, required this.onTerms, required this.onShare, this.busy = false});
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final img = info.imageUrl(kBaseUrl);
     return Padding(
       padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 24, OffroSpacing.gutter, 0),
       child: Semantics(
-        button: true,
-        label: '${ShareEarnStrings.heading}. ${ShareEarnStrings.earnLine(info.points)}',
-        child: GestureDetector(
-          onTap: onOpen,
-          behavior: HitTestBehavior.opaque,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(OffroRadii.hero),
-            child: Container(
-              color: OffroColors.beige,
-              child: LayoutBuilder(builder: (context, c) {
-                final h = c.maxHeight.isFinite ? c.maxHeight : 264.0;
-                final curveY = h * 0.40;
-                final innerW = (c.maxWidth - 48).clamp(120.0, 2000.0);
-                return Stack(children: [
-                  // Whole image (never cropped or stretched) above the curve; it may run a little behind the curve line.
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    top: 12,
-                    height: (curveY - 4 - 12).clamp(20.0, 1000.0),
-                    child: img.isEmpty
-                        ? Center(child: buildImageLogo(height: 44))
-                        : Image.network(img,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => Center(child: buildImageLogo(height: 44))),
-                  ),
-                  Positioned.fill(child: CustomPaint(painter: _DividerPainter(curveY))),
-                  Positioned(
-                    left: 24,
-                    right: 24,
-                    top: curveY + 14,
-                    bottom: 14,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: SizedBox(
-                        width: innerW,
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          Text.rich(
-                              TextSpan(children: [
-                                TextSpan(text: '${info.points}', style: OffroText.titleSm.copyWith(fontSize: 26, color: OffroColors.text)),
-                                TextSpan(
-                                    text: ' ${ShareEarnStrings.pointsUnit} ${ShareEarnStrings.perReferral}',
-                                    style: OffroText.caption.copyWith(fontWeight: FontWeight.w500, color: OffroColors.primary)),
-                              ]),
-                              maxLines: 2),
-                          const SizedBox(height: 2),
-                          // Own full-width line below the points line; never clipped (the whole block scales down instead).
-                          Text('${ShareEarnStrings.shared} ${info.shared}  |  ${ShareEarnStrings.registered} ${info.registered}',
-                              style: OffroText.caption.copyWith(fontWeight: FontWeight.w500, color: OffroColors.primary)),
-                          const SizedBox(height: 10),
-                          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                            Builder(
-                                builder: (bc) => WhatsAppButton(
-                                    compact: true,
-                                    enabled: !info.limitReached,
-                                    busy: busy,
-                                    label: info.limitReached ? ShareEarnStrings.limitReached : ShareEarnStrings.shareButton,
-                                    onPressed: () => onShare(bc))),
-                            const SizedBox(width: 16),
-                            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                              _link(ShareEarnStrings.howItWorksTitle, onHow),
-                              if (info.terms.isNotEmpty) _link(ShareEarnStrings.termsLink, onTerms),
-                            ]),
-                          ]),
-                        ]),
-                      ),
+        label: '${l.shareEarnHeading}. ${l.shareEarnEarn(info.points)}',
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(OffroRadii.hero),
+          child: Container(
+            color: OffroColors.beige,
+            child: LayoutBuilder(builder: (context, c) {
+              final h = c.maxHeight.isFinite ? c.maxHeight : 264.0;
+              final curveY = h * 0.44;
+              final innerW = (c.maxWidth - 40).clamp(120.0, 2000.0);
+              return Stack(children: [
+                // Promotional image: left edge to right edge, top edge down to the curve (a little runs behind the curve line).
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: curveY + 20,
+                  child: ClipPath(
+                    clipper: _AboveCurveClipper(curveY),
+                    child: ColoredBox(
+                      color: const Color(0xFFEAF7E2),
+                      child: img.isEmpty
+                          ? Center(child: buildImageLogo(height: 44))
+                          : Image.network(img,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.center,
+                              width: double.infinity,
+                              height: double.infinity,
+                              errorBuilder: (_, __, ___) => Center(child: buildImageLogo(height: 44))),
                     ),
                   ),
-                ]);
-              }),
-            ),
+                ),
+                Positioned.fill(child: CustomPaint(painter: _CurveGlossPainter(curveY))),
+                // Name badge: same style as the Reward Points badge (pill, small spaced capitals).
+                PositionedDirectional(
+                  end: 14,
+                  top: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .70), borderRadius: OffroRadii.pillRadius),
+                    child: Text(l.shareEarnHeading.toUpperCase(),
+                        style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w500, color: OffroColors.primary)),
+                  ),
+                ),
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  top: curveY + 16,
+                  bottom: 14,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SizedBox(
+                      width: innerW,
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text.rich(
+                            TextSpan(children: [
+                              TextSpan(text: '${info.points}', style: OffroText.titleSm.copyWith(fontSize: 28, color: OffroColors.text)),
+                              TextSpan(
+                                  text: ' ${l.shareEarnPointsPerReferral}',
+                                  style: OffroText.caption.copyWith(fontSize: 13, fontWeight: FontWeight.w500, color: OffroColors.text)),
+                            ]),
+                            maxLines: 2),
+                        const SizedBox(height: 2),
+                        // Its own full-width line below the points line.
+                        Text('${l.shareEarnShared} ${info.shared}  |  ${l.shareEarnRegistered} ${info.registered}',
+                            style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w500, color: OffroColors.text)),
+                        const SizedBox(height: 10),
+                        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                          Expanded(
+                            flex: 11,
+                            child: Builder(
+                                builder: (bc) => WhatsAppButton(
+                                    enabled: !info.limitReached,
+                                    busy: busy,
+                                    label: info.limitReached ? l.shareEarnLimitReached : l.shareEarnWhatsApp,
+                                    onPressed: () => onShare(bc))),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 10,
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              _InfoPill(label: l.shareEarnHowItWorks, onTap: onHow),
+                              const SizedBox(height: 6),
+                              _InfoPill(label: l.shareEarnTermsLink, onTap: onTerms),
+                            ]),
+                          ),
+                        ]),
+                      ]),
+                    ),
+                  ),
+                ),
+              ]);
+            }),
           ),
         ),
       ),
@@ -375,14 +429,12 @@ class ShareEarnCard extends StatelessWidget {
   }
 }
 
-/// Bottom-sheet content: same look as the "How rewards work" block of the Reward Points card (surface panel, check-circle lines,
-/// same typography). `section` = all (counts + WhatsApp + How it works + Terms) or just one of the two information blocks.
+/// Panel content for the "How it works" and "Terms & conditions" buttons: same look as the "How rewards work" block of the Reward Points
+/// card (surface panel, check-circle lines, same typography). The terms come from the translation system (`shareEarnTermsText`).
 class ShareEarnDetails extends StatelessWidget {
   final ShareEarnInfo info;
   final ShareEarnSection section;
-  final bool busy;
-  final void Function(BuildContext) onShare;
-  const ShareEarnDetails({super.key, required this.info, required this.section, required this.onShare, this.busy = false});
+  const ShareEarnDetails({super.key, required this.info, required this.section});
 
   Widget _panel(String title, List<Widget> children) => Padding(
         padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 20, OffroSpacing.gutter, 0),
@@ -413,64 +465,22 @@ class ShareEarnDetails extends StatelessWidget {
         ]),
       );
 
-  Widget _counter(String label, int value) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(color: OffroColors.surface, borderRadius: BorderRadius.circular(18)),
-          child: Column(children: [
-            Text('$value', style: OffroText.titleSm),
-            const SizedBox(height: 2),
-            Text(label, style: OffroText.caption.copyWith(fontWeight: FontWeight.w400, color: OffroColors.textSubtle)),
-          ]),
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
-    final all = section == ShareEarnSection.all;
-    final showHow = all || section == ShareEarnSection.how;
-    final showTerms = (all || section == ShareEarnSection.terms) && info.terms.isNotEmpty;
+    final l = context.l10n;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      if (all) ...[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 22, OffroSpacing.gutter, 0),
-          child: Text(ShareEarnStrings.heading, style: OffroText.title.copyWith(fontSize: 20)),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 14, OffroSpacing.gutter, 0),
-          child: Row(children: [
-            _counter(ShareEarnStrings.shared, info.shared),
-            const SizedBox(width: 12),
-            _counter(ShareEarnStrings.registered, info.registered),
-          ]),
-        ),
-        if (info.limitReached)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 12, OffroSpacing.gutter, 0),
-            child: Text(ShareEarnStrings.limitReachedHint, style: OffroText.caption),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 14, OffroSpacing.gutter, 0),
-          child: Builder(
-              builder: (bc) => WhatsAppButton(
-                  enabled: !info.limitReached,
-                  busy: busy,
-                  label: info.limitReached ? ShareEarnStrings.limitReached : ShareEarnStrings.shareButton,
-                  onPressed: () => onShare(bc))),
-        ),
-      ],
-      if (showHow)
-        _panel(ShareEarnStrings.howItWorksTitle, [
-          _line(ShareEarnStrings.step1),
-          _line(ShareEarnStrings.step2),
-          _line(ShareEarnStrings.step3),
-          _line(ShareEarnStrings.earnLine(info.points)), // the Admin-configured points for this customer's country
-        ]),
-      if (showTerms)
-        _panel(ShareEarnStrings.termsTitle, [
+      if (section == ShareEarnSection.how)
+        _panel(l.shareEarnHowItWorks, [
+          _line(l.shareEarnStep1),
+          _line(l.shareEarnStep2),
+          _line(l.shareEarnStep3),
+          _line(l.shareEarnEarn(info.points)), // the Admin-configured points for this customer's country
+        ])
+      else
+        _panel(l.shareEarnTermsLink, [
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text(info.terms, style: OffroText.bodySmall.copyWith(fontSize: 12, color: OffroColors.text)),
+            child: Text(l.shareEarnTermsText, style: OffroText.bodySmall.copyWith(fontSize: 12, color: OffroColors.text)),
           ),
         ]),
       const SizedBox(height: 8),
@@ -529,36 +539,36 @@ class _ShareEarnActivityScreenState extends State<ShareEarnActivityScreen> {
     if (_loading) {
       body = const Center(child: CircularProgressIndicator(color: OffroColors.primary));
     } else if (d == null) {
-      body = const Center(child: Text(ShareEarnStrings.activityLoadFailed));
+      body = Center(child: Text(context.l10n.shareEarnActivityLoadFailed));
     } else {
       body = RefreshIndicator(
         color: OffroColors.primary,
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(OffroSpacing.gutter), children: [
-          if (!d.enabled && d.credits.isEmpty) const Padding(padding: EdgeInsets.only(bottom: 16), child: Text(ShareEarnStrings.activityOff)),
+          if (!d.enabled && d.credits.isEmpty) Padding(padding: EdgeInsets.only(bottom: 16), child: Text(context.l10n.shareEarnActivityOff)),
           Row(children: [
-            _stat(ShareEarnStrings.shared, '${d.shared}'),
+            _stat(context.l10n.shareEarnShared, '${d.shared}'),
             const SizedBox(width: 12),
-            _stat(ShareEarnStrings.registered, '${d.registered}'),
+            _stat(context.l10n.shareEarnRegistered, '${d.registered}'),
             const SizedBox(width: 12),
-            _stat(ShareEarnStrings.pointsEarned, '${d.pointsEarned}'),
+            _stat(context.l10n.shareEarnPointsEarned, '${d.pointsEarned}'),
           ]),
           if (d.limitReached) ...[
             const SizedBox(height: 12),
-            Text(ShareEarnStrings.limitReached, style: OffroText.cardTitle.copyWith(color: OffroColors.primary)),
+            Text(context.l10n.shareEarnLimitReached, style: OffroText.cardTitle.copyWith(color: OffroColors.primary)),
           ],
           const SizedBox(height: 24),
-          Text(ShareEarnStrings.activityCreditsTitle, style: OffroText.title.copyWith(fontSize: 20)),
+          Text(context.l10n.shareEarnActivityCreditsTitle, style: OffroText.title.copyWith(fontSize: 20)),
           const SizedBox(height: 12),
           if (d.credits.isEmpty)
-            Text(ShareEarnStrings.activityNone, style: OffroText.caption.copyWith(fontWeight: FontWeight.w400))
+            Text(context.l10n.shareEarnActivityNone, style: OffroText.caption.copyWith(fontWeight: FontWeight.w400))
           else
             Container(
               decoration: BoxDecoration(color: OffroColors.surface, borderRadius: BorderRadius.circular(22)),
               child: Column(children: [
                 for (final c in d.credits)
                   ListTile(
-                    title: const Text(ShareEarnStrings.activityTitle),
+                    title: Text(context.l10n.shareEarnActivityTitle),
                     subtitle: Text(_date(c.date)),
                     trailing: Text('+${c.points}', style: OffroText.cardTitle.copyWith(color: OffroColors.primary)),
                   ),
@@ -570,7 +580,7 @@ class _ShareEarnActivityScreenState extends State<ShareEarnActivityScreen> {
     return Scaffold(
       backgroundColor: OffroColors.background,
       appBar: AppBar(
-          title: const Text(ShareEarnStrings.activityScreenTitle), backgroundColor: OffroColors.primary, foregroundColor: Colors.white),
+          title: Text(context.l10n.shareEarnActivityScreenTitle), backgroundColor: OffroColors.primary, foregroundColor: Colors.white),
       body: body,
     );
   }

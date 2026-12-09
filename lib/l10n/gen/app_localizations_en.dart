@@ -3989,4 +3989,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSocialWebsite => 'OffrO website';
+
+  @override
+  String get shareEarnHeading => 'Share & Earn';
+
+  @override
+  String get shareEarnRewardPoints => 'Reward Points';
+
+  @override
+  String get shareEarnHowItWorks => 'How it works';
+
+  @override
+  String get shareEarnTermsLink => 'Terms & conditions';
+
+  @override
+  String get shareEarnTermsText =>
+      '1. Rewards apply to eligible referrals only.\n2. Rewards are credited after successful registration and campaign requirements are met.\n3. Self-referrals, duplicate or fraudulent accounts are not eligible.\n4. OffrO may modify or end the programme at any time.';
+
+  @override
+  String get shareEarnPointsPerReferral => 'points per successful referral';
+
+  @override
+  String get shareEarnShared => 'Shared';
+
+  @override
+  String get shareEarnRegistered => 'Registered';
+
+  @override
+  String get shareEarnSuccessfulReferral => 'Successful referral';
+
+  @override
+  String get shareEarnPendingReferral => 'Pending referral';
+
+  @override
+  String get shareEarnLimitReached => 'Referral limit reached';
+
+  @override
+  String get shareEarnLimitReachedHint =>
+      'You have earned the maximum rewards for this campaign.';
+
+  @override
+  String get shareEarnWhatsApp => 'WhatsApp';
+
+  @override
+  String get shareEarnShareMessage =>
+      'Save more with OffrO! Join using my link and start earning rewards. 💚';
+
+  @override
+  String get shareEarnDownload => 'Download OffrO';
+
+  @override
+  String get shareEarnStatusSuccess => 'Referral successful';
+
+  @override
+  String get shareEarnStatusAlreadyRegistered => 'Referral already registered';
+
+  @override
+  String get shareEarnStatusInvalid => 'Invalid referral';
+
+  @override
+  String get shareEarnStatusFailed => 'Unable to process referral';
+
+  @override
+  String get shareEarnShareFailed =>
+      'Could not open sharing. Please try again.';
+
+  @override
+  String get shareEarnStep1 =>
+      'Share your link with friends who are new to OffrO.';
+
+  @override
+  String get shareEarnStep2 =>
+      'Your friend installs OffrO and registers with their mobile number.';
+
+  @override
+  String get shareEarnStep3 => 'They verify their mobile number with an OTP.';
+
+  @override
+  String shareEarnEarnLine(String points) {
+    return 'Earn $points for every successful referral.';
+  }
+
+  @override
+  String get shareEarnPointSingular => 'point';
+
+  @override
+  String get shareEarnPointsWord => 'points';
+
+  @override
+  String get shareEarnActivityTitle => 'Share & Earn reward';
+
+  @override
+  String get shareEarnActivityScreenTitle => 'Share & Earn activity';
+
+  @override
+  String get shareEarnActivityCreditsTitle => 'Reward credits';
+
+  @override
+  String get shareEarnActivityNone => 'No Share & Earn rewards yet.';
+
+  @override
+  String get shareEarnActivityOff => 'Share & Earn is not available right now.';
+
+  @override
+  String get shareEarnActivityLoadFailed =>
+      'Could not load your Share & Earn activity.';
+
+  @override
+  String get shareEarnPointsEarned => 'Points earned';
+
+  @override
+  String get shareEarnImageHeadline => 'Invite friends to OffrO';
+
+  @override
+  String get walletVouchersEmptyTitle => 'No vouchers yet';
+
+  @override
+  String get walletVouchersEmptyNote =>
+      'Vouchers you redeem will appear here once they are allocated to you.';
+
+  @override
+  String get walletVoucherAllocated => 'Allocated';
+
+  @override
+  String get walletVoucherCode => 'Voucher code';
+
+  @override
+  String get shareEarnProfileNote => 'Your referrals and rewards';
 }

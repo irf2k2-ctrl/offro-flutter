@@ -66,18 +66,22 @@ String referralStagingHostFor(String apiBaseUrl) {
 /// the scheme must be https (not http), and a link with credentials in it or a non-default port is rejected.
 ReferralLink? parseReferralUri(Uri? u, {String stagingHost = ''}) {
   if (u == null) return null;
-  final code = _cleanCode(u.queryParameters['ref']);
-  if (code == null) return null;
   final scheme = u.scheme.toLowerCase();
   final host = u.host.toLowerCase();
   if (scheme == 'offro') {
-    if (host != 'share-earn' || u.path != '/join' || u.userInfo.isNotEmpty || u.hasPort) return null;
+    final code = _cleanCode(u.queryParameters['ref']);
+    if (code == null || host != 'share-earn' || u.path != '/join' || u.userInfo.isNotEmpty || u.hasPort) return null;
     return ReferralLink(code, _seconds(u.queryParameters['t']));
   }
   if (scheme != 'https' || u.userInfo.isNotEmpty || (u.hasPort && u.port != 443)) return null;
-  final production = host == kReferralProductionHost && u.path == '/open';
-  final staging = stagingHost.isNotEmpty && host == stagingHost.toLowerCase() && isStagingHost(host) && u.path == '/share-earn/join';
+  // The short link is https://<host>/r/CODE; the longer /open?ref=CODE (production) and /share-earn/join?ref=CODE (staging) still count.
+  final short = u.pathSegments.length == 2 && u.pathSegments[0] == 'r';
+  final production = host == kReferralProductionHost && (u.path == '/open' || short);
+  final staging =
+      stagingHost.isNotEmpty && host == stagingHost.toLowerCase() && isStagingHost(host) && (u.path == '/share-earn/join' || short);
   if (!production && !staging) return null;
+  final code = _cleanCode(short ? u.pathSegments[1] : u.queryParameters['ref']);
+  if (code == null) return null;
   return ReferralLink(code, _seconds(u.queryParameters['t']));
 }
 

@@ -70,7 +70,6 @@ import 'screens/home/influencer_section.dart';
 import 'screens/influencer/my_influencer_profile.dart';
 import 'screens/wallet/wallet_page.dart';
 import 'screens/share_earn/share_earn_screens.dart';
-import 'screens/share_earn/share_earn_strings.dart';
 import 'core/services/referral_capture.dart';
 import 'screens/home/explore_tab.dart';
 import 'screens/home/profile_tab.dart';
@@ -3206,8 +3205,8 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
         if (!widget.isGuest)
           ProfileEntry(
               icon: OffroIcons.share,
-              label: ShareEarnStrings.heading,
-              note: ShareEarnStrings.profileNote,
+              label: context.l10n.shareEarnHeading,
+              note: context.l10n.shareEarnProfileNote,
               onTap: () => Navigator.push(
                   context, appRoute(ShareEarnActivityScreen(token: widget.token)))),
       ],

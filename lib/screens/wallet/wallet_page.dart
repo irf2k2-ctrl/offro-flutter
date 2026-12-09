@@ -11,7 +11,6 @@ import '../../core/services/rewards_state.dart';
 import '../../core/services/share_earn_service.dart';
 import '../../core/services/voucher_filter.dart';
 import '../share_earn/share_earn_screens.dart';
-import '../share_earn/share_earn_strings.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/design/design.dart';
 import '../../core/l10n/l10n.dart';
@@ -73,7 +72,7 @@ class _WalletState extends State<WalletPage> {
     try {
       final se = await ShareEarnService.fetch(widget.token);
       if (se != null && se.recent.isNotEmpty && mounted) {
-        setState(() => _history = mergeShareEarnActivity(_history, se.recent, title: ShareEarnStrings.activityTitle));
+        setState(() => _history = mergeShareEarnActivity(_history, se.recent, title: context.l10n.shareEarnActivityTitle));
       }
     } catch (e) {
       debugPrint('[OffrO] share & earn activity load error: $e');
@@ -201,7 +200,7 @@ class _WalletState extends State<WalletPage> {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.info_outline_rounded, size: 14, color: Colors.white.withValues(alpha: .85)),
                     const SizedBox(width: 6),
-                    Text(ShareEarnStrings.howRewardsWork,
+                    Text(context.l10n.walletHowTitle,
                       style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .90),
                         decoration: TextDecoration.underline, decorationColor: Colors.white.withValues(alpha: .60))),
                   ]),
@@ -231,9 +230,9 @@ class _WalletState extends State<WalletPage> {
         const OffroIcon(OffroIcons.gift, size: 22, color: OffroColors.primary),
         const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(ShareEarnStrings.vouchersEmptyTitle, style: OffroText.cardTitle.copyWith(fontSize: 14)),
+          Text(context.l10n.walletVouchersEmptyTitle, style: OffroText.cardTitle.copyWith(fontSize: 14)),
           const SizedBox(height: 2),
-          Text(ShareEarnStrings.vouchersEmptyNote,
+          Text(context.l10n.walletVouchersEmptyNote,
             style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w400, color: OffroColors.textMuted)),
         ])),
       ]));
@@ -253,7 +252,7 @@ class _WalletState extends State<WalletPage> {
                   Row(children: [
                     const OffroIcon(OffroIcons.gift, size: 20, color: OffroColors.primary),
                     const Spacer(),
-                    Text(ShareEarnStrings.voucherAllocated,
+                    Text(context.l10n.walletVoucherAllocated,
                       style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: OffroColors.primary)),
                   ]),
                   const SizedBox(height: 20),
@@ -265,7 +264,7 @@ class _WalletState extends State<WalletPage> {
                   ],
                   if ('${v['voucher_code'] ?? ''}'.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    Text('${ShareEarnStrings.voucherCode}: ${v['voucher_code']}',
+                    Text('${context.l10n.walletVoucherCode}: ${v['voucher_code']}',
                       style: OffroText.caption.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: OffroColors.text)),
                   ],
                 ]),
