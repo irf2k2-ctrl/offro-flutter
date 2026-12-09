@@ -14,13 +14,14 @@ void main() {
   group('ShareEarnInfo.fromJson', () {
     test('reads the backend view (no title or description is used)', () {
       final i = ShareEarnInfo.fromJson({
-        'enabled': true, 'title': 'ignored', 'description': 'ignored', 'share_text': 'hi\nhttps://x/open?ref=ABCD2345\nReferral code: ABCD2345',
+        'enabled': true, 'title': 'ignored', 'description': 'ignored', 'share_text': 'hi\nhttps://x/open?ref=ABCD2345',
         'points': 50, 'max_referrals': 3, 'shared': 4, 'registered': 2, 'limit_reached': false, 'referral_code': 'ABCD2345',
         'image_path': '/share-earn/image/IN?v=1', 'recent': [{'points': 50, 'date': '2026-12-01T10:00:00Z', 'note': 'x'}],
       });
       expect(i.enabled, isTrue);
       expect((i.points, i.maxReferrals, i.shared, i.registered), (50, 3, 4, 2));
-      expect(i.shareText, contains('Referral code: ABCD2345'));
+      expect(i.shareText, endsWith('https://x/open?ref=ABCD2345'));
+      expect(i.shareText.contains('Referral code'), isFalse);
       expect(i.imageUrl('https://api'), 'https://api/share-earn/image/IN?v=1');
     });
     test('a disabled or malformed response is safe', () {
@@ -232,15 +233,64 @@ void main() {
       expect(w.contains('                _howItWorks(),\n'), isFalse); // no longer a separate section
       expect(w, contains('Api.withdraw(widget.token, _redeemAt)')); // Redeem unchanged
     });
-    test('WhatsApp button: #25D366, white official icon, share image + clickable link + code', () {
+    test('WhatsApp button: #25D366, white official icon, share image + clickable link', () {
       final s = src('lib/screens/share_earn/share_earn_screens.dart');
       expect(s, contains('Color(0xFF25D366)'));
       expect(s, contains("Image.asset('assets/whatsapp_white.png'"));
-      expect(s, contains('ShareEarnShare.share(context, _info)'));
+      expect(s, contains('ShareEarnShare.share(ctx, i)'));
       final h = src('lib/core/widgets/share_earn_share.dart');
       expect(h, contains('Share.shareXFiles('));
       expect(h, contains('i.shareText'));
       expect(File('assets/whatsapp_white.png').existsSync(), isTrue);
+    });
+    test('details open in place (bottom sheet): no separate Share & Earn screen or route', () {
+      final s = src('lib/screens/share_earn/share_earn_screens.dart');
+      expect(s.contains('class ShareEarnScreen'), isFalse);
+      expect(s.contains('Navigator.push'), isFalse);
+      expect(s.contains('appRoute('), isFalse);
+      expect(s, contains('showModalBottomSheet('));
+      expect(s, contains('onOpen: () => _openSheet(ShareEarnSection.all)'));
+      expect(s, contains('onHow: () => _openSheet(ShareEarnSection.how)'));
+      expect(s, contains('onTerms: () => _openSheet(ShareEarnSection.terms)'));
+      expect(s, contains('Color(0x8CB8D9C3)')); // same check-circle colour as "How rewards work"
+    });
+    test('carousel: second card peeks in, swipe + dots, same height via the hidden balance card', () {
+      final s = src('lib/screens/share_earn/share_earn_screens.dart');
+      expect(s, contains('viewportFraction: _fraction'));
+      expect(s, contains('padEnds: false'));
+      expect(s, contains('for (int i = 0; i < 2; i++)'));
+      expect(s, contains('widget.rewardsCard'));
+    });
+    test('card layout: image contained above the curve, stats on their own line, whole block scales instead of clipping', () {
+      final s = src('lib/screens/share_earn/share_earn_screens.dart');
+      expect(s, contains('fit: BoxFit.contain'));
+      expect(s.contains('BoxFit.cover'), isFalse);
+      expect(s, contains('FittedBox('));
+      expect(s, contains('BoxFit.scaleDown'));
+      expect(s, contains("'\${ShareEarnStrings.shared} \${info.shared}  |  \${ShareEarnStrings.registered} \${info.registered}'"));
+      expect(s, contains('WhatsAppButton('));
+      expect(s.contains('ShareEarnStrings.cardAction'), isFalse); // the old green "Share & earn" pill is gone
+    });
+    test('sharing: original campaign image only, no referral code, native WhatsApp with share-sheet fallback', () {
+      final h = src('lib/core/widgets/share_earn_share.dart');
+      expect(h.contains('referralCode'), isFalse);
+      expect(h.contains('shareImageCode'), isFalse);
+      expect(h, contains('_downloadOriginal('));
+      expect(h, contains('sniffImageType('));
+      expect(h, contains("MethodChannel('com.offro.app/whatsapp_share')"));
+      expect(h, contains('Share.shareXFiles('));
+      final k = src('android/app/src/main/kotlin/com/offro/app/MainActivity.kt');
+      expect(k, contains('com.offro.app/whatsapp_share'));
+      expect(k, contains('"com.whatsapp"'));
+      expect(src('android/app/src/main/res/xml/file_paths.xml'), contains('cache-path'));
+    });
+    test('sniffImageType reads the real format from the bytes', () {
+      expect(sniffImageType([0x89, 0x50, 0x4E, 0x47, 0, 0])?.ext, 'png');
+      expect(sniffImageType([0xFF, 0xD8, 0xFF, 0xE0])?.mime, 'image/jpeg');
+      expect(sniffImageType([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])?.ext, 'webp');
+      expect(sniffImageType([0x47, 0x49, 0x46, 0x38, 0x39])?.ext, 'gif');
+      expect(sniffImageType('<html>'.codeUnits), isNull);
+      expect(sniffImageType(const []), isNull);
     });
     test('no manual referral-code entry anywhere; registration sends only the captured claim', () {
       final l = src('lib/screens/auth/login_screen.dart');
@@ -254,7 +304,7 @@ void main() {
       final s = src('lib/screens/share_earn/share_earn_screens.dart');
       expect(s.contains('info.title'), isFalse);
       expect(s.contains('.description'), isFalse);
-      expect(s, contains('ShareEarnStrings.earnLine(i.points)'));
+      expect(s, contains('ShareEarnStrings.earnLine(info.points)'));
     });
     test('Android/iOS link configuration: verified production App Link untouched, additive offro:// scheme', () {
       final m = src('android/app/src/main/AndroidManifest.xml');

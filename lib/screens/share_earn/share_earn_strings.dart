@@ -11,7 +11,7 @@ class ShareEarnStrings {
   static const perReferral = 'per successful referral';
   static const limitReached = 'Reward limit reached';
   static const limitReachedHint = 'You have earned the maximum rewards for this campaign.';
-  static const shareButton = 'Share on WhatsApp';
+  static const shareButton = 'WhatsApp';
   static const shareFailed = 'Could not open sharing. Please try again.';
   static const howItWorksTitle = 'How it works';
   static const step1 = 'Share your link with friends who are new to OffrO.';
@@ -19,6 +19,7 @@ class ShareEarnStrings {
   static const step3 = 'They verify their mobile number with an OTP.';
   static String earnLine(int points) => 'Earn $points ${points == 1 ? 'point' : 'points'} for every successful referral.';
   static const termsTitle = 'Terms and conditions';
+  static const termsLink = 'Terms & conditions';
   static const yourCode = 'Your referral code';
   static const activityTitle = 'Share & Earn reward';
   static const profileNote = 'Your referrals and rewards';
@@ -31,7 +32,6 @@ class ShareEarnStrings {
 
   // Share image
   static const shareImageHeadline = 'Invite friends to OffrO';
-  static const shareImageCode = 'Referral code';
 
   // Rewards tab
   static const howRewardsWork = 'How rewards work';

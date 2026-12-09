@@ -50,6 +50,16 @@ class ShareEarnInfo {
   }
 }
 
+/// The real type of an image from its first bytes (not from a URL), so the shared file keeps its original format. null = not an image.
+({String ext, String mime})? sniffImageType(List<int> b) {
+  bool at(int i, List<int> m) => b.length >= i + m.length && [for (int k = 0; k < m.length; k++) b[i + k] == m[k]].every((x) => x);
+  if (at(0, const [0x89, 0x50, 0x4E, 0x47])) return (ext: 'png', mime: 'image/png');
+  if (at(0, const [0xFF, 0xD8, 0xFF])) return (ext: 'jpg', mime: 'image/jpeg');
+  if (at(0, const [0x52, 0x49, 0x46, 0x46]) && at(8, const [0x57, 0x45, 0x42, 0x50])) return (ext: 'webp', mime: 'image/webp');
+  if (at(0, const [0x47, 0x49, 0x46, 0x38])) return (ext: 'gif', mime: 'image/gif');
+  return null;
+}
+
 /// Scan-history rows plus Share & Earn credits, newest first. Rows keep the same keys the Rewards activity list already reads
 /// (`store_name`, `date`, `points`); a row whose date cannot be read keeps its place relative to the other rows.
 List mergeShareEarnActivity(List history, List<ShareEarnActivity> credits, {String title = 'Share & Earn reward'}) {
