@@ -7363,6 +7363,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your referrals and rewards'**
   String get shareEarnProfileNote;
+
+  /// Subscribe Store: title of the Pay by Points card
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by Points'**
+  String get payByPointsTitle;
+
+  /// Subscribe Store: Pay by Points card description
+  ///
+  /// In en, this message translates to:
+  /// **'Use your earned OffRO reward points to subscribe your store.'**
+  String get payByPointsDesc;
+
+  /// Subscribe Store: points needed for the selected duration (set in Admin)
+  ///
+  /// In en, this message translates to:
+  /// **'Required Points: {points} Points'**
+  String payByPointsRequired(String points);
+
+  /// Subscribe Store: the merchant's current Rewards balance
+  ///
+  /// In en, this message translates to:
+  /// **'Available Points: {points} Points'**
+  String payByPointsAvailable(String points);
+
+  /// Subscribe Store: shown when the balance is below the requirement
+  ///
+  /// In en, this message translates to:
+  /// **'You need {points} more points to subscribe using rewards.'**
+  String payByPointsShortfall(String points);
+
+  /// Subscribe Store: the balance or requirement changed before the payment was processed
+  ///
+  /// In en, this message translates to:
+  /// **'Your available reward points have changed. Please refresh and try again.'**
+  String get payByPointsChanged;
+
+  /// Rewards > Recent Activity: title of a points payment
+  ///
+  /// In en, this message translates to:
+  /// **'Store Subscription'**
+  String get payByPointsActivityTitle;
+
+  /// Rewards > Recent Activity: title of returned points
+  ///
+  /// In en, this message translates to:
+  /// **'Store Subscription Reversal'**
+  String get payByPointsReversalTitle;
 }
 
 class _AppLocalizationsDelegate

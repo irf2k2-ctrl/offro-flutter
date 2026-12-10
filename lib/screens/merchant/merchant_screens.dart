@@ -29,6 +29,9 @@ import '../../core/constants/india_locations.dart';
 import '../../core/services/api_service.dart';
 import '../../core/pricing/country_money.dart';
 import '../../core/autopay/autopay_logic.dart';
+import '../../core/pay_by_points/pay_by_points_logic.dart';
+import '../../core/pay_by_points/pay_by_points_panel.dart';
+import '../../core/services/rewards_state.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/models/offro_location.dart';
 import '../../core/services/location_service.dart';
@@ -4273,13 +4276,21 @@ class _SubscribeState extends State<SubscribePage> {
   bool _confirmDialogOpen = false; // the blocking "Confirming payment" dialog is on screen (closed ONLY through _closeConfirmDialog)
   late final AutopayCheckoutController _apc;
   AutopayStatus? _apStatus;
-  bool get _useAutopay => autopayEffective(userChoice: _apChoice, serverAvailable: _apAvailable, discountApplied: _appliedCode != null);
+  // Pay by Reward Points (Store subscriptions only). The requirement is the plan's server-side `points_required`; the balance is the
+  // existing Rewards wallet. Points and UPI AutoPay / discount codes are mutually exclusive.
+  int? _ptsAvailable;          // Rewards balance (null until loaded)
+  bool _ptsChoice = false;     // the merchant switched Pay by Points on
+  bool _ptsBusy = false;       // a points payment is being processed: no repeated taps
+  String? _ptsReqId;           // one id per payment attempt (reused only when the outcome is unknown)
+  PointsOption get _ptsOption => PointsOption(pointsRequiredOf(_selectedPlanData), _ptsAvailable);
+  bool get _usePoints => payByPointsEffective(userChoice: _ptsChoice, option: _ptsOption);
+  bool get _useAutopay => !_usePoints && autopayEffective(userChoice: _apChoice, serverAvailable: _apAvailable, discountApplied: _appliedCode != null);
   AutopayStrings get _aps => AutopayStrings.forLanguage(Localizations.localeOf(context).languageCode);
 
   // Delegates to the shared previewDiscountAmount() helper (top of file) —
   // same formula used by Add Banner and Add Product's discount previews.
   double _previewDiscountAmount(double basePrice) =>
-      _appliedCode == null ? 0 : previewDiscountAmount(basePrice, _discountType, _discountValue);
+      (_appliedCode == null || _usePoints) ? 0 : previewDiscountAmount(basePrice, _discountType, _discountValue);
 
   // Razorpay instance must live for the lifetime of this page so its native
   // callbacks (success/error/external_wallet) are not garbage-collected while
@@ -4304,7 +4315,63 @@ class _SubscribeState extends State<SubscribePage> {
     );
     _loadPlans();
     _loadAutopay();
+    _loadPoints();
     _fromDate = DateTime.now().toIso8601String().substring(0,10);
+  }
+
+  /// Refreshes the Rewards balance from the existing wallet (a failed refresh keeps the last good value).
+  Future<void> _loadPoints() async {
+    final a = availablePointsFrom(await Api.getWallet(widget.token));
+    if (mounted && a != null) setState(() => _ptsAvailable = a);
+  }
+
+  /// Re-reads the plans so the Admin's current Points Required is used (selection kept).
+  Future<void> _refreshPlans() async {
+    final ps = await Api.getPlans(widget.token);
+    if (!mounted || ps.isEmpty) return;
+    setState(() {
+      _plans = ps;
+      for (final p in ps) { if (p["id"] == _selectedPlan) _selectedPlanData = Map.from(p); }
+    });
+  }
+
+  Future<void> _subscribeWithPoints() async {
+    if (_ptsBusy) return;                               // no repeated taps
+    final seenReq = _ptsOption.required, seenAvail = _ptsAvailable ?? -1;
+    setState(() { _ptsBusy = true; _loading = true; _msg = ""; });
+    try {
+      await Future.wait([_refreshPlans(), _loadPoints()]);   // latest requirement and balance before anything is redeemed
+      if (!mounted) return;
+      final opt = _ptsOption;
+      if (opt.required != seenReq || (opt.available ?? -2) != seenAvail || !opt.canUse) {
+        setState(() => _msg = context.l10n.payByPointsChanged);
+        return;
+      }
+      final reqId = _ptsReqId ??= newPointsRequestId();
+      final res = await Api.subscribeWithPoints(widget.token, payByPointsBody(
+          storeId: widget.store["_id"]?.toString() ?? "", plan: _selectedPlan, fromDate: _fromDate, requestId: reqId,
+          expectedRequired: opt.required, expectedAvailable: opt.available ?? 0));
+      _ptsReqId = null;
+      RewardsState.instance.markChanged();                // Rewards (balance + Recent Activity) refresh without a restart
+      if (!mounted) return;
+      _openSuccess(res["invoice_no"]?.toString() ?? "");
+    } catch (e) {
+      if (isDefinitiveAnswer(e)) _ptsReqId = null;
+      final kind = classifyPointsFailure(e);
+      await _loadPoints();
+      if (!mounted) return;
+      setState(() {
+        if (kind == PointsFailure.changed) {
+          _msg = context.l10n.payByPointsChanged;
+        } else if (kind == PointsFailure.insufficient) {
+          _msg = _ptsOption.shortfall > 0 ? context.l10n.payByPointsShortfall('${_ptsOption.shortfall}') : context.l10n.payByPointsChanged;
+        } else {
+          _msg = friendlyError(e, l10n: context.l10n);
+        }
+      });
+    } finally {
+      if (mounted) setState(() { _ptsBusy = false; _loading = false; });
+    }
   }
 
   Future<void> _loadAutopay() async {
@@ -4599,6 +4666,10 @@ class _SubscribeState extends State<SubscribePage> {
 
   Future<void> _subscribe() async {
     if (_selectedPlan.isEmpty) return;
+    if (_usePoints) {
+      await _subscribeWithPoints();
+      return;
+    }
     if (_useAutopay) {
       await _subscribeAutopay();
       return;
@@ -4734,7 +4805,7 @@ class _SubscribeState extends State<SubscribePage> {
       const SizedBox(height:10),
       ..._plans.map((p){
         final sel = _selectedPlan==p["id"];
-        return GestureDetector(onTap:()=>setState((){_selectedPlan=p["id"];_selectedPlanData=Map.from(p);}),
+        return GestureDetector(onTap:(){setState((){_selectedPlan=p["id"];_selectedPlanData=Map.from(p);}); _loadPoints();},
           child:Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(16),
             decoration:BoxDecoration(color:sel?kMerchantPrimary:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:sel?kMerchantPrimary:kMerchantBorder,width:sel?2:1)),
             child:Row(children:[
@@ -4777,6 +4848,11 @@ class _SubscribeState extends State<SubscribePage> {
             ]));
         }),
       ],
+      // ── Pay by Points: below Total Payable, before UPI AutoPay ──
+      if (_ptsOption.offered) ...[
+        const SizedBox(height:16),
+        PayByPointsPanel(option:_ptsOption,value:_usePoints,busy:_ptsBusy,onChanged:(v)=>setState(()=>_ptsChoice=v)),
+      ],
       if (_apStatus != null && _apStatus!.isLive) ...[
         const SizedBox(height:16),
         Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_apStatus!.hasProblem?Colors.red.shade300:kMerchantBorder)),
@@ -4788,7 +4864,8 @@ class _SubscribeState extends State<SubscribePage> {
             if (_apStatus!.canCancel) Align(alignment:AlignmentDirectional.centerStart,child:TextButton(onPressed:_cancelAutopay,child:Text(_aps.cancel,style:const TextStyle(color:Colors.red)))),
           ])),
       ],
-      if (_apAvailable && !(_apStatus?.isLive ?? false)) ...[
+      if (_apAvailable && !(_apStatus?.isLive ?? false)) AnimatedSize(duration:const Duration(milliseconds:200),alignment:Alignment.topCenter,
+        child:_usePoints ? const SizedBox(width:double.infinity) : Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         const SizedBox(height:16),
         Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_useAutopay?kMerchantPrimary:kMerchantBorder)),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -4803,9 +4880,11 @@ class _SubscribeState extends State<SubscribePage> {
             ),
             if (_appliedCode!=null) Text(_aps.discountNote,style:const TextStyle(fontSize:11,color:kMerchantMuted)),
           ])),
-      ],
+      ])),
+      // ── Discount Code (hidden, not removed, while Pay by Points is on) ──
+      AnimatedSize(duration:const Duration(milliseconds:200),alignment:Alignment.topCenter,
+        child:_usePoints ? const SizedBox(width:double.infinity) : Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       const SizedBox(height:16),
-      // ── Discount Code ──
       Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:kMerchantBorder)),
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(context.l10n.bizHaveADiscountCode,style:TextStyle(fontWeight:FontWeight.w600,color:kMerchantText,fontSize:13)),
@@ -4834,6 +4913,7 @@ class _SubscribeState extends State<SubscribePage> {
               GestureDetector(onTap:(){setState((){_appliedCode=null;_discountValue=0;_discountType=null;_discMsg="";_discC.clear();});},child:Text(context.l10n.bizRemove,style:TextStyle(fontSize:11,color:Colors.red,decoration:TextDecoration.underline)))]),
           ],
         ])),
+      ])),
       const SizedBox(height:24),
       SizedBox(height:52,child:ElevatedButton(
         onPressed:(_loading||_checkoutOpen)?null:_subscribe,

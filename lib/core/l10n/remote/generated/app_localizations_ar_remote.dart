@@ -4101,4 +4101,37 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   @override
   String get shareEarnProfileNote => _overrides['shareEarnProfileNote'] ?? super.shareEarnProfileNote;
 
+  @override
+  String get payByPointsTitle => _overrides['payByPointsTitle'] ?? super.payByPointsTitle;
+
+  @override
+  String get payByPointsDesc => _overrides['payByPointsDesc'] ?? super.payByPointsDesc;
+
+  @override
+  String payByPointsRequired(String points) {
+    final t = _overrides['payByPointsRequired'];
+    return t == null ? super.payByPointsRequired(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String payByPointsAvailable(String points) {
+    final t = _overrides['payByPointsAvailable'];
+    return t == null ? super.payByPointsAvailable(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String payByPointsShortfall(String points) {
+    final t = _overrides['payByPointsShortfall'];
+    return t == null ? super.payByPointsShortfall(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String get payByPointsChanged => _overrides['payByPointsChanged'] ?? super.payByPointsChanged;
+
+  @override
+  String get payByPointsActivityTitle => _overrides['payByPointsActivityTitle'] ?? super.payByPointsActivityTitle;
+
+  @override
+  String get payByPointsReversalTitle => _overrides['payByPointsReversalTitle'] ?? super.payByPointsReversalTitle;
+
 }

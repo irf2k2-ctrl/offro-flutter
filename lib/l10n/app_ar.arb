@@ -1211,5 +1211,13 @@
   "walletVouchersEmptyNote": "ستظهر القسائم التي تستبدلها هنا بعد تخصيصها لك.",
   "walletVoucherAllocated": "تم التخصيص",
   "walletVoucherCode": "رمز القسيمة",
-  "shareEarnProfileNote": "إحالاتك ومكافآتك"
+  "shareEarnProfileNote": "إحالاتك ومكافآتك",
+  "payByPointsTitle": "الدفع بالنقاط",
+  "payByPointsDesc": "استخدم نقاط مكافآت OffRO التي كسبتها للاشتراك في متجرك.",
+  "payByPointsRequired": "النقاط المطلوبة: {points} نقطة",
+  "payByPointsAvailable": "النقاط المتاحة: {points} نقطة",
+  "payByPointsShortfall": "تحتاج إلى {points} نقطة إضافية للاشتراك باستخدام المكافآت.",
+  "payByPointsChanged": "تغيّرت نقاط المكافآت المتاحة لديك. يرجى التحديث والمحاولة مرة أخرى.",
+  "payByPointsActivityTitle": "اشتراك المتجر",
+  "payByPointsReversalTitle": "استرجاع اشتراك المتجر"
 }

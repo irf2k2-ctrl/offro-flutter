@@ -8,6 +8,7 @@ import '../../core/services/api_service.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/services/prefs_service.dart';
 import '../../core/services/rewards_state.dart';
+import '../../core/pay_by_points/pay_by_points_logic.dart';
 import '../../core/services/share_earn_service.dart';
 import '../../core/services/voucher_filter.dart';
 import '../share_earn/share_earn_screens.dart';
@@ -48,7 +49,11 @@ class _WalletState extends State<WalletPage> {
     super.dispose();
   }
 
+  int _loadGen = 0;   // only the newest _load() may change the list (overlapping refreshes must not merge the same rows twice)
+
   Future<void> _load() async {
+    final gen = ++_loadGen;
+    bool stale() => gen != _loadGen || !mounted;
     try {
       final d = await Api.getWallet(widget.token);
       if (mounted) setState(() { vp = d["visit_points"] ?? 0; pp = d["pool_points"] ?? 0; _reward = RewardConfig.fromWallet(d); loading = false; });
@@ -63,7 +68,8 @@ class _WalletState extends State<WalletPage> {
     // Recent activity = the user's real scan history (same call as Scan History).
     try {
       final h = await Api.getRedemptions(widget.token);
-      if (mounted) setState(() => _history = h);
+      if (stale()) return;
+      setState(() => _history = h);
     } catch (e) {
       debugPrint('[OffrO] rewards activity load error: $e');
     }
@@ -71,11 +77,23 @@ class _WalletState extends State<WalletPage> {
     // leaves the list exactly as it was.
     try {
       final se = await ShareEarnService.fetch(widget.token);
-      if (se != null && se.recent.isNotEmpty && mounted) {
+      if (stale()) return;
+      if (se != null && se.recent.isNotEmpty) {
         setState(() => _history = mergeShareEarnActivity(_history, se.recent, title: context.l10n.shareEarnActivityTitle));
       }
     } catch (e) {
       debugPrint('[OffrO] share & earn activity load error: $e');
+    }
+    // Store subscriptions paid with Reward Points (and their reversals) come from the same Rewards ledger; failure leaves the list as it was.
+    try {
+      final ledger = await Api.walletHistory(widget.token);
+      if (stale()) return;
+      if (ledger.isNotEmpty) {
+        setState(() => _history = mergePointsActivity(_history, ledger,
+            spendTitle: context.l10n.payByPointsActivityTitle, reversalTitle: context.l10n.payByPointsReversalTitle));
+      }
+    } catch (e) {
+      debugPrint('[OffrO] points activity load error: $e');
     }
   }
 
@@ -366,11 +384,14 @@ class _WalletState extends State<WalletPage> {
                             maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: OffroText.cardTitle.copyWith(fontSize: 12)),
                           const SizedBox(height: 2),
-                          Text(context.l10n.walletEarnedOn(_dateLabel(context, ((rows[i] as Map)["date"] ?? "").toString())),
+                          Text(((rows[i] as Map)["source"] ?? "").toString().startsWith("STORE_SUBSCRIPTION")
+                              ? "${(rows[i] as Map)["description"] ?? ""} · ${_dateLabel(context, ((rows[i] as Map)["date"] ?? "").toString())}"
+                              : context.l10n.walletEarnedOn(_dateLabel(context, ((rows[i] as Map)["date"] ?? "").toString())),
                             style: OffroText.caption.copyWith(fontSize: 10, fontWeight: FontWeight.w400, color: OffroColors.textFaint)),
                         ])),
-                        Text("+${(rows[i] as Map)["points"] ?? 0}",
-                          style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF4F8068))),
+                        Text(activityPointsLabel((rows[i] as Map)["points"] ?? 0),
+                          style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w600,
+                              color: (((rows[i] as Map)["points"] is num) && ((rows[i] as Map)["points"] as num) < 0) ? const Color(0xFFB3261E) : const Color(0xFF4F8068))),
                       ]),
                     ),
                 ]),

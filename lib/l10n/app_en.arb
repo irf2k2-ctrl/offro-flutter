@@ -6907,5 +6907,60 @@
   "@shareEarnProfileNote": {
     "description": "Profile > My Activity: note under the Share & Earn row",
     "x-screen": "profile"
+  },
+  "payByPointsTitle": "Pay by Points",
+  "@payByPointsTitle": {
+    "description": "Subscribe Store: title of the Pay by Points card",
+    "x-screen": "subscribe_store"
+  },
+  "payByPointsDesc": "Use your earned OffRO reward points to subscribe your store.",
+  "@payByPointsDesc": {
+    "description": "Subscribe Store: Pay by Points card description",
+    "x-screen": "subscribe_store"
+  },
+  "payByPointsRequired": "Required Points: {points} Points",
+  "@payByPointsRequired": {
+    "description": "Subscribe Store: points needed for the selected duration (set in Admin)",
+    "x-screen": "subscribe_store",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "payByPointsAvailable": "Available Points: {points} Points",
+  "@payByPointsAvailable": {
+    "description": "Subscribe Store: the merchant's current Rewards balance",
+    "x-screen": "subscribe_store",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "payByPointsShortfall": "You need {points} more points to subscribe using rewards.",
+  "@payByPointsShortfall": {
+    "description": "Subscribe Store: shown when the balance is below the requirement",
+    "x-screen": "subscribe_store",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "payByPointsChanged": "Your available reward points have changed. Please refresh and try again.",
+  "@payByPointsChanged": {
+    "description": "Subscribe Store: the balance or requirement changed before the payment was processed",
+    "x-screen": "subscribe_store"
+  },
+  "payByPointsActivityTitle": "Store Subscription",
+  "@payByPointsActivityTitle": {
+    "description": "Rewards > Recent Activity: title of a points payment",
+    "x-screen": "rewards"
+  },
+  "payByPointsReversalTitle": "Store Subscription Reversal",
+  "@payByPointsReversalTitle": {
+    "description": "Rewards > Recent Activity: title of returned points",
+    "x-screen": "rewards"
   }
 }

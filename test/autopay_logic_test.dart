@@ -123,10 +123,29 @@ void main() {
       for (final f in dartFiles()) {
         final name = f.uri.pathSegments.last;
         if (allowed.contains(name)) continue;
-        final src = f.readAsStringSync();
+        var src = f.readAsStringSync();
+        // Pay by Points (Store subscriptions) is a separate payment option on the same screen. Its files may MENTION AutoPay in comments
+        // (it explains that the two are mutually exclusive) but their CODE must never reference AutoPay: no API, no logic, no mandate.
+        if (f.path.replaceAll('\\', '/').contains('lib/core/pay_by_points/')) src = src.replaceAll(RegExp(r'//.*'), '');
         if (RegExp('autopay', caseSensitive: false).hasMatch(src)) offenders.add(f.path);
       }
       expect(offenders, isEmpty);
+    });
+
+    test('Pay by Points code never calls or imports anything AutoPay', () {
+      final dir = Directory('lib/core/pay_by_points');
+      final files = dir.listSync().whereType<File>().where((f) => f.path.endsWith('.dart')).toList();
+      expect(files, isNotEmpty);
+      for (final f in files) {
+        final code = f.readAsStringSync().replaceAll(RegExp(r'//.*'), '');
+        expect(RegExp('autopay|mandate|razorpay', caseSensitive: false).hasMatch(code), isFalse, reason: f.path);
+      }
+      // its API method is its own endpoint and sits apart from the AutoPay ones
+      final api = File('lib/core/services/api_service.dart').readAsStringSync();
+      final m = RegExp(r'subscribeWithPoints\([^;]*;').firstMatch(api);
+      expect(m, isNotNull);
+      expect(m!.group(0)!.contains('/merchant/subscribe/points'), isTrue);
+      expect(m.group(0)!.toLowerCase().contains('autopay'), isFalse);
     });
 
     test('inside merchant_screens.dart only the SubscribePage (store subscription) uses AutoPay', () {

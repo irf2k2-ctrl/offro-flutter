@@ -4095,4 +4095,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareEarnProfileNote => 'إحالاتك ومكافآتك';
+
+  @override
+  String get payByPointsTitle => 'الدفع بالنقاط';
+
+  @override
+  String get payByPointsDesc =>
+      'استخدم نقاط مكافآت OffRO التي كسبتها للاشتراك في متجرك.';
+
+  @override
+  String payByPointsRequired(String points) {
+    return 'النقاط المطلوبة: $points نقطة';
+  }
+
+  @override
+  String payByPointsAvailable(String points) {
+    return 'النقاط المتاحة: $points نقطة';
+  }
+
+  @override
+  String payByPointsShortfall(String points) {
+    return 'تحتاج إلى $points نقطة إضافية للاشتراك باستخدام المكافآت.';
+  }
+
+  @override
+  String get payByPointsChanged =>
+      'تغيّرت نقاط المكافآت المتاحة لديك. يرجى التحديث والمحاولة مرة أخرى.';
+
+  @override
+  String get payByPointsActivityTitle => 'اشتراك المتجر';
+
+  @override
+  String get payByPointsReversalTitle => 'استرجاع اشتراك المتجر';
 }

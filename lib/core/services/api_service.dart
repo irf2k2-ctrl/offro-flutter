@@ -288,6 +288,10 @@ class Api {
       _post("/share-earn/claim", {"code": code, "install_id": installId, if (openedAtSeconds != null) "opened_at": openedAtSeconds});
   static Future<Map<String,dynamic>> shareEarnActivity(String token) async =>
       Map<String,dynamic>.from(await _get("/user/share-earn/activity", token: token) as Map);
+  /// The existing Rewards ledger (`point_transactions`); used for Recent Activity entries of store subscriptions paid with points.
+  static Future<List> walletHistory(String token) async {
+    try { return List.from(await _get("/user/wallet/history", token: token) as List); } catch (_) { return []; }
+  }
   static Future<List> walletVouchers(String token) async {
     try { return List.from(await _get("/user/wallet/vouchers", token: token) as List); } catch (_) { return []; }
   }
@@ -427,6 +431,9 @@ class Api {
   static Future<Map<String,dynamic>> autopayStatus(String token, String storeId) async {
     try { return Map<String,dynamic>.from(await _get("/merchant/autopay/status?store_id=$storeId", token: token) as Map); } catch (_) { return {"autopay": null}; }
   }
+  // Pay by Reward Points (Store subscriptions only): the server validates, redeems from the existing Rewards balance and activates.
+  static Future<Map<String,dynamic>> subscribeWithPoints(String token, Map body) =>
+      _post("/merchant/subscribe/points", body, token: token);
   static Future<Map<String,dynamic>> activateFreeSubscription(String token, Map body) =>
       _post("/merchant/subscribe/free", body, token: token);
   static Future<List> getInvoices(String token) async {

@@ -4116,4 +4116,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareEarnProfileNote => 'Your referrals and rewards';
+
+  @override
+  String get payByPointsTitle => 'Pay by Points';
+
+  @override
+  String get payByPointsDesc =>
+      'Use your earned OffRO reward points to subscribe your store.';
+
+  @override
+  String payByPointsRequired(String points) {
+    return 'Required Points: $points Points';
+  }
+
+  @override
+  String payByPointsAvailable(String points) {
+    return 'Available Points: $points Points';
+  }
+
+  @override
+  String payByPointsShortfall(String points) {
+    return 'You need $points more points to subscribe using rewards.';
+  }
+
+  @override
+  String get payByPointsChanged =>
+      'Your available reward points have changed. Please refresh and try again.';
+
+  @override
+  String get payByPointsActivityTitle => 'Store Subscription';
+
+  @override
+  String get payByPointsReversalTitle => 'Store Subscription Reversal';
 }
