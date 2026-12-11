@@ -4134,4 +4134,34 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   @override
   String get payByPointsReversalTitle => _overrides['payByPointsReversalTitle'] ?? super.payByPointsReversalTitle;
 
+  @override
+  String get bizLocOffDialogTitle => _overrides['bizLocOffDialogTitle'] ?? super.bizLocOffDialogTitle;
+
+  @override
+  String get bizLocOffDialogBody => _overrides['bizLocOffDialogBody'] ?? super.bizLocOffDialogBody;
+
+  @override
+  String get bizLocOffOpenSettings => _overrides['bizLocOffOpenSettings'] ?? super.bizLocOffOpenSettings;
+
+  @override
+  String get bizLocPermDialogTitle => _overrides['bizLocPermDialogTitle'] ?? super.bizLocPermDialogTitle;
+
+  @override
+  String get bizLocPermDialogBody => _overrides['bizLocPermDialogBody'] ?? super.bizLocPermDialogBody;
+
+  @override
+  String get bizDiscountCodeHint => _overrides['bizDiscountCodeHint'] ?? super.bizDiscountCodeHint;
+
+  @override
+  String payByPointsPillValue(String points) {
+    final t = _overrides['payByPointsPillValue'];
+    return t == null ? super.payByPointsPillValue(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String get payByPointsAvailableLabel => _overrides['payByPointsAvailableLabel'] ?? super.payByPointsAvailableLabel;
+
+  @override
+  String get payByPointsRequiredLabel => _overrides['payByPointsRequiredLabel'] ?? super.payByPointsRequiredLabel;
+
 }

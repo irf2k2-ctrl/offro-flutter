@@ -259,8 +259,27 @@ void main() {
       }
       final c = src('lib/screens/share_earn/share_earn_screens.dart');
       expect(c, contains('AlignmentDirectional'));
-      expect(c, contains('PositionedDirectional('));
       expect(c, contains('context.l10n'));
+      // Direction-awareness without requiring a particular widget: nothing is pinned to a physical left/right edge with a one-sided
+      // offset (only the symmetric left+right pair of the content area), and the content is laid out with Row / Column,
+      // which follow the text direction.
+      expect(RegExp(r'Positioned\(\s*left:\s*\d+,\s*top:').hasMatch(c), isFalse);
+      expect(RegExp(r'Positioned\(\s*right:\s*\d+,\s*top:').hasMatch(c), isFalse);
+      expect(c, contains('crossAxisAlignment: CrossAxisAlignment.start'));
+      expect(c, contains('Row(crossAxisAlignment: CrossAxisAlignment.center'));
+    });
+    test('heading is in the beige content area under the image, never an overlay on the campaign image', () {
+      final c = src('lib/screens/share_earn/share_earn_screens.dart');
+      final card = c.substring(c.indexOf('class ShareEarnCard'), c.indexOf('class ShareEarnDetails'));
+      final imageEnd = card.indexOf('_CurveGlossPainter(curveY)');
+      final heading = card.indexOf("ValueKey('share_earn_heading')");
+      final content = card.indexOf('top: curveY + 16');
+      expect(imageEnd, greaterThan(0));
+      expect(content, greaterThan(imageEnd));   // the content area starts below the curve
+      expect(heading, greaterThan(content));    // and the heading is inside it
+      // the only things positioned over the image part are the image itself and the curve gloss
+      expect(RegExp(r'PositionedDirectional\(').hasMatch(card), isFalse);
+      expect(card.substring(card.indexOf('Image.network'), content).contains('shareEarnHeading'), isFalse); // nothing between the image and the content area
     });
     test('caption: Arabic uses the translated message; both end with the short link; no referral code', () {
       final h = src('lib/core/widgets/share_earn_share.dart');
@@ -277,13 +296,19 @@ void main() {
       expect(m, contains('child: _HomeRewardsCard('));
       expect(m, contains('WalletPage(token: widget.token)'));
     });
-    test('Profile > My activity has Share & Earn right after Notifications and opens its own screen', () {
+    test('Profile > Share & Earn (right after Notifications) opens the existing Rewards tab on the card, no separate screen', () {
       final m = src('lib/main.dart');
       final n = m.indexOf('label: context.l10n.profileNotifications');
       final s = m.indexOf('label: context.l10n.shareEarnHeading');
       expect(n, greaterThan(0));
       expect(s, greaterThan(n));
-      expect(m, contains('ShareEarnActivityScreen(token: widget.token)'));
+      expect(m.contains('ShareEarnActivityScreen('), isFalse);
+      final tail = m.substring(s, s + 400);
+      expect(tail, contains('ShareEarnFocus.request();'));
+      expect(tail, contains('_onNavTap(3);'));
+      final e = src('lib/screens/share_earn/share_earn_screens.dart');
+      expect(e, contains('Scrollable.ensureVisible('));
+      expect(e, contains('animateToPage(1'));
     });
     test('the Rewards tab pager wraps the balance card; both cards get the same height', () {
       final w = src('lib/screens/wallet/wallet_page.dart');
@@ -311,6 +336,11 @@ void main() {
       expect(s, contains('Color(0xFF25D366)'));
       expect(s, contains("Image.asset('assets/whatsapp_white.png'"));
       expect(s, contains('ShareEarnShare.share(ctx, i)'));
+      // Logo + share icon only (no long text); label is only the accessibility name / tooltip.
+      expect(s, contains('Icons.share_rounded'));
+      expect(s, contains('message: label'));
+      // How it works / Terms show their complete label (wrapping, never ellipsised).
+      expect(s, contains('softWrap: true'));
       final h = src('lib/core/widgets/share_earn_share.dart');
       expect(h, contains('Share.shareXFiles('));
       expect(h, contains('i.shareText'));
@@ -341,8 +371,10 @@ void main() {
       expect(s, contains('child: ClipPath('));
       expect(s, contains('height: curveY + 20'));
       expect(s, contains('_AboveCurveClipper'));
-      expect(s, contains('l.shareEarnHeading.toUpperCase()')); // the name badge, styled like the Reward Points badge
-      expect(s, contains('OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6'));
+      // The heading is in the beige content area under the image, never drawn over the campaign image.
+      expect(s, contains("key: const ValueKey('share_earn_heading')"));
+      expect(s, contains('l.shareEarnHeading.toUpperCase()'));
+      expect(s.contains('PositionedDirectional(\n                  end: 14,'), isFalse);
       expect(s, contains("'\${l.shareEarnShared} \${info.shared}  |  \${l.shareEarnRegistered} \${info.registered}'"));
       expect(s, contains('Icons.info_outline_rounded'));
       expect(s, contains('class _InfoPill'));
@@ -350,6 +382,12 @@ void main() {
       expect(s, contains('FittedBox('));
       expect(s, contains('BoxFit.scaleDown'));
       expect(s.contains('shareEarnCardAction'), isFalse);
+    });
+    test('no old-design flicker: unknown state reserves space, answer is cached per customer', () {
+      final s = src('lib/screens/share_earn/share_earn_screens.dart');
+      expect(s, contains('static final Map<String, ShareEarnInfo?> _cache'));
+      expect(s, contains('if (!_resolved) {'));
+      expect(s, contains('_giveUpTimer'));
     });
     test('sharing: original campaign image only, no referral code, native WhatsApp with share-sheet fallback', () {
       final h = src('lib/core/widgets/share_earn_share.dart');

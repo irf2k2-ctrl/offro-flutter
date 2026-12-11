@@ -6962,5 +6962,55 @@
   "@payByPointsReversalTitle": {
     "description": "Rewards > Recent Activity: title of returned points",
     "x-screen": "rewards"
+  },
+  "bizLocOffDialogTitle": "Location is turned off",
+  "@bizLocOffDialogTitle": {
+    "description": "Add Store: pop-up title when the device location services are off",
+    "x-screen": "add_store"
+  },
+  "bizLocOffDialogBody": "Turn on your device location to use your current location for this store. You can open Location Settings now.",
+  "@bizLocOffDialogBody": {
+    "description": "Add Store: pop-up text when the device location services are off",
+    "x-screen": "add_store"
+  },
+  "bizLocOffOpenSettings": "Open Location Settings",
+  "@bizLocOffOpenSettings": {
+    "description": "Add Store: pop-up button that opens the device location settings",
+    "x-screen": "add_store"
+  },
+  "bizLocPermDialogTitle": "Location permission needed",
+  "@bizLocPermDialogTitle": {
+    "description": "Add Store: pop-up title when location permission is permanently denied",
+    "x-screen": "add_store"
+  },
+  "bizLocPermDialogBody": "Location permission was denied. Allow it in the app settings, then tap Use current location again.",
+  "@bizLocPermDialogBody": {
+    "description": "Add Store: pop-up text when location permission is permanently denied",
+    "x-screen": "add_store"
+  },
+  "bizDiscountCodeHint": "Enter code to get an offer.",
+  "@bizDiscountCodeHint": {
+    "description": "Subscribe Store: sub-line of the collapsed discount code row",
+    "x-screen": "subscribe_store"
+  },
+  "payByPointsPillValue": "{points} Points",
+  "@payByPointsPillValue": {
+    "description": "Subscribe Store: value inside the Available / Required pill",
+    "x-screen": "subscribe_store",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "payByPointsAvailableLabel": "Available",
+  "@payByPointsAvailableLabel": {
+    "description": "Subscribe Store: small label under the Available points pill",
+    "x-screen": "subscribe_store"
+  },
+  "payByPointsRequiredLabel": "Required",
+  "@payByPointsRequiredLabel": {
+    "description": "Subscribe Store: small label under the Required points pill",
+    "x-screen": "subscribe_store"
   }
 }

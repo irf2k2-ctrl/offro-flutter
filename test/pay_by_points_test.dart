@@ -146,8 +146,11 @@ void main() {
           option: const PointsOption(50, 80), value: on, onChanged: (v) => set(() => on = v)))));
       expect(find.text('Pay by Points'), findsOneWidget);
       expect(find.text('Use your earned OffRO reward points to subscribe your store.'), findsOneWidget);
-      expect(find.text('Required Points: 50 Points'), findsOneWidget);
-      expect(find.text('Available Points: 80 Points'), findsOneWidget);
+      // Small rounded pills with their label below.
+      expect(find.descendant(of: find.byKey(const ValueKey('pay_by_points_required')), matching: find.text('50 Points')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('pay_by_points_available')), matching: find.text('80 Points')), findsOneWidget);
+      expect(find.text('Required'), findsOneWidget);
+      expect(find.text('Available'), findsOneWidget);
       expect(find.byKey(const ValueKey('pay_by_points_shortfall')), findsNothing);
       await t.tap(find.byKey(const ValueKey('pay_by_points_switch')));
       await t.pump();
@@ -211,7 +214,8 @@ void main() {
 
   group('translations', () {
     const keys = ['payByPointsTitle', 'payByPointsDesc', 'payByPointsRequired', 'payByPointsAvailable', 'payByPointsShortfall',
-      'payByPointsChanged', 'payByPointsActivityTitle', 'payByPointsReversalTitle'];
+      'payByPointsChanged', 'payByPointsActivityTitle', 'payByPointsReversalTitle', 'payByPointsPillValue', 'payByPointsAvailableLabel',
+      'payByPointsRequiredLabel'];
     test('every key exists in English and Arabic ARB files with the same placeholders', () {
       final en = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync()) as Map;
       final ar = jsonDecode(File('lib/l10n/app_ar.arb').readAsStringSync()) as Map;

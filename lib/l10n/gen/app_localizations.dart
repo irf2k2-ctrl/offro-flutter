@@ -7411,6 +7411,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Store Subscription Reversal'**
   String get payByPointsReversalTitle;
+
+  /// Add Store: pop-up title when the device location services are off
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off'**
+  String get bizLocOffDialogTitle;
+
+  /// Add Store: pop-up text when the device location services are off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on your device location to use your current location for this store. You can open Location Settings now.'**
+  String get bizLocOffDialogBody;
+
+  /// Add Store: pop-up button that opens the device location settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open Location Settings'**
+  String get bizLocOffOpenSettings;
+
+  /// Add Store: pop-up title when location permission is permanently denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission needed'**
+  String get bizLocPermDialogTitle;
+
+  /// Add Store: pop-up text when location permission is permanently denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied. Allow it in the app settings, then tap Use current location again.'**
+  String get bizLocPermDialogBody;
+
+  /// Subscribe Store: sub-line of the collapsed discount code row
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code to get an offer.'**
+  String get bizDiscountCodeHint;
+
+  /// Subscribe Store: value inside the Available / Required pill
+  ///
+  /// In en, this message translates to:
+  /// **'{points} Points'**
+  String payByPointsPillValue(String points);
+
+  /// Subscribe Store: small label under the Available points pill
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get payByPointsAvailableLabel;
+
+  /// Subscribe Store: small label under the Required points pill
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get payByPointsRequiredLabel;
 }
 
 class _AppLocalizationsDelegate

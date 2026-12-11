@@ -1219,5 +1219,14 @@
   "payByPointsShortfall": "تحتاج إلى {points} نقطة إضافية للاشتراك باستخدام المكافآت.",
   "payByPointsChanged": "تغيّرت نقاط المكافآت المتاحة لديك. يرجى التحديث والمحاولة مرة أخرى.",
   "payByPointsActivityTitle": "اشتراك المتجر",
-  "payByPointsReversalTitle": "استرجاع اشتراك المتجر"
+  "payByPointsReversalTitle": "استرجاع اشتراك المتجر",
+  "bizLocOffDialogTitle": "خدمات الموقع متوقفة",
+  "bizLocOffDialogBody": "شغّل خدمات الموقع في جهازك لاستخدام موقعك الحالي لهذا المتجر. يمكنك فتح إعدادات الموقع الآن.",
+  "bizLocOffOpenSettings": "فتح إعدادات الموقع",
+  "bizLocPermDialogTitle": "إذن الموقع مطلوب",
+  "bizLocPermDialogBody": "تم رفض إذن الموقع. اسمح به من إعدادات التطبيق ثم اضغط على استخدام الموقع الحالي مرة أخرى.",
+  "bizDiscountCodeHint": "أدخل الرمز للحصول على عرض.",
+  "payByPointsPillValue": "{points} نقطة",
+  "payByPointsAvailableLabel": "المتاحة",
+  "payByPointsRequiredLabel": "المطلوبة"
 }

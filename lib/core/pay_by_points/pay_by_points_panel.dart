@@ -35,12 +35,15 @@ class PayByPointsPanel extends StatelessWidget {
           value: value && option.canUse,
           onChanged: enabled ? onChanged : null,
         ),
-        const SizedBox(height: 6),
-        Text(t.payByPointsRequired('${option.required}'),
-            key: const ValueKey('pay_by_points_required'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: kMerchantText)),
-        const SizedBox(height: 2),
-        Text(option.loaded ? t.payByPointsAvailable('${option.available}') : t.payByPointsAvailable('-'),
-            key: const ValueKey('pay_by_points_available'), style: const TextStyle(fontSize: 13, color: kMerchantMuted)),
+        const SizedBox(height: 8),
+        // Available / Required as small rounded pills with a small label below each (live values from the page's PointsOption).
+        Row(children: [
+          _pill(const ValueKey('pay_by_points_available'), option.loaded ? t.payByPointsPillValue('${option.available}') : t.payByPointsPillValue('-'),
+              t.payByPointsAvailableLabel, kMerchantLight.withValues(alpha: .6), kMerchantPrimary),
+          const SizedBox(width: 14),
+          _pill(const ValueKey('pay_by_points_required'), t.payByPointsPillValue('${option.required}'), t.payByPointsRequiredLabel,
+              const Color(0xFFF1EFE8), kMerchantText),
+        ]),
         if (option.shortfall > 0) ...[
           const SizedBox(height: 6),
           Text(t.payByPointsShortfall('${option.shortfall}'),
@@ -49,4 +52,15 @@ class PayByPointsPanel extends StatelessWidget {
       ]),
     );
   }
+
+  Widget _pill(Key key, String value, String label, Color bg, Color fg) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          key: key,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+          child: Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: fg)),
+        ),
+        const SizedBox(height: 3),
+        Text(label, style: const TextStyle(fontSize: 11, color: kMerchantMuted)),
+      ]);
 }

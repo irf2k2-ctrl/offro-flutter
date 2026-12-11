@@ -3201,14 +3201,16 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             note: context.l10n.profileNotificationsNote,
             onTap: () =>
                 Navigator.push(context, appRoute(NotificationsPage()))),
-        // Share & Earn: the customer's own referral counts and reward credits (separate from scan and voucher activity).
+        // Share & Earn: opens the existing Rewards tab, positioned on the Share & Earn card (no separate screen).
         if (!widget.isGuest)
           ProfileEntry(
               icon: OffroIcons.share,
               label: context.l10n.shareEarnHeading,
               note: context.l10n.shareEarnProfileNote,
-              onTap: () => Navigator.push(
-                  context, appRoute(ShareEarnActivityScreen(token: widget.token)))),
+              onTap: () {
+                ShareEarnFocus.request();
+                _onNavTap(3);
+              }),
       ],
       account: [
         if (!widget.isGuest)

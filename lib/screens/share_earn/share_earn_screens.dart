@@ -2,6 +2,8 @@
 // OffrO Share & Earn - Rewards-tab pager (second swipeable card), the card, its How it works / Terms panels and My Activity > Share & Earn.
 // The existing Reward Points card is passed in and shown as before; this file never changes its logic.
 // All text comes from the app's translation keys (`shareEarn*`), so English and Arabic (RTL) are managed in Translation Management.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -16,6 +18,18 @@ const Color kWhatsAppGreen = Color(0xFF25D366);
 
 /// The two information panels of the card (the same bottom-sheet presentation as "How rewards work" on the Reward Points card).
 enum ShareEarnSection { how, terms }
+
+/// "Share & Earn" in the customer Profile opens the existing Rewards tab and asks it to bring the Share & Earn card into view.
+/// [request] is called by the Profile; the pager (which may not exist yet when the Rewards tab is first built) consumes it once.
+class ShareEarnFocus {
+  ShareEarnFocus._();
+  static bool pending = false;
+  static final ValueNotifier<int> tick = ValueNotifier<int>(0);
+  static void request() {
+    pending = true;
+    tick.value = tick.value + 1;
+  }
+}
 
 /// Rewards tab: the Reward Points balance card, plus a second swipeable Share & Earn card ONLY when the backend says the campaign is
 /// enabled for this customer's country. Guests, a disabled campaign, or any load failure leave the original single card untouched.
@@ -35,8 +49,16 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
   /// Share of the width one page takes: the rest lets the second card peek in from the right.
   static const double _fraction = 0.88;
 
+  /// Last answer per signed-in customer (in memory). The Rewards tab is rebuilt often: with a cached answer the very first frame is already
+  /// the final design, so the screen no longer flashes the single-card layout before switching to the pager.
+  static final Map<String, ShareEarnInfo?> _cache = {};
+  static const Duration _giveUp = Duration(seconds: 3);
+
   ShareEarnInfo? _info;
+  bool _resolved = false; // true once we know whether the campaign shows (cached answer, a load result, a guest, or the safety timeout)
+  Timer? _giveUpTimer;
   int _page = 0;
+  final GlobalKey _pagerKey = GlobalKey();
   PageController? _ctl;
   final _infoN = ValueNotifier<ShareEarnInfo>(const ShareEarnInfo());
   final _busyN = ValueNotifier<bool>(false);
@@ -46,7 +68,31 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
   void initState() {
     super.initState();
     _ctl = PageController(viewportFraction: _fraction);
+    final cached = widget.token.isEmpty || widget.isGuest ? null : _cache[widget.token];
+    _info = cached;
+    _resolved = widget.isGuest || widget.token.isEmpty || _cache.containsKey(widget.token);
+    if (cached != null) _infoN.value = cached;
+    ShareEarnFocus.tick.addListener(_consumeFocus);
     _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _consumeFocus());
+  }
+
+  /// Profile > Share & Earn: show the Share & Earn card (second page) and scroll the Rewards list so the card is fully visible.
+  /// Waits (keeps `pending`) until the campaign state is known; if the campaign is off for this customer the Rewards screen just opens.
+  void _consumeFocus() {
+    if (!ShareEarnFocus.pending || !mounted || !_resolved) return;
+    ShareEarnFocus.pending = false;
+    final i = _info;
+    if (i == null || !i.enabled) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final c = _ctl;
+      if (c != null && c.hasClients) c.animateToPage(1, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+      final ctx = _pagerKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx, alignment: 0.15, duration: const Duration(milliseconds: 400), curve: Curves.easeOutCubic);
+      }
+    });
   }
 
   @override
@@ -57,6 +103,8 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
 
   @override
   void dispose() {
+    _giveUpTimer?.cancel();
+    ShareEarnFocus.tick.removeListener(_consumeFocus);
     _ctl?.dispose();
     _infoN.dispose();
     _busyN.dispose();
@@ -65,16 +113,30 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
 
   void _set(ShareEarnInfo? i) {
     if (!mounted) return;
-    setState(() => _info = i);
+    _giveUpTimer?.cancel();
+    setState(() {
+      _info = i;
+      _resolved = true;
+    });
     if (i != null) _infoN.value = i;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _consumeFocus());
   }
 
   Future<void> _load() async {
     if (widget.isGuest || widget.token.isEmpty) {
-      if (_info != null) _set(null);
+      _set(null);
       return;
     }
-    _set(await ShareEarnService.fetch(widget.token));
+    if (!_resolved) {
+      // Unknown yet: keep the space reserved (below) for at most a few seconds, then fall back to the single card.
+      _giveUpTimer = Timer(_giveUp, () {
+        if (mounted && !_resolved) setState(() => _resolved = true);
+      });
+    }
+    final token = widget.token;
+    final i = await ShareEarnService.fetch(token);
+    _cache[token] = i;
+    _set(i);
   }
 
   /// Shares the image + link, then tells the backend (a share is counted only after the share action opened; idempotent per share id).
@@ -125,8 +187,12 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
   @override
   Widget build(BuildContext context) {
     final info = _info;
+    if (!_resolved) {
+      // Not known yet: reserve exactly the card's size (nothing visible) instead of showing the single-card design first.
+      return Visibility(visible: false, maintainSize: true, maintainAnimation: true, maintainState: true, child: widget.rewardsCard);
+    }
     if (info == null || !info.enabled) return widget.rewardsCard;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
+    return Column(key: _pagerKey, mainAxisSize: MainAxisSize.min, children: [
       LayoutBuilder(builder: (context, c) {
         final pageW = c.maxWidth * _fraction;
         return Stack(children: [
@@ -180,7 +246,8 @@ class _RewardsCardPagerState extends State<RewardsCardPager> {
   }
 }
 
-/// The WhatsApp-style button used on the card: official white glyph + "WhatsApp" on #25D366 (rounded pill).
+/// The WhatsApp share button on the card: the white WhatsApp glyph + a share icon on #25D366 (rounded pill). No text: the label is only
+/// the accessibility / tooltip name. A 44 px minimum height keeps it easy to tap.
 class WhatsAppButton extends StatelessWidget {
   final bool enabled;
   final bool busy;
@@ -195,24 +262,27 @@ class WhatsAppButton extends StatelessWidget {
       button: true,
       enabled: on,
       label: label,
-      child: Material(
-        color: on ? kWhatsAppGreen : kWhatsAppGreen.withValues(alpha: .45),
-        borderRadius: OffroRadii.pillRadius,
-        child: InkWell(
+      child: Tooltip(
+        message: label,
+        child: Material(
+          color: on ? kWhatsAppGreen : kWhatsAppGreen.withValues(alpha: .45),
           borderRadius: OffroRadii.pillRadius,
-          onTap: on ? onPressed : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-            child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Image.asset('assets/whatsapp_white.png', width: 22, height: 22, semanticLabel: 'WhatsApp'),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700, decoration: TextDecoration.none)),
+          child: InkWell(
+            borderRadius: OffroRadii.pillRadius,
+            onTap: on ? onPressed : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44, minWidth: 72),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Image.asset('assets/whatsapp_white.png', width: 24, height: 24, excludeFromSemantics: true),
+                  const SizedBox(width: 8),
+                  busy
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : const Icon(Icons.share_rounded, size: 19, color: Colors.white),
+                ]),
               ),
-            ]),
+            ),
           ),
         ),
       ),
@@ -242,13 +312,13 @@ class _InfoPill extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             child: Row(children: [
-              const Icon(Icons.info_outline_rounded, size: 17, color: OffroColors.primary),
-              const SizedBox(width: 7),
+              const Icon(Icons.info_outline_rounded, size: 16, color: OffroColors.primary),
+              const SizedBox(width: 6),
+              // The complete label, never cut with "…": it wraps onto a second line instead (English and Arabic).
               Expanded(
                 child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: OffroText.caption.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, color: OffroColors.text)),
+                    softWrap: true,
+                    style: OffroText.caption.copyWith(fontSize: 10.5, height: 1.2, fontWeight: FontWeight.w700, color: OffroColors.text)),
               ),
             ]),
           ),
@@ -361,17 +431,6 @@ class ShareEarnCard extends StatelessWidget {
                   ),
                 ),
                 Positioned.fill(child: CustomPaint(painter: _CurveGlossPainter(curveY))),
-                // Name badge: same style as the Reward Points badge (pill, small spaced capitals).
-                PositionedDirectional(
-                  end: 14,
-                  top: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .70), borderRadius: OffroRadii.pillRadius),
-                    child: Text(l.shareEarnHeading.toUpperCase(),
-                        style: OffroText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.6, fontWeight: FontWeight.w500, color: OffroColors.primary)),
-                  ),
-                ),
                 Positioned(
                   left: 20,
                   right: 20,
@@ -383,39 +442,47 @@ class ShareEarnCard extends StatelessWidget {
                     child: SizedBox(
                       width: innerW,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text.rich(
-                            TextSpan(children: [
-                              TextSpan(text: '${info.points}', style: OffroText.titleSm.copyWith(fontSize: 28, color: OffroColors.text)),
-                              TextSpan(
-                                  text: ' ${l.shareEarnPointsPerReferral}',
-                                  style: OffroText.caption.copyWith(fontSize: 13, fontWeight: FontWeight.w500, color: OffroColors.text)),
-                            ]),
-                            maxLines: 2),
-                        const SizedBox(height: 2),
-                        // Its own full-width line below the points line.
-                        Text('${l.shareEarnShared} ${info.shared}  |  ${l.shareEarnRegistered} ${info.registered}',
-                            style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w500, color: OffroColors.text)),
-                        const SizedBox(height: 10),
+                        // The heading lives in the beige content area (nothing is drawn over the campaign image).
+                        Text(l.shareEarnHeading.toUpperCase(),
+                            key: const ValueKey('share_earn_heading'),
+                            style: OffroText.eyebrow.copyWith(fontSize: 10.5, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: OffroColors.primary)),
+                        const SizedBox(height: 4),
                         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                           Expanded(
-                            flex: 11,
-                            child: Builder(
-                                builder: (bc) => WhatsAppButton(
-                                    enabled: !info.limitReached,
-                                    busy: busy,
-                                    label: info.limitReached ? l.shareEarnLimitReached : l.shareEarnWhatsApp,
-                                    onPressed: () => onShare(bc))),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            flex: 10,
-                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              _InfoPill(label: l.shareEarnHowItWorks, onTap: onHow),
-                              const SizedBox(height: 6),
-                              _InfoPill(label: l.shareEarnTermsLink, onTap: onTerms),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                              Text.rich(
+                                  TextSpan(children: [
+                                    TextSpan(text: '${info.points}', style: OffroText.titleSm.copyWith(fontSize: 26, color: OffroColors.text)),
+                                    TextSpan(
+                                        text: ' ${l.shareEarnPointsPerReferral}',
+                                        style: OffroText.caption.copyWith(fontSize: 12.5, fontWeight: FontWeight.w500, color: OffroColors.text)),
+                                  ]),
+                                  maxLines: 2),
+                              const SizedBox(height: 2),
+                              Text('${l.shareEarnShared} ${info.shared}  |  ${l.shareEarnRegistered} ${info.registered}',
+                                  style: OffroText.caption.copyWith(fontSize: 11.5, fontWeight: FontWeight.w500, color: OffroColors.text)),
+                              if (info.limitReached)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(l.shareEarnLimitReached,
+                                      style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: OffroColors.text)),
+                                ),
                             ]),
                           ),
+                          const SizedBox(width: 10),
+                          Builder(
+                              builder: (bc) => WhatsAppButton(
+                                  enabled: !info.limitReached, busy: busy, label: l.shareEarnWhatsApp, onPressed: () => onShare(bc))),
                         ]),
+                        const SizedBox(height: 8),
+                        // How it works / Terms & conditions: below the WhatsApp button, full labels.
+                        IntrinsicHeight(
+                          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            Expanded(child: _InfoPill(label: l.shareEarnHowItWorks, onTap: onHow)),
+                            const SizedBox(width: 8),
+                            Expanded(child: _InfoPill(label: l.shareEarnTermsLink, onTap: onTerms)),
+                          ]),
+                        ),
                       ]),
                     ),
                   ),
