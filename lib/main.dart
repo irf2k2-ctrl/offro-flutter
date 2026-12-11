@@ -69,6 +69,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/home/influencer_section.dart';
 import 'screens/influencer/my_influencer_profile.dart';
 import 'screens/wallet/wallet_page.dart';
+import 'screens/share_earn/share_earn_screens.dart';
+import 'core/services/referral_capture.dart';
 import 'screens/home/explore_tab.dart';
 import 'screens/home/profile_tab.dart';
 import 'screens/payment/payment_success_screen.dart';
@@ -397,6 +399,7 @@ Future<void> main() async {
   await enforceLanguagePolicy();
   LanguagePolicyWatcher.attach();
   runApp(const MyApp());
+  unawaited(ReferralCapture.start()); // Share & Earn: automatic referral-link capture (no UI)
   unawaited(RemoteTranslationService.instance
       .refresh(reason: RemoteRefreshReason.startup));
 }
@@ -3198,6 +3201,16 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             note: context.l10n.profileNotificationsNote,
             onTap: () =>
                 Navigator.push(context, appRoute(NotificationsPage()))),
+        // Share & Earn: opens the existing Rewards tab, positioned on the Share & Earn card (no separate screen).
+        if (!widget.isGuest)
+          ProfileEntry(
+              icon: OffroIcons.share,
+              label: context.l10n.shareEarnHeading,
+              note: context.l10n.shareEarnProfileNote,
+              onTap: () {
+                ShareEarnFocus.request();
+                _onNavTap(3);
+              }),
       ],
       account: [
         if (!widget.isGuest)

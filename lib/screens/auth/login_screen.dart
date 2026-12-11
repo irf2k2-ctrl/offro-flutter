@@ -33,6 +33,7 @@ import '../../core/phone/device_country.dart';
 import '../../core/services/staging_gate.dart';
 import 'otp_probe_results_screen.dart';
 import 'login_layout.dart';
+import '../../core/services/referral_capture.dart';
 
 // ── MSG91 Widget credentials ─────────────────────────────────────────────────
 const _kWidgetId  = '36656f6a786e313430373338';
@@ -1401,7 +1402,11 @@ class _LoginState extends State<LoginScreen> with TickerProviderStateMixin {
         // Registration: block if already registered
         final check = await Api.checkUserPhone(phone, country: iso);
         if (check) { _setMsg(context.l10n.authAlreadyRegistered); setState(() => _loading = false); return; }
-        await Api.registerUser(_nameC.text.trim(), phone, consent: _agreed, whatsappConsent: _agreed, country: iso);
+        // Share & Earn: the referral captured automatically from the invite link (never typed). The server decides whether it qualifies.
+        final claimId = await ReferralCapture.pendingClaimId();
+        await Api.registerUser(_nameC.text.trim(), phone, consent: _agreed, whatsappConsent: _agreed, country: iso,
+            referralClaimId: claimId.isEmpty ? null : claimId);
+        if (claimId.isNotEmpty) await ReferralCapture.clear(); // consumed by the registration; the first attribution stands server-side
       } else {
         // Login: block if NOT registered
         final check = await Api.checkUserPhone(phone, country: iso);

@@ -3981,4 +3981,187 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   @override
   String get loginSocialWebsite => _overrides['loginSocialWebsite'] ?? super.loginSocialWebsite;
 
+  @override
+  String get shareEarnHeading => _overrides['shareEarnHeading'] ?? super.shareEarnHeading;
+
+  @override
+  String get shareEarnRewardPoints => _overrides['shareEarnRewardPoints'] ?? super.shareEarnRewardPoints;
+
+  @override
+  String get shareEarnHowItWorks => _overrides['shareEarnHowItWorks'] ?? super.shareEarnHowItWorks;
+
+  @override
+  String get shareEarnTermsLink => _overrides['shareEarnTermsLink'] ?? super.shareEarnTermsLink;
+
+  @override
+  String get shareEarnTermsText => _overrides['shareEarnTermsText'] ?? super.shareEarnTermsText;
+
+  @override
+  String get shareEarnPointsPerReferral => _overrides['shareEarnPointsPerReferral'] ?? super.shareEarnPointsPerReferral;
+
+  @override
+  String get shareEarnShared => _overrides['shareEarnShared'] ?? super.shareEarnShared;
+
+  @override
+  String get shareEarnRegistered => _overrides['shareEarnRegistered'] ?? super.shareEarnRegistered;
+
+  @override
+  String get shareEarnSuccessfulReferral => _overrides['shareEarnSuccessfulReferral'] ?? super.shareEarnSuccessfulReferral;
+
+  @override
+  String get shareEarnPendingReferral => _overrides['shareEarnPendingReferral'] ?? super.shareEarnPendingReferral;
+
+  @override
+  String get shareEarnLimitReached => _overrides['shareEarnLimitReached'] ?? super.shareEarnLimitReached;
+
+  @override
+  String get shareEarnLimitReachedHint => _overrides['shareEarnLimitReachedHint'] ?? super.shareEarnLimitReachedHint;
+
+  @override
+  String get shareEarnWhatsApp => _overrides['shareEarnWhatsApp'] ?? super.shareEarnWhatsApp;
+
+  @override
+  String get shareEarnShareMessage => _overrides['shareEarnShareMessage'] ?? super.shareEarnShareMessage;
+
+  @override
+  String get shareEarnDownload => _overrides['shareEarnDownload'] ?? super.shareEarnDownload;
+
+  @override
+  String get shareEarnStatusSuccess => _overrides['shareEarnStatusSuccess'] ?? super.shareEarnStatusSuccess;
+
+  @override
+  String get shareEarnStatusAlreadyRegistered => _overrides['shareEarnStatusAlreadyRegistered'] ?? super.shareEarnStatusAlreadyRegistered;
+
+  @override
+  String get shareEarnStatusInvalid => _overrides['shareEarnStatusInvalid'] ?? super.shareEarnStatusInvalid;
+
+  @override
+  String get shareEarnStatusFailed => _overrides['shareEarnStatusFailed'] ?? super.shareEarnStatusFailed;
+
+  @override
+  String get shareEarnShareFailed => _overrides['shareEarnShareFailed'] ?? super.shareEarnShareFailed;
+
+  @override
+  String get shareEarnStep1 => _overrides['shareEarnStep1'] ?? super.shareEarnStep1;
+
+  @override
+  String get shareEarnStep2 => _overrides['shareEarnStep2'] ?? super.shareEarnStep2;
+
+  @override
+  String get shareEarnStep3 => _overrides['shareEarnStep3'] ?? super.shareEarnStep3;
+
+  @override
+  String shareEarnEarnLine(String points) {
+    final t = _overrides['shareEarnEarnLine'];
+    return t == null ? super.shareEarnEarnLine(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String get shareEarnPointSingular => _overrides['shareEarnPointSingular'] ?? super.shareEarnPointSingular;
+
+  @override
+  String get shareEarnPointsWord => _overrides['shareEarnPointsWord'] ?? super.shareEarnPointsWord;
+
+  @override
+  String get shareEarnActivityTitle => _overrides['shareEarnActivityTitle'] ?? super.shareEarnActivityTitle;
+
+  @override
+  String get shareEarnActivityScreenTitle => _overrides['shareEarnActivityScreenTitle'] ?? super.shareEarnActivityScreenTitle;
+
+  @override
+  String get shareEarnActivityCreditsTitle => _overrides['shareEarnActivityCreditsTitle'] ?? super.shareEarnActivityCreditsTitle;
+
+  @override
+  String get shareEarnActivityNone => _overrides['shareEarnActivityNone'] ?? super.shareEarnActivityNone;
+
+  @override
+  String get shareEarnActivityOff => _overrides['shareEarnActivityOff'] ?? super.shareEarnActivityOff;
+
+  @override
+  String get shareEarnActivityLoadFailed => _overrides['shareEarnActivityLoadFailed'] ?? super.shareEarnActivityLoadFailed;
+
+  @override
+  String get shareEarnPointsEarned => _overrides['shareEarnPointsEarned'] ?? super.shareEarnPointsEarned;
+
+  @override
+  String get shareEarnImageHeadline => _overrides['shareEarnImageHeadline'] ?? super.shareEarnImageHeadline;
+
+  @override
+  String get walletVouchersEmptyTitle => _overrides['walletVouchersEmptyTitle'] ?? super.walletVouchersEmptyTitle;
+
+  @override
+  String get walletVouchersEmptyNote => _overrides['walletVouchersEmptyNote'] ?? super.walletVouchersEmptyNote;
+
+  @override
+  String get walletVoucherAllocated => _overrides['walletVoucherAllocated'] ?? super.walletVoucherAllocated;
+
+  @override
+  String get walletVoucherCode => _overrides['walletVoucherCode'] ?? super.walletVoucherCode;
+
+  @override
+  String get shareEarnProfileNote => _overrides['shareEarnProfileNote'] ?? super.shareEarnProfileNote;
+
+  @override
+  String get payByPointsTitle => _overrides['payByPointsTitle'] ?? super.payByPointsTitle;
+
+  @override
+  String get payByPointsDesc => _overrides['payByPointsDesc'] ?? super.payByPointsDesc;
+
+  @override
+  String payByPointsRequired(String points) {
+    final t = _overrides['payByPointsRequired'];
+    return t == null ? super.payByPointsRequired(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String payByPointsAvailable(String points) {
+    final t = _overrides['payByPointsAvailable'];
+    return t == null ? super.payByPointsAvailable(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String payByPointsShortfall(String points) {
+    final t = _overrides['payByPointsShortfall'];
+    return t == null ? super.payByPointsShortfall(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String get payByPointsChanged => _overrides['payByPointsChanged'] ?? super.payByPointsChanged;
+
+  @override
+  String get payByPointsActivityTitle => _overrides['payByPointsActivityTitle'] ?? super.payByPointsActivityTitle;
+
+  @override
+  String get payByPointsReversalTitle => _overrides['payByPointsReversalTitle'] ?? super.payByPointsReversalTitle;
+
+  @override
+  String get bizLocOffDialogTitle => _overrides['bizLocOffDialogTitle'] ?? super.bizLocOffDialogTitle;
+
+  @override
+  String get bizLocOffDialogBody => _overrides['bizLocOffDialogBody'] ?? super.bizLocOffDialogBody;
+
+  @override
+  String get bizLocOffOpenSettings => _overrides['bizLocOffOpenSettings'] ?? super.bizLocOffOpenSettings;
+
+  @override
+  String get bizLocPermDialogTitle => _overrides['bizLocPermDialogTitle'] ?? super.bizLocPermDialogTitle;
+
+  @override
+  String get bizLocPermDialogBody => _overrides['bizLocPermDialogBody'] ?? super.bizLocPermDialogBody;
+
+  @override
+  String get bizDiscountCodeHint => _overrides['bizDiscountCodeHint'] ?? super.bizDiscountCodeHint;
+
+  @override
+  String payByPointsPillValue(String points) {
+    final t = _overrides['payByPointsPillValue'];
+    return t == null ? super.payByPointsPillValue(points) : fillRemoteTemplate(t, <String, String>{'points': points});
+  }
+
+  @override
+  String get payByPointsAvailableLabel => _overrides['payByPointsAvailableLabel'] ?? super.payByPointsAvailableLabel;
+
+  @override
+  String get payByPointsRequiredLabel => _overrides['payByPointsRequiredLabel'] ?? super.payByPointsRequiredLabel;
+
 }

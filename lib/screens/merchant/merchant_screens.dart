@@ -29,10 +29,14 @@ import '../../core/constants/india_locations.dart';
 import '../../core/services/api_service.dart';
 import '../../core/pricing/country_money.dart';
 import '../../core/autopay/autopay_logic.dart';
+import '../../core/pay_by_points/pay_by_points_logic.dart';
+import '../../core/pay_by_points/pay_by_points_panel.dart';
+import '../../core/services/rewards_state.dart';
 import '../../core/services/error_mapper.dart';
 import '../../core/models/offro_location.dart';
 import '../../core/services/location_service.dart';
 import '../../core/services/location_store.dart';
+import '../../core/widgets/collapsible_row.dart';
 import '../../core/widgets/contact_offro_sheet.dart';
 import '../../core/services/merchant_store_logic.dart';
 import '../../core/services/gps_city_resolver.dart';
@@ -890,6 +894,7 @@ class _AddBannerState extends State<AddBannerPage> {
   // Renew: the existing banner's image (CDN url) stays in use unless the merchant replaces/removes it.
   String? _existingImgUrl;
   // Banner media: "image" (default, unchanged) or "video" (max 15 s / 10 MB).
+  static const bool _kShowVideoOption = false; // merchant-facing Image/Video chooser hidden; all video code below is unchanged
   static const int _kVideoMaxBytes = 10 * 1024 * 1024;
   static const Duration _kVideoMaxDuration = Duration(seconds: 15);
   String _mediaType = "image";
@@ -1540,13 +1545,14 @@ class _AddBannerState extends State<AddBannerPage> {
       // ── CTA destination ──
       _ctaSection(),
 
-      // Banner type: Image / Video
-      Row(children:[
+      // Banner type: Image / Video. The video choice is hidden from the merchant form for now ([_kShowVideoOption]); the video upload,
+      // validation, API calls and playback of existing video banners are all still in place, and renewing a video banner keeps working.
+      if (_kShowVideoOption) Row(children:[
         _mediaTypeChip(context.l10n.bizImage, Icons.image_outlined, "image"),
         const SizedBox(width:10),
         _mediaTypeChip(context.l10n.bizVideo, Icons.videocam_outlined, "video"),
       ]),
-      const SizedBox(height:10),
+      if (_kShowVideoOption) const SizedBox(height:10),
 
       // Upload (Image = existing behaviour, Video = new)
       if (_mediaType=="image") GestureDetector(
@@ -3657,9 +3663,39 @@ class _AddEditStoreState extends State<AddEditStorePage> {
     return slots;
   }
 
+  /// Friendly pop-up (instead of a red inline error). "Open Location Settings" / "Open app settings" opens the settings screen ONLY when
+  /// the merchant taps it; "Cancel" just closes. Coming back, the merchant taps "Use current location" again.
+  Future<void> _askOpenLocationSettings({required bool appSettings}) async {
+    if (!mounted) return;
+    final l = context.l10n;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(appSettings ? l.bizLocPermDialogTitle : l.bizLocOffDialogTitle),
+        content: Text(appSettings ? l.bizLocPermDialogBody : l.bizLocOffDialogBody),
+        actions: [
+          TextButton(key: const ValueKey('loc_dialog_cancel'), onPressed: () => Navigator.pop(ctx, false), child: Text(l.commonCancel)),
+          TextButton(
+              key: const ValueKey('loc_dialog_open_settings'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(appSettings ? l.locGateOpenSettings : l.bizLocOffOpenSettings)),
+        ],
+      ),
+    );
+    if (open == true) {
+      if (appSettings) { await LocationService.openAppSettings(); } else { await LocationService.openDeviceLocationSettings(); }
+    }
+  }
+
   Future<void> _captureGpsLocation() async {
     setState(() { _locLoading = true; _locConfirmed = false; _locMsg = ""; });
     try {
+      // Device location services OFF: a friendly pop-up with a button to the device's location settings (never opened automatically).
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        if (mounted) setState(() => _locLoading = false);
+        await _askOpenLocationSettings(appSettings: false);
+        return;
+      }
       // Always retry the permission/location flow on every tap — including
       // after a previous denial. A first denial must not permanently block
       // this button; MyApp.ensureLocationPermission() checks the current
@@ -3675,6 +3711,12 @@ class _AddEditStoreState extends State<AddEditStorePage> {
       // the denial below so the merchant knows to allow it from Settings).
       final hasPermission = await MyApp.ensureLocationPermission();
       if (!hasPermission) {
+        // Permanently denied: the OS will not ask again, so guide the merchant to the app's permission settings.
+        if (await LocationService.status() == LocationAccess.permissionDeniedForever) {
+          if (mounted) setState(() { _locLoading = false; _locDenied = true; });
+          await _askOpenLocationSettings(appSettings: true);
+          return;
+        }
         if (mounted) setState(() {
           _locLoading = false;
           _locDenied  = true;
@@ -3684,10 +3726,8 @@ class _AddEditStoreState extends State<AddEditStorePage> {
         return;
       }
       if (!await Geolocator.isLocationServiceEnabled()) {
-        if (mounted) setState(() {
-          _locLoading = false;
-          _locMsg = context.l10n.bizDeviceLocationIsTurnedOff;
-        });
+        if (mounted) setState(() => _locLoading = false);
+        await _askOpenLocationSettings(appSettings: false);
         return;
       }
       final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
@@ -4273,13 +4313,21 @@ class _SubscribeState extends State<SubscribePage> {
   bool _confirmDialogOpen = false; // the blocking "Confirming payment" dialog is on screen (closed ONLY through _closeConfirmDialog)
   late final AutopayCheckoutController _apc;
   AutopayStatus? _apStatus;
-  bool get _useAutopay => autopayEffective(userChoice: _apChoice, serverAvailable: _apAvailable, discountApplied: _appliedCode != null);
+  // Pay by Reward Points (Store subscriptions only). The requirement is the plan's server-side `points_required`; the balance is the
+  // existing Rewards wallet. Points and UPI AutoPay / discount codes are mutually exclusive.
+  int? _ptsAvailable;          // Rewards balance (null until loaded)
+  bool _ptsChoice = false;     // the merchant switched Pay by Points on
+  bool _ptsBusy = false;       // a points payment is being processed: no repeated taps
+  String? _ptsReqId;           // one id per payment attempt (reused only when the outcome is unknown)
+  PointsOption get _ptsOption => PointsOption(pointsRequiredOf(_selectedPlanData), _ptsAvailable);
+  bool get _usePoints => payByPointsEffective(userChoice: _ptsChoice, option: _ptsOption);
+  bool get _useAutopay => !_usePoints && autopayEffective(userChoice: _apChoice, serverAvailable: _apAvailable, discountApplied: _appliedCode != null);
   AutopayStrings get _aps => AutopayStrings.forLanguage(Localizations.localeOf(context).languageCode);
 
   // Delegates to the shared previewDiscountAmount() helper (top of file) —
   // same formula used by Add Banner and Add Product's discount previews.
   double _previewDiscountAmount(double basePrice) =>
-      _appliedCode == null ? 0 : previewDiscountAmount(basePrice, _discountType, _discountValue);
+      (_appliedCode == null || _usePoints) ? 0 : previewDiscountAmount(basePrice, _discountType, _discountValue);
 
   // Razorpay instance must live for the lifetime of this page so its native
   // callbacks (success/error/external_wallet) are not garbage-collected while
@@ -4304,7 +4352,63 @@ class _SubscribeState extends State<SubscribePage> {
     );
     _loadPlans();
     _loadAutopay();
+    _loadPoints();
     _fromDate = DateTime.now().toIso8601String().substring(0,10);
+  }
+
+  /// Refreshes the Rewards balance from the existing wallet (a failed refresh keeps the last good value).
+  Future<void> _loadPoints() async {
+    final a = availablePointsFrom(await Api.getWallet(widget.token));
+    if (mounted && a != null) setState(() => _ptsAvailable = a);
+  }
+
+  /// Re-reads the plans so the Admin's current Points Required is used (selection kept).
+  Future<void> _refreshPlans() async {
+    final ps = await Api.getPlans(widget.token);
+    if (!mounted || ps.isEmpty) return;
+    setState(() {
+      _plans = ps;
+      for (final p in ps) { if (p["id"] == _selectedPlan) _selectedPlanData = Map.from(p); }
+    });
+  }
+
+  Future<void> _subscribeWithPoints() async {
+    if (_ptsBusy) return;                               // no repeated taps
+    final seenReq = _ptsOption.required, seenAvail = _ptsAvailable ?? -1;
+    setState(() { _ptsBusy = true; _loading = true; _msg = ""; });
+    try {
+      await Future.wait([_refreshPlans(), _loadPoints()]);   // latest requirement and balance before anything is redeemed
+      if (!mounted) return;
+      final opt = _ptsOption;
+      if (opt.required != seenReq || (opt.available ?? -2) != seenAvail || !opt.canUse) {
+        setState(() => _msg = context.l10n.payByPointsChanged);
+        return;
+      }
+      final reqId = _ptsReqId ??= newPointsRequestId();
+      final res = await Api.subscribeWithPoints(widget.token, payByPointsBody(
+          storeId: widget.store["_id"]?.toString() ?? "", plan: _selectedPlan, fromDate: _fromDate, requestId: reqId,
+          expectedRequired: opt.required, expectedAvailable: opt.available ?? 0));
+      _ptsReqId = null;
+      RewardsState.instance.markChanged();                // Rewards (balance + Recent Activity) refresh without a restart
+      if (!mounted) return;
+      _openSuccess(res["invoice_no"]?.toString() ?? "");
+    } catch (e) {
+      if (isDefinitiveAnswer(e)) _ptsReqId = null;
+      final kind = classifyPointsFailure(e);
+      await _loadPoints();
+      if (!mounted) return;
+      setState(() {
+        if (kind == PointsFailure.changed) {
+          _msg = context.l10n.payByPointsChanged;
+        } else if (kind == PointsFailure.insufficient) {
+          _msg = _ptsOption.shortfall > 0 ? context.l10n.payByPointsShortfall('${_ptsOption.shortfall}') : context.l10n.payByPointsChanged;
+        } else {
+          _msg = friendlyError(e, l10n: context.l10n);
+        }
+      });
+    } finally {
+      if (mounted) setState(() { _ptsBusy = false; _loading = false; });
+    }
   }
 
   Future<void> _loadAutopay() async {
@@ -4599,6 +4703,10 @@ class _SubscribeState extends State<SubscribePage> {
 
   Future<void> _subscribe() async {
     if (_selectedPlan.isEmpty) return;
+    if (_usePoints) {
+      await _subscribeWithPoints();
+      return;
+    }
     if (_useAutopay) {
       await _subscribeAutopay();
       return;
@@ -4732,21 +4840,24 @@ class _SubscribeState extends State<SubscribePage> {
       const SizedBox(height:20),
       Text(context.l10n.bizSelectPlan,style:TextStyle(fontWeight:FontWeight.bold,color:kMerchantText,fontSize:15)),
       const SizedBox(height:10),
-      ..._plans.map((p){
-        final sel = _selectedPlan==p["id"];
-        return GestureDetector(onTap:()=>setState((){_selectedPlan=p["id"];_selectedPlanData=Map.from(p);}),
-          child:Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(16),
-            decoration:BoxDecoration(color:sel?kMerchantPrimary:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:sel?kMerchantPrimary:kMerchantBorder,width:sel?2:1)),
-            child:Row(children:[
-              Icon(sel?Icons.radio_button_checked:Icons.radio_button_unchecked,color:sel?Colors.white:kMerchantMuted),
-              const SizedBox(width:12),
-              Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                Text(p["label"],style:TextStyle(fontWeight:FontWeight.bold,color:sel?Colors.white:kMerchantText)),
-                Text(context.l10n.bizPricePlusGst(CountryMoney.from(p).raw(p['price']),'${p['gst_percent']}',CountryMoney.from(p).taxLabel),style:TextStyle(fontSize:12,color:sel?kMerchantLight:kMerchantMuted)),
-              ])),
-              Text(CountryMoney.from(p).raw(p['total']),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16,color:sel?Colors.white:kMerchantPrimary)),
-            ])));
-      }).toList(),
+      // Compact horizontal plan cards (scroll sideways on small screens). Same plans, prices, GST and selection as before.
+      SizedBox(height:118,child:ListView(scrollDirection:Axis.horizontal,key:const ValueKey('plan_cards'),children:[
+        ..._plans.map((p){
+          final sel = _selectedPlan==p["id"];
+          return Padding(padding:const EdgeInsetsDirectional.only(end:10),child:GestureDetector(
+            onTap:(){setState((){_selectedPlan=p["id"];_selectedPlanData=Map.from(p);}); _loadPoints();},
+            child:Container(width:148,padding:const EdgeInsets.fromLTRB(12,10,12,10),
+              decoration:BoxDecoration(color:sel?kMerchantPrimary:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:sel?kMerchantPrimary:kMerchantBorder,width:sel?2:1)),
+              child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+                Row(children:[
+                  Expanded(child:Text(p["label"],maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontWeight:FontWeight.bold,fontSize:14,color:sel?Colors.white:kMerchantText))),
+                  if (sel) const Icon(Icons.check_circle_rounded,size:18,color:Colors.white),
+                ]),
+                Text(context.l10n.bizPricePlusGst(CountryMoney.from(p).raw(p['price']),'${p['gst_percent']}',CountryMoney.from(p).taxLabel),maxLines:2,style:TextStyle(fontSize:11,height:1.25,color:sel?kMerchantLight:kMerchantMuted)),
+                Text(CountryMoney.from(p).raw(p['total']),maxLines:1,style:TextStyle(fontWeight:FontWeight.bold,fontSize:16,color:sel?Colors.white:kMerchantPrimary)),
+              ]))));
+        }),
+      ])),
       const SizedBox(height:16),
       Text(context.l10n.bizStartDate2,style:TextStyle(fontWeight:FontWeight.bold,color:kMerchantText,fontSize:15)),
       const SizedBox(height:8),
@@ -4777,6 +4888,11 @@ class _SubscribeState extends State<SubscribePage> {
             ]));
         }),
       ],
+      // ── Pay by Points: below Total Payable, before UPI AutoPay ──
+      if (_ptsOption.offered) ...[
+        const SizedBox(height:16),
+        PayByPointsPanel(option:_ptsOption,value:_usePoints,busy:_ptsBusy,onChanged:(v)=>setState(()=>_ptsChoice=v)),
+      ],
       if (_apStatus != null && _apStatus!.isLive) ...[
         const SizedBox(height:16),
         Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_apStatus!.hasProblem?Colors.red.shade300:kMerchantBorder)),
@@ -4788,9 +4904,14 @@ class _SubscribeState extends State<SubscribePage> {
             if (_apStatus!.canCancel) Align(alignment:AlignmentDirectional.centerStart,child:TextButton(onPressed:_cancelAutopay,child:Text(_aps.cancel,style:const TextStyle(color:Colors.red)))),
           ])),
       ],
-      if (_apAvailable && !(_apStatus?.isLive ?? false)) ...[
+      if (_apAvailable && !(_apStatus?.isLive ?? false)) AnimatedSize(duration:const Duration(milliseconds:200),alignment:Alignment.topCenter,
+        child:_usePoints ? const SizedBox(width:double.infinity) : Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         const SizedBox(height:16),
-        Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:_useAutopay?kMerchantPrimary:kMerchantBorder)),
+        CollapsibleRow(
+          key:const ValueKey('autopay_row'),
+          title:_aps.title,
+          subtitle:_aps.subtitle,
+          active:_useAutopay,
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             SwitchListTile(
               key:const ValueKey('autopay_switch'),
@@ -4803,13 +4924,18 @@ class _SubscribeState extends State<SubscribePage> {
             ),
             if (_appliedCode!=null) Text(_aps.discountNote,style:const TextStyle(fontSize:11,color:kMerchantMuted)),
           ])),
-      ],
+      ])),
+      // ── Discount Code (hidden, not removed, while Pay by Points is on) ──
+      AnimatedSize(duration:const Duration(milliseconds:200),alignment:Alignment.topCenter,
+        child:_usePoints ? const SizedBox(width:double.infinity) : Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       const SizedBox(height:16),
-      // ── Discount Code ──
-      Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:kMerchantBorder)),
+      CollapsibleRow(
+        key:const ValueKey('discount_row'),
+        title:context.l10n.bizHaveADiscountCode,
+        subtitle:context.l10n.bizDiscountCodeHint,
+        active:_appliedCode!=null,
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(context.l10n.bizHaveADiscountCode,style:TextStyle(fontWeight:FontWeight.w600,color:kMerchantText,fontSize:13)),
-          const SizedBox(height:8),
+          const SizedBox(height:4),
           Row(children:[
             Expanded(child:TextField(
               controller:_discC,
@@ -4834,6 +4960,7 @@ class _SubscribeState extends State<SubscribePage> {
               GestureDetector(onTap:(){setState((){_appliedCode=null;_discountValue=0;_discountType=null;_discMsg="";_discC.clear();});},child:Text(context.l10n.bizRemove,style:TextStyle(fontSize:11,color:Colors.red,decoration:TextDecoration.underline)))]),
           ],
         ])),
+      ])),
       const SizedBox(height:24),
       SizedBox(height:52,child:ElevatedButton(
         onPressed:(_loading||_checkoutOpen)?null:_subscribe,

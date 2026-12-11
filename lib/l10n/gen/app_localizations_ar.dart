@@ -3970,4 +3970,192 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loginSocialWebsite => 'موقع OffrO';
+
+  @override
+  String get shareEarnHeading => 'شارك واربح';
+
+  @override
+  String get shareEarnRewardPoints => 'نقاط المكافآت';
+
+  @override
+  String get shareEarnHowItWorks => 'كيف يعمل';
+
+  @override
+  String get shareEarnTermsLink => 'الشروط والأحكام';
+
+  @override
+  String get shareEarnTermsText =>
+      '1. تنطبق المكافآت على الإحالات المؤهلة فقط.\n2. تُضاف المكافآت بعد التسجيل بنجاح واستيفاء متطلبات الحملة.\n3. الإحالات الذاتية والحسابات المكررة أو الاحتيالية غير مؤهلة.\n4. يجوز لـ OffrO تعديل البرنامج أو إنهاؤه في أي وقت.';
+
+  @override
+  String get shareEarnPointsPerReferral => 'نقاط لكل إحالة ناجحة';
+
+  @override
+  String get shareEarnShared => 'تمت المشاركة';
+
+  @override
+  String get shareEarnRegistered => 'المسجلون';
+
+  @override
+  String get shareEarnSuccessfulReferral => 'إحالة ناجحة';
+
+  @override
+  String get shareEarnPendingReferral => 'إحالة قيد الانتظار';
+
+  @override
+  String get shareEarnLimitReached => 'تم الوصول إلى حد الإحالات';
+
+  @override
+  String get shareEarnLimitReachedHint =>
+      'لقد حصلت على الحد الأقصى من المكافآت لهذه الحملة.';
+
+  @override
+  String get shareEarnWhatsApp => 'واتساب';
+
+  @override
+  String get shareEarnShareMessage =>
+      'وفّر أكثر مع OffrO! انضم عبر رابطي وابدأ بكسب المكافآت. 💚';
+
+  @override
+  String get shareEarnDownload => 'تنزيل OffrO';
+
+  @override
+  String get shareEarnStatusSuccess => 'تمت الإحالة بنجاح';
+
+  @override
+  String get shareEarnStatusAlreadyRegistered => 'تم تسجيل هذه الإحالة مسبقًا';
+
+  @override
+  String get shareEarnStatusInvalid => 'إحالة غير صالحة';
+
+  @override
+  String get shareEarnStatusFailed => 'تعذّرت معالجة الإحالة';
+
+  @override
+  String get shareEarnShareFailed =>
+      'تعذّر فتح المشاركة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get shareEarnStep1 => 'شارك رابطك مع الأصدقاء الجدد على OffrO.';
+
+  @override
+  String get shareEarnStep2 =>
+      'يقوم صديقك بتثبيت OffrO والتسجيل برقم هاتفه المحمول.';
+
+  @override
+  String get shareEarnStep3 => 'يؤكد رقم هاتفه المحمول عبر رمز OTP.';
+
+  @override
+  String shareEarnEarnLine(String points) {
+    return 'اربح $points مقابل كل إحالة ناجحة.';
+  }
+
+  @override
+  String get shareEarnPointSingular => 'نقطة';
+
+  @override
+  String get shareEarnPointsWord => 'نقاط';
+
+  @override
+  String get shareEarnActivityTitle => 'مكافأة شارك واربح';
+
+  @override
+  String get shareEarnActivityScreenTitle => 'نشاط شارك واربح';
+
+  @override
+  String get shareEarnActivityCreditsTitle => 'مكافآت مضافة';
+
+  @override
+  String get shareEarnActivityNone => 'لا توجد مكافآت شارك واربح بعد.';
+
+  @override
+  String get shareEarnActivityOff => 'ميزة شارك واربح غير متاحة حاليًا.';
+
+  @override
+  String get shareEarnActivityLoadFailed => 'تعذّر تحميل نشاط شارك واربح.';
+
+  @override
+  String get shareEarnPointsEarned => 'النقاط المكتسبة';
+
+  @override
+  String get shareEarnImageHeadline => 'ادعُ أصدقاءك إلى OffrO';
+
+  @override
+  String get walletVouchersEmptyTitle => 'لا توجد قسائم بعد';
+
+  @override
+  String get walletVouchersEmptyNote =>
+      'ستظهر القسائم التي تستبدلها هنا بعد تخصيصها لك.';
+
+  @override
+  String get walletVoucherAllocated => 'تم التخصيص';
+
+  @override
+  String get walletVoucherCode => 'رمز القسيمة';
+
+  @override
+  String get shareEarnProfileNote => 'إحالاتك ومكافآتك';
+
+  @override
+  String get payByPointsTitle => 'الدفع بالنقاط';
+
+  @override
+  String get payByPointsDesc =>
+      'استخدم نقاط مكافآت OffRO التي كسبتها للاشتراك في متجرك.';
+
+  @override
+  String payByPointsRequired(String points) {
+    return 'النقاط المطلوبة: $points نقطة';
+  }
+
+  @override
+  String payByPointsAvailable(String points) {
+    return 'النقاط المتاحة: $points نقطة';
+  }
+
+  @override
+  String payByPointsShortfall(String points) {
+    return 'تحتاج إلى $points نقطة إضافية للاشتراك باستخدام المكافآت.';
+  }
+
+  @override
+  String get payByPointsChanged =>
+      'تغيّرت نقاط المكافآت المتاحة لديك. يرجى التحديث والمحاولة مرة أخرى.';
+
+  @override
+  String get payByPointsActivityTitle => 'اشتراك المتجر';
+
+  @override
+  String get payByPointsReversalTitle => 'استرجاع اشتراك المتجر';
+
+  @override
+  String get bizLocOffDialogTitle => 'خدمات الموقع متوقفة';
+
+  @override
+  String get bizLocOffDialogBody =>
+      'شغّل خدمات الموقع في جهازك لاستخدام موقعك الحالي لهذا المتجر. يمكنك فتح إعدادات الموقع الآن.';
+
+  @override
+  String get bizLocOffOpenSettings => 'فتح إعدادات الموقع';
+
+  @override
+  String get bizLocPermDialogTitle => 'إذن الموقع مطلوب';
+
+  @override
+  String get bizLocPermDialogBody =>
+      'تم رفض إذن الموقع. اسمح به من إعدادات التطبيق ثم اضغط على استخدام الموقع الحالي مرة أخرى.';
+
+  @override
+  String get bizDiscountCodeHint => 'أدخل الرمز للحصول على عرض.';
+
+  @override
+  String payByPointsPillValue(String points) {
+    return '$points نقطة';
+  }
+
+  @override
+  String get payByPointsAvailableLabel => 'المتاحة';
+
+  @override
+  String get payByPointsRequiredLabel => 'المطلوبة';
 }

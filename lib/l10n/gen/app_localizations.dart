@@ -7129,6 +7129,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OffrO website'**
   String get loginSocialWebsite;
+
+  /// Share & Earn name: card badge, Profile row and screen heading
+  ///
+  /// In en, this message translates to:
+  /// **'Share & Earn'**
+  String get shareEarnHeading;
+
+  /// Label: Reward Points
+  ///
+  /// In en, this message translates to:
+  /// **'Reward Points'**
+  String get shareEarnRewardPoints;
+
+  /// Share & Earn card button and panel title
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get shareEarnHowItWorks;
+
+  /// Share & Earn card button and panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & conditions'**
+  String get shareEarnTermsLink;
+
+  /// Share & Earn terms and conditions (moved from the admin dashboard); lines are separated by a line break
+  ///
+  /// In en, this message translates to:
+  /// **'1. Rewards apply to eligible referrals only.\n2. Rewards are credited after successful registration and campaign requirements are met.\n3. Self-referrals, duplicate or fraudulent accounts are not eligible.\n4. OffrO may modify or end the programme at any time.'**
+  String get shareEarnTermsText;
+
+  /// Card line after the points number, e.g. '1 points per successful referral'
+  ///
+  /// In en, this message translates to:
+  /// **'points per successful referral'**
+  String get shareEarnPointsPerReferral;
+
+  /// Card statistic: number of shares
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get shareEarnShared;
+
+  /// Card statistic: number of registered referrals
+  ///
+  /// In en, this message translates to:
+  /// **'Registered'**
+  String get shareEarnRegistered;
+
+  /// Referral status label
+  ///
+  /// In en, this message translates to:
+  /// **'Successful referral'**
+  String get shareEarnSuccessfulReferral;
+
+  /// Referral status label
+  ///
+  /// In en, this message translates to:
+  /// **'Pending referral'**
+  String get shareEarnPendingReferral;
+
+  /// Shown instead of the WhatsApp button when the limit is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Referral limit reached'**
+  String get shareEarnLimitReached;
+
+  /// Hint under the limit-reached label
+  ///
+  /// In en, this message translates to:
+  /// **'You have earned the maximum rewards for this campaign.'**
+  String get shareEarnLimitReachedHint;
+
+  /// Share button label
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get shareEarnWhatsApp;
+
+  /// Message sent with the referral link when the app language is Arabic (English uses the admin-configured message of the country)
+  ///
+  /// In en, this message translates to:
+  /// **'Save more with OffrO! Join using my link and start earning rewards. 💚'**
+  String get shareEarnShareMessage;
+
+  /// Download call to action
+  ///
+  /// In en, this message translates to:
+  /// **'Download OffrO'**
+  String get shareEarnDownload;
+
+  /// Referral status message
+  ///
+  /// In en, this message translates to:
+  /// **'Referral successful'**
+  String get shareEarnStatusSuccess;
+
+  /// Referral status message
+  ///
+  /// In en, this message translates to:
+  /// **'Referral already registered'**
+  String get shareEarnStatusAlreadyRegistered;
+
+  /// Referral status message
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid referral'**
+  String get shareEarnStatusInvalid;
+
+  /// Referral status message
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to process referral'**
+  String get shareEarnStatusFailed;
+
+  /// Error message when sharing cannot be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open sharing. Please try again.'**
+  String get shareEarnShareFailed;
+
+  /// How it works, step 1
+  ///
+  /// In en, this message translates to:
+  /// **'Share your link with friends who are new to OffrO.'**
+  String get shareEarnStep1;
+
+  /// How it works, step 2
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend installs OffrO and registers with their mobile number.'**
+  String get shareEarnStep2;
+
+  /// How it works, step 3
+  ///
+  /// In en, this message translates to:
+  /// **'They verify their mobile number with an OTP.'**
+  String get shareEarnStep3;
+
+  /// How it works, last line; {points} is the number with its word, e.g. '1 point' or '50 points'
+  ///
+  /// In en, this message translates to:
+  /// **'Earn {points} for every successful referral.'**
+  String shareEarnEarnLine(String points);
+
+  /// Word for 1 point
+  ///
+  /// In en, this message translates to:
+  /// **'point'**
+  String get shareEarnPointSingular;
+
+  /// Word for several points
+  ///
+  /// In en, this message translates to:
+  /// **'points'**
+  String get shareEarnPointsWord;
+
+  /// Activity row title
+  ///
+  /// In en, this message translates to:
+  /// **'Share & Earn reward'**
+  String get shareEarnActivityTitle;
+
+  /// My Activity screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Share & Earn activity'**
+  String get shareEarnActivityScreenTitle;
+
+  /// My Activity section title
+  ///
+  /// In en, this message translates to:
+  /// **'Reward credits'**
+  String get shareEarnActivityCreditsTitle;
+
+  /// My Activity empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No Share & Earn rewards yet.'**
+  String get shareEarnActivityNone;
+
+  /// My Activity message when the campaign is off
+  ///
+  /// In en, this message translates to:
+  /// **'Share & Earn is not available right now.'**
+  String get shareEarnActivityOff;
+
+  /// My Activity load error
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your Share & Earn activity.'**
+  String get shareEarnActivityLoadFailed;
+
+  /// My Activity statistic
+  ///
+  /// In en, this message translates to:
+  /// **'Points earned'**
+  String get shareEarnPointsEarned;
+
+  /// Headline of the generated share card (used only when no campaign image is set)
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends to OffrO'**
+  String get shareEarnImageHeadline;
+
+  /// Rewards tab: empty vouchers state
+  ///
+  /// In en, this message translates to:
+  /// **'No vouchers yet'**
+  String get walletVouchersEmptyTitle;
+
+  /// Rewards tab: empty vouchers state
+  ///
+  /// In en, this message translates to:
+  /// **'Vouchers you redeem will appear here once they are allocated to you.'**
+  String get walletVouchersEmptyNote;
+
+  /// Rewards tab: voucher status
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated'**
+  String get walletVoucherAllocated;
+
+  /// Rewards tab: voucher code label
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher code'**
+  String get walletVoucherCode;
+
+  /// Profile > My Activity: note under the Share & Earn row
+  ///
+  /// In en, this message translates to:
+  /// **'Your referrals and rewards'**
+  String get shareEarnProfileNote;
+
+  /// Subscribe Store: title of the Pay by Points card
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by Points'**
+  String get payByPointsTitle;
+
+  /// Subscribe Store: Pay by Points card description
+  ///
+  /// In en, this message translates to:
+  /// **'Use your earned OffRO reward points to subscribe your store.'**
+  String get payByPointsDesc;
+
+  /// Subscribe Store: points needed for the selected duration (set in Admin)
+  ///
+  /// In en, this message translates to:
+  /// **'Required Points: {points} Points'**
+  String payByPointsRequired(String points);
+
+  /// Subscribe Store: the merchant's current Rewards balance
+  ///
+  /// In en, this message translates to:
+  /// **'Available Points: {points} Points'**
+  String payByPointsAvailable(String points);
+
+  /// Subscribe Store: shown when the balance is below the requirement
+  ///
+  /// In en, this message translates to:
+  /// **'You need {points} more points to subscribe using rewards.'**
+  String payByPointsShortfall(String points);
+
+  /// Subscribe Store: the balance or requirement changed before the payment was processed
+  ///
+  /// In en, this message translates to:
+  /// **'Your available reward points have changed. Please refresh and try again.'**
+  String get payByPointsChanged;
+
+  /// Rewards > Recent Activity: title of a points payment
+  ///
+  /// In en, this message translates to:
+  /// **'Store Subscription'**
+  String get payByPointsActivityTitle;
+
+  /// Rewards > Recent Activity: title of returned points
+  ///
+  /// In en, this message translates to:
+  /// **'Store Subscription Reversal'**
+  String get payByPointsReversalTitle;
+
+  /// Add Store: pop-up title when the device location services are off
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off'**
+  String get bizLocOffDialogTitle;
+
+  /// Add Store: pop-up text when the device location services are off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on your device location to use your current location for this store. You can open Location Settings now.'**
+  String get bizLocOffDialogBody;
+
+  /// Add Store: pop-up button that opens the device location settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open Location Settings'**
+  String get bizLocOffOpenSettings;
+
+  /// Add Store: pop-up title when location permission is permanently denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission needed'**
+  String get bizLocPermDialogTitle;
+
+  /// Add Store: pop-up text when location permission is permanently denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied. Allow it in the app settings, then tap Use current location again.'**
+  String get bizLocPermDialogBody;
+
+  /// Subscribe Store: sub-line of the collapsed discount code row
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code to get an offer.'**
+  String get bizDiscountCodeHint;
+
+  /// Subscribe Store: value inside the Available / Required pill
+  ///
+  /// In en, this message translates to:
+  /// **'{points} Points'**
+  String payByPointsPillValue(String points);
+
+  /// Subscribe Store: small label under the Available points pill
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get payByPointsAvailableLabel;
+
+  /// Subscribe Store: small label under the Required points pill
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get payByPointsRequiredLabel;
 }
 
 class _AppLocalizationsDelegate

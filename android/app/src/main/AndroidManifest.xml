@@ -29,6 +29,14 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="theoffro.com" android:path="/open"/>
             </intent-filter>
+            <!-- Share & Earn: offro://share-earn/join?ref=CODE, opened from the referral join page (used where theoffro.com App Links do not
+                 apply, e.g. staging). Additive: not autoVerify, and the verified https filter above is unchanged. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="offro" android:host="share-earn"/>
+            </intent-filter>
         </activity>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
