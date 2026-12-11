@@ -4153,7 +4153,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizLocOffDialogTitle => 'Location is turned off';
 
   @override
-  String get bizLocOffDialogBody => 'Turn on your device location to use your current location for this store. You can open Location Settings now.';
+  String get bizLocOffDialogBody =>
+      'Turn on your device location to use your current location for this store. You can open Location Settings now.';
 
   @override
   String get bizLocOffOpenSettings => 'Open Location Settings';
@@ -4162,7 +4163,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizLocPermDialogTitle => 'Location permission needed';
 
   @override
-  String get bizLocPermDialogBody => 'Location permission was denied. Allow it in the app settings, then tap Use current location again.';
+  String get bizLocPermDialogBody =>
+      'Location permission was denied. Allow it in the app settings, then tap Use current location again.';
 
   @override
   String get bizDiscountCodeHint => 'Enter code to get an offer.';

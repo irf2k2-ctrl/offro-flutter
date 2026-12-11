@@ -4132,7 +4132,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bizLocOffDialogTitle => 'خدمات الموقع متوقفة';
 
   @override
-  String get bizLocOffDialogBody => 'شغّل خدمات الموقع في جهازك لاستخدام موقعك الحالي لهذا المتجر. يمكنك فتح إعدادات الموقع الآن.';
+  String get bizLocOffDialogBody =>
+      'شغّل خدمات الموقع في جهازك لاستخدام موقعك الحالي لهذا المتجر. يمكنك فتح إعدادات الموقع الآن.';
 
   @override
   String get bizLocOffOpenSettings => 'فتح إعدادات الموقع';
@@ -4141,7 +4142,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bizLocPermDialogTitle => 'إذن الموقع مطلوب';
 
   @override
-  String get bizLocPermDialogBody => 'تم رفض إذن الموقع. اسمح به من إعدادات التطبيق ثم اضغط على استخدام الموقع الحالي مرة أخرى.';
+  String get bizLocPermDialogBody =>
+      'تم رفض إذن الموقع. اسمح به من إعدادات التطبيق ثم اضغط على استخدام الموقع الحالي مرة أخرى.';
 
   @override
   String get bizDiscountCodeHint => 'أدخل الرمز للحصول على عرض.';
