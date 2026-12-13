@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/design/design.dart';
 import '../../core/l10n/l10n.dart';
@@ -283,7 +284,57 @@ class _ProfileTabState extends State<ProfileTab> {
         ]),
         _group(context.l10n.profileGroupLegal, widget.legal),
         _group(context.l10n.profileGroupSession, [widget.sessionAction]),
+        const AppVersionLabel(),
       ],
+    );
+  }
+}
+
+/// Small muted "Version 1.1.7 (76)" at the bottom-left of Profile. Read from the installed app (never hardcoded); shows nothing if the
+/// package info cannot be read. [loader] is a test seam.
+class AppVersionLabel extends StatefulWidget {
+  final Future<({String version, String build})?> Function()? loader;
+  const AppVersionLabel({super.key, this.loader});
+
+  @override
+  State<AppVersionLabel> createState() => _AppVersionLabelState();
+}
+
+class _AppVersionLabelState extends State<AppVersionLabel> {
+  ({String version, String build})? _info;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await (widget.loader ?? _fromPackage)();
+      if (mounted && r != null) setState(() => _info = r);
+    } catch (_) {}
+  }
+
+  static Future<({String version, String build})?> _fromPackage() async {
+    final i = await PackageInfo.fromPlatform();
+    return (version: i.version, build: i.buildNumber);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i = _info;
+    if (i == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(OffroSpacing.gutter, 24, OffroSpacing.gutter, 0),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          context.l10n.profileVersionLabel(i.version, i.build),
+          key: const ValueKey('profile_version_label'),
+          style: OffroText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w400, color: OffroColors.textFaint),
+        ),
+      ),
     );
   }
 }

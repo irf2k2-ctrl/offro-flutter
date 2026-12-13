@@ -6,7 +6,8 @@ import '../constants/app_constants.dart';
 
 class CollapsibleRow extends StatefulWidget {
   final String title;
-  final String subtitle;
+  /// One-line hint under the title when collapsed. Null = none (the content below carries the description).
+  final String? subtitle;
   /// Small green tick on the collapsed row when the option inside is switched on / applied.
   final bool active;
   final bool initiallyExpanded;
@@ -15,7 +16,7 @@ class CollapsibleRow extends StatefulWidget {
   const CollapsibleRow({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.child,
     this.active = false,
     this.initiallyExpanded = false,
@@ -48,8 +49,10 @@ class _CollapsibleRowState extends State<CollapsibleRow> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w600, color: kMerchantText, fontSize: 14)),
-                  const SizedBox(height: 2),
-                  Text(widget.subtitle, style: const TextStyle(fontSize: 12, color: kMerchantMuted, height: 1.3)),
+                  if (widget.subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(widget.subtitle!, style: const TextStyle(fontSize: 12, color: kMerchantMuted, height: 1.3)),
+                  ],
                 ]),
               ),
               if (widget.active) const Padding(

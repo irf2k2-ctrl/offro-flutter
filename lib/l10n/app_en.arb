@@ -7012,5 +7012,38 @@
   "@payByPointsRequiredLabel": {
     "description": "Subscribe Store: small label under the Required points pill",
     "x-screen": "subscribe_store"
+  },
+  "profileVersionLabel": "Version {version} ({build})",
+  "@profileVersionLabel": {
+    "description": "Profile: small muted app version label at the bottom of the screen",
+    "x-screen": "profile",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "updateRequiredTitle": "Update Required",
+  "@updateRequiredTitle": {
+    "description": "Mandatory update screen: title",
+    "x-screen": "app_update"
+  },
+  "updateRequiredFallbackMessage": "A newer version of OffrO is required. Please update to continue.",
+  "@updateRequiredFallbackMessage": {
+    "description": "Mandatory update screen: message shown when the server sends none",
+    "x-screen": "app_update"
+  },
+  "updateRequiredButton": "Update Now",
+  "@updateRequiredButton": {
+    "description": "Mandatory update screen: button that opens the app store",
+    "x-screen": "app_update"
+  },
+  "updateStoreOpenFailed": "Could not open the store. Please try again.",
+  "@updateStoreOpenFailed": {
+    "description": "Mandatory update screen: error when the store page cannot be opened",
+    "x-screen": "app_update"
   }
 }

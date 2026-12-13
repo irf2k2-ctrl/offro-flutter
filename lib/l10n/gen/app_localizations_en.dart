@@ -4179,4 +4179,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payByPointsRequiredLabel => 'Required';
+
+  @override
+  String profileVersionLabel(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get updateRequiredTitle => 'Update Required';
+
+  @override
+  String get updateRequiredFallbackMessage => 'A newer version of OffrO is required. Please update to continue.';
+
+  @override
+  String get updateRequiredButton => 'Update Now';
+
+  @override
+  String get updateStoreOpenFailed => 'Could not open the store. Please try again.';
 }

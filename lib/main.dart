@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'core/app_update/app_update_gate.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
@@ -49,7 +50,7 @@ import 'screens/location/location_screen.dart';
 import 'screens/location/location_access_gate.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/loading/location_loading_screen.dart';
-import 'screens/onboarding/onboarding_screen.dart';
+import 'screens/onboarding/brand_intro_screen.dart';
 import 'core/widgets/brand_logo.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/merchant/merchant_screens.dart';
@@ -863,7 +864,7 @@ class MyApp extends StatelessWidget {
 
   static void goOnboarding() {
     navigatorKey.currentState?.pushAndRemoveUntil(
-      appRoute(OnboardingScreen(onComplete: goLogin)),
+      appRoute(BrandIntroScreen(onComplete: goLogin)),
       (r) => false,
     );
   }
@@ -893,10 +894,12 @@ class MyApp extends StatelessWidget {
             ],
             navigatorKey: navigatorKey,
             navigatorObservers: [routeObserver],
-            builder: (ctx, child) => Stack(
-              children: [
-                child!,
-              ],
+            builder: (ctx, child) => AppUpdateGate(
+              child: Stack(
+                children: [
+                  child!,
+                ],
+              ),
             ),
             theme: OffroTheme.light(),
             home: SplashScreen(
@@ -3267,7 +3270,7 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
                 await Prefs.clear();
                 FcmService.reset();
                 Api.clearCache();
-                // Use navigatorKey so OnboardingScreen gets the goLogin callback
+                // Use navigatorKey so the intro gets the goLogin callback (it skips itself straight to login once it has been shown)
                 MyApp.goOnboarding();
               }),
     );

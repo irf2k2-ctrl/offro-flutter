@@ -75,7 +75,7 @@ void main() {
     test('AutoPay and discount code are collapsible rows with their original content and logic', () {
       expect(page, contains("ValueKey('autopay_row')"));
       expect(page, contains("ValueKey('discount_row')"));
-      expect(page, contains("ValueKey('autopay_switch')"));
+      expect(page, contains('AutopayToggleCard('));
       expect(page, contains('_validateDiscount'));
       expect(page, contains('bizDiscountCodeHint'));
     });

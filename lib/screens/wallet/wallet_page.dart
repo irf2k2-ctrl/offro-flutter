@@ -12,6 +12,7 @@ import '../../core/pay_by_points/pay_by_points_logic.dart';
 import '../../core/services/share_earn_service.dart';
 import '../../core/services/voucher_filter.dart';
 import '../share_earn/share_earn_screens.dart';
+import 'recent_activity_section.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/design/design.dart';
 import '../../core/l10n/l10n.dart';
@@ -342,63 +343,8 @@ class _WalletState extends State<WalletPage> {
     );
   }
 
-  Widget _activity() {
-    final rows = _history.take(5).toList();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(OffroSpacing.gutter, 32, OffroSpacing.gutter, 0),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(context.l10n.walletRecent, style: OffroText.title.copyWith(fontSize: 20)),
-        const SizedBox(height: 16),
-        Container(
-          width: double.infinity,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: OffroColors.surface,
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: rows.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(context.l10n.walletNoScansHint,
-                    style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w400, color: OffroColors.textSubtle)),
-                )
-              : Column(children: [
-                  for (int i = 0; i < rows.length; i++)
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        border: i < rows.length - 1
-                            ? const Border(bottom: BorderSide(color: Color(0x0D000000)))
-                            : null,
-                      ),
-                      child: Row(children: [
-                        Container(
-                          width: 36, height: 36,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(color: Color(0x8CB8D9C3), shape: BoxShape.circle),
-                          child: const OffroIcon(OffroIcons.star, size: 16, color: OffroColors.primary),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(((rows[i] as Map)["store_name"] ?? "").toString(),
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: OffroText.cardTitle.copyWith(fontSize: 12)),
-                          const SizedBox(height: 2),
-                          Text(((rows[i] as Map)["source"] ?? "").toString().startsWith("STORE_SUBSCRIPTION")
-                              ? "${(rows[i] as Map)["description"] ?? ""} · ${_dateLabel(context, ((rows[i] as Map)["date"] ?? "").toString())}"
-                              : context.l10n.walletEarnedOn(_dateLabel(context, ((rows[i] as Map)["date"] ?? "").toString())),
-                            style: OffroText.caption.copyWith(fontSize: 10, fontWeight: FontWeight.w400, color: OffroColors.textFaint)),
-                        ])),
-                        Text(activityPointsLabel((rows[i] as Map)["points"] ?? 0),
-                          style: OffroText.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w600,
-                              color: (((rows[i] as Map)["points"] is num) && ((rows[i] as Map)["points"] as num) < 0) ? const Color(0xFFB3261E) : const Color(0xFF4F8068))),
-                      ]),
-                    ),
-                ]),
-        ),
-      ]),
-    );
-  }
+  /// Recent Activity: collapsible list over the data this screen already loaded (see RecentActivitySection).
+  Widget _activity() => RecentActivitySection(history: _history, dateLabel: _dateLabel);
 
   @override Widget build(BuildContext ctx) {
     final total = vp;
@@ -413,11 +359,17 @@ class _WalletState extends State<WalletPage> {
               padding: EdgeInsets.only(top: widget.embedded ? topPad : 0, bottom: widget.embedded ? 124 : 32),
               physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
               children: [
+                // Same compact header as Browse Categories / Browse Products when there is a back button: arrow and title on one row.
+                // (Embedded as a bottom-nav tab there is no back button, so that layout is unchanged.)
                 OffroScreenHeader(
                   eyebrow: ctx.l10n.walletEyebrow,
                   title: ctx.l10n.walletTitle,
                   description: ctx.l10n.walletDesc,
                   showBack: !widget.embedded,
+                  inlineTitle: !widget.embedded,
+                  padding: widget.embedded
+                      ? const EdgeInsets.fromLTRB(OffroSpacing.gutter, 20, OffroSpacing.gutter, 0)
+                      : const EdgeInsets.fromLTRB(OffroSpacing.gutter, 10, OffroSpacing.gutter, 0),
                 ),
                 // Share & Earn: a second swipeable card, shown only when the campaign is enabled for this customer.
                 RewardsCardPager(token: widget.token, rewardsCard: _balanceCard(total)),

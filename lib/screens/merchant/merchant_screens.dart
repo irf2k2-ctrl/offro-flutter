@@ -29,6 +29,7 @@ import '../../core/constants/india_locations.dart';
 import '../../core/services/api_service.dart';
 import '../../core/pricing/country_money.dart';
 import '../../core/autopay/autopay_logic.dart';
+import '../../core/autopay/autopay_panel.dart';
 import '../../core/pay_by_points/pay_by_points_logic.dart';
 import '../../core/pay_by_points/pay_by_points_panel.dart';
 import '../../core/services/rewards_state.dart';
@@ -4907,23 +4908,14 @@ class _SubscribeState extends State<SubscribePage> {
       if (_apAvailable && !(_apStatus?.isLive ?? false)) AnimatedSize(duration:const Duration(milliseconds:200),alignment:Alignment.topCenter,
         child:_usePoints ? const SizedBox(width:double.infinity) : Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         const SizedBox(height:16),
-        CollapsibleRow(
+        AutopayToggleCard(
           key:const ValueKey('autopay_row'),
           title:_aps.title,
-          subtitle:_aps.subtitle,
-          active:_useAutopay,
-          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            SwitchListTile(
-              key:const ValueKey('autopay_switch'),
-              contentPadding:EdgeInsets.zero,
-              activeColor:kMerchantPrimary,
-              title:Text(_aps.title,style:const TextStyle(fontWeight:FontWeight.w600,color:kMerchantText,fontSize:14)),
-              subtitle:Text(_aps.subtitle,style:const TextStyle(fontSize:12,color:kMerchantMuted,height:1.4)),
-              value:_useAutopay,
-              onChanged:_appliedCode!=null?null:(v)=>setState(()=>_apChoice=v),
-            ),
-            if (_appliedCode!=null) Text(_aps.discountNote,style:const TextStyle(fontSize:11,color:kMerchantMuted)),
-          ])),
+          description:_aps.subtitle,
+          discountNote:_aps.discountNote,
+          value:_useAutopay,
+          locked:_appliedCode!=null,
+          onChanged:(v)=>setState(()=>_apChoice=v)),
       ])),
       // ── Discount Code (hidden, not removed, while Pay by Points is on) ──
       AnimatedSize(duration:const Duration(milliseconds:200),alignment:Alignment.topCenter,

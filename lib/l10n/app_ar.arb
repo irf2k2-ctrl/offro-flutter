@@ -1228,5 +1228,10 @@
   "bizDiscountCodeHint": "أدخل الرمز للحصول على عرض.",
   "payByPointsPillValue": "{points} نقطة",
   "payByPointsAvailableLabel": "المتاحة",
-  "payByPointsRequiredLabel": "المطلوبة"
+  "payByPointsRequiredLabel": "المطلوبة",
+  "profileVersionLabel": "الإصدار {version} ({build})",
+  "updateRequiredTitle": "التحديث مطلوب",
+  "updateRequiredFallbackMessage": "يلزم إصدار أحدث من OffrO. يرجى التحديث للمتابعة.",
+  "updateRequiredButton": "حدّث الآن",
+  "updateStoreOpenFailed": "تعذر فتح المتجر. يرجى المحاولة مرة أخرى."
 }

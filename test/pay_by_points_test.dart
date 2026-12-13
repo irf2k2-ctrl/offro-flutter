@@ -180,7 +180,7 @@ void main() {
     test('Pay by Points sits after Total Payable and before UPI AutoPay', () {
       final total = page.indexOf('l10n.bizTotalPayable');
       final panel = page.indexOf('PayByPointsPanel(');
-      final autopay = page.indexOf("ValueKey('autopay_switch')");
+      final autopay = page.indexOf("ValueKey('autopay_row')");
       expect(total, greaterThan(0));
       expect(panel, greaterThan(total));
       expect(autopay, greaterThan(panel));
@@ -188,7 +188,7 @@ void main() {
     test('UPI AutoPay and the discount section are hidden (not deleted) while points are on', () {
       expect(page.contains('_usePoints ? const SizedBox'), isTrue);
       expect(page.contains('bizHaveADiscountCode'), isTrue);
-      expect(page.contains("ValueKey('autopay_switch')"), isTrue);
+      expect(page.contains("ValueKey('autopay_row')"), isTrue);
       expect(page.contains('bool get _useAutopay => !_usePoints &&'), isTrue);
     });
     test('the points payment uses its own endpoint, never Razorpay / AutoPay / discount', () {

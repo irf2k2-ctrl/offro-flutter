@@ -7465,6 +7465,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required'**
   String get payByPointsRequiredLabel;
+
+  /// Profile: small muted app version label at the bottom of the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String profileVersionLabel(String version, String build);
+
+  /// Mandatory update screen: title
+  ///
+  /// In en, this message translates to:
+  /// **'Update Required'**
+  String get updateRequiredTitle;
+
+  /// Mandatory update screen: message shown when the server sends none
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version of OffrO is required. Please update to continue.'**
+  String get updateRequiredFallbackMessage;
+
+  /// Mandatory update screen: button that opens the app store
+  ///
+  /// In en, this message translates to:
+  /// **'Update Now'**
+  String get updateRequiredButton;
+
+  /// Mandatory update screen: error when the store page cannot be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the store. Please try again.'**
+  String get updateStoreOpenFailed;
 }
 
 class _AppLocalizationsDelegate

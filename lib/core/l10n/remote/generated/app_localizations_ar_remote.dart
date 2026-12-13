@@ -4164,4 +4164,22 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   @override
   String get payByPointsRequiredLabel => _overrides['payByPointsRequiredLabel'] ?? super.payByPointsRequiredLabel;
 
+  @override
+  String profileVersionLabel(String version, String build) {
+    final t = _overrides['profileVersionLabel'];
+    return t == null ? super.profileVersionLabel(version, build) : fillRemoteTemplate(t, <String, String>{'version': version, 'build': build});
+  }
+
+  @override
+  String get updateRequiredTitle => _overrides['updateRequiredTitle'] ?? super.updateRequiredTitle;
+
+  @override
+  String get updateRequiredFallbackMessage => _overrides['updateRequiredFallbackMessage'] ?? super.updateRequiredFallbackMessage;
+
+  @override
+  String get updateRequiredButton => _overrides['updateRequiredButton'] ?? super.updateRequiredButton;
+
+  @override
+  String get updateStoreOpenFailed => _overrides['updateStoreOpenFailed'] ?? super.updateStoreOpenFailed;
+
 }
