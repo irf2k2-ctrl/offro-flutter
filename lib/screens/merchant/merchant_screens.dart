@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import '../../main.dart' show MyApp;
+import '../../core/notifications/expiry_reminder_route.dart';
 import '../home/support_info_note.dart';
 import 'package:printing/printing.dart';
 import 'package:pdf/pdf.dart';
@@ -3149,6 +3150,7 @@ class _MerchantHomeState extends State<MerchantHome> with WidgetsBindingObserver
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _ensureLocation();
+    ExpiryReminderRouter.attach(_consumeExpiry);
     // Silent GPS check AFTER the first frame, so it can never delay Home.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_autoRefreshLocation());
@@ -3163,6 +3165,7 @@ class _MerchantHomeState extends State<MerchantHome> with WidgetsBindingObserver
   AppLifecycleState _lifecycle = AppLifecycleState.resumed;
 
   @override void dispose() {
+    ExpiryReminderRouter.detach(_consumeExpiry);
     _locTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -3206,6 +3209,44 @@ class _MerchantHomeState extends State<MerchantHome> with WidgetsBindingObserver
       // keep the saved location
     } finally {
       _autoLocBusy = false;
+    }
+  }
+
+  // Opens the screen a tapped expiry reminder points to (waits for the
+  // account location, which gates every merchant page).
+  void _consumeExpiry() {
+    if (!mounted || _loc == null) return;
+    final r = ExpiryReminderRouter.take();
+    if (r == null) return;
+    final nav = Navigator.of(context);
+    nav.popUntil((route) => route.isFirst);
+    switch (r.target) {
+      case ExpiryTarget.deal:
+        setState(() => _idx = 1); // Deals tab
+        break;
+      case ExpiryTarget.banner:
+        nav.push(appRoute(MerchantBannersPage(token: widget.token)));
+        break;
+      case ExpiryTarget.product:
+        nav.push(appRoute(MerchantProductsPage(token: widget.token)));
+        break;
+      case ExpiryTarget.subscription:
+        unawaited(_openSubscription(nav, r.storeId));
+        break;
+    }
+  }
+
+  Future<void> _openSubscription(NavigatorState nav, String storeId) async {
+    final stores = await Api.getMerchantStores(widget.token);
+    Map? store;
+    for (final s in stores) {
+      if (s is Map && s['_id']?.toString() == storeId) { store = s; break; }
+    }
+    if (!mounted) return;
+    if (store == null) {
+      nav.push(appRoute(MerchantStoresPage(token: widget.token)));
+    } else {
+      nav.push(appRoute(SubscribePage(token: widget.token, store: store)));
     }
   }
 
@@ -3258,6 +3299,9 @@ class _MerchantHomeState extends State<MerchantHome> with WidgetsBindingObserver
   ];
 
   @override Widget build(BuildContext context) {
+    if (_loc != null && ExpiryReminderRouter.pending != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _consumeExpiry());
+    }
     if (_loc == null) {
       return const PopScope(
         canPop: false,

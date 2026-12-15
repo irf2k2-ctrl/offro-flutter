@@ -841,7 +841,7 @@ class Api {
       final resp = await http.post(
         Uri.parse("$kBaseUrl/register-fcm-token"),
         headers:{"Content-Type":"application/json"},
-        body:json.encode({"token":fcmToken,"phone":phone,"user_id":userId}),
+        body:json.encode({"token":fcmToken,"phone":phone,"user_id":userId,"language":LocaleController.normalize(LocaleController.instance.locale.languageCode)}),
       ).timeout(const Duration(seconds: 10));
       if (kDebugMode) debugPrint('[FCM] registerFcmToken → ${resp.statusCode}: ${resp.body}');
       if (resp.statusCode == 200) {

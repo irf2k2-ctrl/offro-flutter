@@ -200,6 +200,19 @@ class FcmService {
   static final _fcm = FirebaseMessaging.instance;
   static bool _initialized = false; // guard: only runs once per session
   static String? _savedPhone;
+  static String? _lastToken;
+  static String _lastUserId = '';
+  static Future<void> Function(String fcmToken,
+      {required String phone, required String userId})? _register;
+
+  /// Re-sends the current token so the backend learns a changed app language
+  /// (used to pick the language of expiry reminders). No-op before init.
+  static void resyncLanguage() {
+    final t = _lastToken;
+    final r = _register;
+    if (t == null || r == null) return;
+    r(t, phone: _savedPhone ?? '', userId: _lastUserId).catchError((_) {});
+  }
 
   /// Reset the initialization guard.
   /// Call on logout so the next login re-registers the FCM token
@@ -209,6 +222,8 @@ class FcmService {
   static void reset() {
     _initialized = false;
     _savedPhone = null;
+    _lastToken = null;
+    _register = null;
   }
 
   /// Call once after user logs in — requests permission, subscribes to topics,
@@ -290,10 +305,14 @@ class FcmService {
 
       // Always print full token for logcat verification
       // 5. Register token with backend via callback
+      _lastToken = fcmToken;
+      _lastUserId = userId ?? '';
+      _register = onTokenReady;
       await onTokenReady(fcmToken,
           phone: phone ?? '', userId: userId ?? '');
       // 6. Listen for token refresh (device token can rotate)
       _fcm.onTokenRefresh.listen((newToken) async {
+        _lastToken = newToken;
         await onTokenReady(newToken,
             phone: _savedPhone ?? '', userId: '');
       });

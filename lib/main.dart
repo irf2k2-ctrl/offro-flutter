@@ -64,6 +64,7 @@ import 'core/services/default_store_image.dart';
 import 'core/l10n/language_policy.dart';
 import 'core/l10n/language_switch_button.dart';
 import 'core/l10n/locale_controller.dart';
+import 'core/notifications/expiry_reminder_route.dart';
 import 'core/l10n/remote/remote_localizations.dart';
 import 'core/l10n/remote/remote_translation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -139,6 +140,15 @@ Future<void> _syncIOSBadgeCount(int n) async {
 /// screen based on the `screen` and `type` fields in the FCM data payload.
 /// Falls back to NotificationsPage when no specific screen is specified.
 void _handleNotificationNavigation(String screen, String type) {
+  // Merchant expiry reminders open the matching merchant screen, even from a
+  // closed app or while the account is in user mode.
+  if (ExpiryReminderRoute.matches(screen, type)) {
+    final route = ExpiryReminderRoute.parse(screen);
+    if (route != null) {
+      unawaited(_openExpiryReminder(route));
+      return;
+    }
+  }
   final nav = MyApp.navigatorKey.currentState;
   if (nav == null) {
     return;
@@ -151,6 +161,48 @@ void _handleNotificationNavigation(String screen, String type) {
   //   case 'store_detail': nav.push(...StoreDetailPage(storeId: screen));
   //   case 'product_detail': nav.push(...ProductDetailPage(productId: screen));
   nav.push(MaterialPageRoute(builder: (_) => const NotificationsPage()));
+}
+
+/// Opens the screen an expiry reminder points to.
+/// - Merchant home already on screen: opens it straight away.
+/// - Merchant mode but not built yet (cold start): the destination is kept and
+///   MerchantHome opens it as soon as it is ready.
+/// - User mode on a merchant-capable account: switches to merchant mode
+///   through the existing unified switch (same session), then opens it.
+/// - Anything else (signed out, no merchant role): the notifications page.
+Future<void> _openExpiryReminder(ExpiryReminderRoute route) async {
+  try {
+    ExpiryReminderRouter.setPending(route);
+    if (ExpiryReminderRouter.notifyMerchantHome()) return;
+    final sess = await Prefs.get();
+    final tok = sess['token'] ?? '';
+    final isMerchant = await Prefs.isMerchant() || sess['role'] == 'merchant';
+    if (tok.isEmpty || !isMerchant) {
+      ExpiryReminderRouter.clear();
+      MyApp.navigatorKey.currentState
+          ?.push(MaterialPageRoute(builder: (_) => const NotificationsPage()));
+      return;
+    }
+    final mode = await Prefs.getMode();
+    if (mode == 'merchant' && ExpiryReminderRouter.isColdStart) {
+      // The splash is about to enter merchant mode; MerchantHome picks up the
+      // pending destination itself.
+      return;
+    }
+    // A cold start in user mode: let the splash finish first so it cannot
+    // replace the merchant screens we are about to open.
+    if (ExpiryReminderRouter.isColdStart) {
+      await Future.delayed(const Duration(seconds: 3));
+    }
+    if (ExpiryReminderRouter.merchantHomeActive) {
+      ExpiryReminderRouter.notifyMerchantHome();
+      return;
+    }
+    MyApp.goSwitchMode(tok, sess['name'] ?? '', sess['phone'] ?? '',
+        sess['user_id'] ?? '', 'merchant');
+  } catch (_) {
+    ExpiryReminderRouter.clear();
+  }
 }
 
 // ─────────────────────── MAIN ───────────────────────
@@ -388,6 +440,9 @@ Future<void> main() async {
   } catch (e) {}
   // Saved app language (English unless the user chose another one). Never throws.
   await LocaleController.instance.load();
+  ExpiryReminderRouter.markStart();
+  // Keep the backend's copy of the app language current (reminder language).
+  LocaleController.instance.addListener(FcmService.resyncLanguage);
   // Phase K: remote (published) Arabic translations. A complete no-op unless this build has ENABLE_REMOTE_TRANSLATIONS=true on an allowlisted
   // staging or production host. Loads the cached set first so Arabic shows the last published text at once, then refreshes in the background.
   await RemoteTranslationService.instance.init();
