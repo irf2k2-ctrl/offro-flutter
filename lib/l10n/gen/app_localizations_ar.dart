@@ -4175,4 +4175,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateStoreOpenFailed => 'تعذر فتح المتجر. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get heroVideoPlay => 'تشغيل الفيديو';
+
+  @override
+  String get heroVideoUnavailable => 'تعذر تشغيل هذا الفيديو حاليًا.';
 }

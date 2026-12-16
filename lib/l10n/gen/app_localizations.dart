@@ -7495,6 +7495,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the store. Please try again.'**
   String get updateStoreOpenFailed;
+
+  /// Home hero: accessibility label of the play button on a YouTube video slide
+  ///
+  /// In en, this message translates to:
+  /// **'Play video'**
+  String get heroVideoPlay;
+
+  /// Home hero: friendly message when a YouTube video slide cannot be played (removed, embedding off, network)
+  ///
+  /// In en, this message translates to:
+  /// **'This video can\'t be played right now.'**
+  String get heroVideoUnavailable;
 }
 
 class _AppLocalizationsDelegate

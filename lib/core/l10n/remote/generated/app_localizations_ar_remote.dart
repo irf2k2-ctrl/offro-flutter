@@ -4182,4 +4182,10 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   @override
   String get updateStoreOpenFailed => _overrides['updateStoreOpenFailed'] ?? super.updateStoreOpenFailed;
 
+  @override
+  String get heroVideoPlay => _overrides['heroVideoPlay'] ?? super.heroVideoPlay;
+
+  @override
+  String get heroVideoUnavailable => _overrides['heroVideoUnavailable'] ?? super.heroVideoUnavailable;
+
 }

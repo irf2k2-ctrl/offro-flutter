@@ -65,6 +65,8 @@ import 'core/l10n/language_policy.dart';
 import 'core/l10n/language_switch_button.dart';
 import 'core/l10n/locale_controller.dart';
 import 'core/notifications/expiry_reminder_route.dart';
+import 'core/widgets/youtube_hero_slide.dart';
+import 'core/youtube/youtube_hero_logic.dart';
 import 'core/l10n/remote/remote_localizations.dart';
 import 'core/l10n/remote/remote_translation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -1618,7 +1620,13 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
     if (kDebugMode)
       debugPrint(
           "[Offro] hero explore flag set=${mbExploreUrl.isNotEmpty} media=${mbRaw is List ? mbRaw.length : 0}");
-    if (mbRaw is List) {
+    // YouTube-aware path: when the server sends the ordered `merchant_banner_media`, build the slides from it (same order as the
+    // dashboard). Without it (no YouTube entries / older server) the existing code below runs exactly as before.
+    final mbMedia = heroSlidesFromMedia(defaults["merchant_banner_media"],
+        okUrl: okImg, exploreUrl: mbExploreUrl, keyOf: mbKey);
+    if (mbMedia != null) {
+      mb = mbMedia;
+    } else if (mbRaw is List) {
       mb = mbRaw
           .where((u) => u is String && okImg(u))
           .map<Map<String, dynamic>>((u) {
@@ -6655,21 +6663,24 @@ class _CityHeroSection extends StatelessWidget {
 
     return Stack(fit: StackFit.expand, children: [
       Positioned.fill(
-          child: PromoSliderCard(
-        slider: sl,
-        token: token,
-        squareCorners: true,
-        hideText: true,
-        onVideoComplete: onAdvance,
-        tapToPlay: true,
-        onPlayStarted: onVideoPlayStarted,
-        onOpenCta: _openBannerCta,
-      )),
+          child: isYoutubeSlide(sl)
+              ? YoutubeHeroSlide(
+                  slide: sl, onPlayStarted: onVideoPlayStarted, onEnded: onAdvance)
+              : PromoSliderCard(
+                  slider: sl,
+                  token: token,
+                  squareCorners: true,
+                  hideText: true,
+                  onVideoComplete: onAdvance,
+                  tapToPlay: true,
+                  onPlayStarted: onVideoPlayStarted,
+                  onOpenCta: _openBannerCta,
+                )),
       // Minimal strip (decoration only - taps fall through to the slide, which opens
       // the store): store name bottom-left, small "View →" pill bottom-right. Nothing
       // else is shown on the hero. The gradient is a soft, local fade at the very
       // bottom so it blends into the image instead of reading as a bar.
-      IgnorePointer(
+      _hideWhileYoutubePlays(sl, IgnorePointer(
           child: Stack(fit: StackFit.expand, children: [
         // Only the default media the admin ticked "Explore City Name" on. City = the Home's
         // GPS/saved-location city; hidden when the city is unknown (never a wrong/placeholder city).
@@ -6729,8 +6740,17 @@ class _CityHeroSection extends StatelessWidget {
               child: _HeroStoreStrip(name: promoter, storeId: storeId),
             ),
           ),
-      ])),
+      ]))),
     ]);
+  }
+
+  /// The text overlay (Explore City / store strip) is hidden while a YouTube video plays, so it never covers the official controls.
+  Widget _hideWhileYoutubePlays(Map<String, dynamic> sl, Widget overlay) {
+    if (!isYoutubeSlide(sl)) return overlay;
+    return ValueListenableBuilder<bool>(
+        valueListenable: YoutubeHeroSlide.playing,
+        builder: (_, playing, child) => playing ? const SizedBox.shrink() : child!,
+        child: overlay);
   }
 
   // ── No promo sliders: city artwork hero ("Explore <City>") ──

@@ -7045,5 +7045,15 @@
   "@updateStoreOpenFailed": {
     "description": "Mandatory update screen: error when the store page cannot be opened",
     "x-screen": "app_update"
+  },
+  "heroVideoPlay": "Play video",
+  "@heroVideoPlay": {
+    "description": "Home hero: accessibility label of the play button on a YouTube video slide",
+    "x-screen": "home"
+  },
+  "heroVideoUnavailable": "This video can't be played right now.",
+  "@heroVideoUnavailable": {
+    "description": "Home hero: friendly message when a YouTube video slide cannot be played (removed, embedding off, network)",
+    "x-screen": "home"
   }
 }

@@ -1233,5 +1233,7 @@
   "updateRequiredTitle": "التحديث مطلوب",
   "updateRequiredFallbackMessage": "يلزم إصدار أحدث من OffrO. يرجى التحديث للمتابعة.",
   "updateRequiredButton": "حدّث الآن",
-  "updateStoreOpenFailed": "تعذر فتح المتجر. يرجى المحاولة مرة أخرى."
+  "updateStoreOpenFailed": "تعذر فتح المتجر. يرجى المحاولة مرة أخرى.",
+  "heroVideoPlay": "تشغيل الفيديو",
+  "heroVideoUnavailable": "تعذر تشغيل هذا الفيديو حاليًا."
 }

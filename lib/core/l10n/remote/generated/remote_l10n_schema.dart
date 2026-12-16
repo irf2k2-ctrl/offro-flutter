@@ -784,6 +784,8 @@ const Map<String, List<String>> kRemoteL10nSchema = <String, List<String>>{
   'favEyebrow': <String>[],
   'favPlacesMany': <String>['count'],
   'favPlacesOne': <String>[],
+  'heroVideoPlay': <String>[],
+  'heroVideoUnavailable': <String>[],
   'homeBackToHome': <String>[],
   'homeBadgeNew': <String>[],
   'homeBrowseAll': <String>[],

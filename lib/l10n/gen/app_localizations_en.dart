@@ -4196,4 +4196,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateStoreOpenFailed => 'Could not open the store. Please try again.';
+
+  @override
+  String get heroVideoPlay => 'Play video';
+
+  @override
+  String get heroVideoUnavailable => 'This video can\'t be played right now.';
 }

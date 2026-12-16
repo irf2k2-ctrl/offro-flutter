@@ -58,6 +58,9 @@ dependencies:
   # Video playback — for mp4 banner/slider support
   video_player: ^2.8.6
 
+  # YouTube embedded player — Home hero videos added by Admin (official IFrame player; thumbnail first, loads only on tap)
+  youtube_player_iframe: ^5.2.0
+
   # Firebase push notifications
   firebase_core: ^4.0.0
   firebase_messaging: ^16.5.0
