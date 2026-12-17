@@ -85,15 +85,160 @@ void main() {
     });
   });
 
-  group('visibleFraction (stop playback when scrolled away)', () {
-    test('fully visible, half, off-screen above and below', () {
-      expect(visibleFraction(top: 100, height: 300, viewportHeight: 800), 1.0);
-      expect(visibleFraction(top: -150, height: 300, viewportHeight: 800), 0.5);
-      expect(visibleFraction(top: -400, height: 300, viewportHeight: 800), 0.0);
-      expect(visibleFraction(top: 900, height: 300, viewportHeight: 800), 0.0);
-      expect(visibleFraction(top: 650, height: 300, viewportHeight: 800), 0.5);
-      expect(visibleFraction(top: 0, height: 0, viewportHeight: 800), 0.0);
-      expect(kHeroMinVisibleFraction, 0.5);
+  group('embed identity (error 152-4 root cause)', () {
+    test('origin is YouTube\'s privacy-enhanced embed host: not OffrO (iframe host in 5.2.x) and not youtube.com (error 152-4)', () {
+      final u = Uri.parse(kYoutubePlayerOrigin);
+      expect(kYoutubePlayerOrigin, 'https://www.youtube-nocookie.com');
+      expect(u.scheme, 'https');
+      expect(u.host, 'www.youtube-nocookie.com');
+      expect(u.host.contains('theoffro'), isFalse);
+      expect(u.host, isNot('www.youtube.com'));
+      expect(u.hasPort || u.path.isNotEmpty && u.path != '/', isFalse);
+    });
+
+    test('video ids are never altered by the origin change', () {
+      for (final id in ['vheem8n84lc', '-abc_DEF123']) {
+        expect(cleanVideoId(id), id);
+        expect(cleanVideoId(' $id '), id);
+      }
+      expect(cleanVideoId('vheem8n84l'), ''); // 10 chars
+      expect(cleanVideoId('vheem8n84lcc'), '');
+    });
+
+    test('no OffrO domain is used as the player origin anywhere in the YouTube widgets', () {
+      for (final f in ['lib/core/widgets/youtube_hero_slide.dart', 'lib/core/widgets/youtube_player_overlay.dart']) {
+        final s = File(f).readAsStringSync();
+        expect(s, isNot(contains('theoffro.com')), reason: f);
+        expect(s, isNot(contains('kYoutubeEmbedOrigin')), reason: f);
+      }
+    });
+
+    test('watch url is built only from a valid id', () {
+      expect(youtubeWatchUrl('dQw4w9WgXcQ'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      expect(youtubeWatchUrl('bad id'), '');
+      expect(youtubeWatchUrl('https://evil.example/x'), '');
+    });
+
+    test('the player uses that origin; the fallback is OffrO branded and shows no technical data to customers', () {
+      final o = File('lib/core/widgets/youtube_player_overlay.dart').readAsStringSync();
+      expect(o, contains('origin: kYoutubePlayerOrigin'));
+      final s = File('lib/core/widgets/youtube_hero_slide.dart').readAsStringSync();
+      expect(s, contains('context.l10n.heroVideoWatchOnYoutube'));
+      expect(s, contains('assets/logo_white.png'));
+      expect(s, contains('LaunchMode.externalApplication'));
+      expect(s, contains('context.l10n.heroVideoUnavailable'));
+      final fallback = s.substring(s.indexOf('Widget _fallbackPanel'), s.indexOf('Widget build(BuildContext context)'));
+      expect(fallback, isNot(contains(r'$_id')));
+      expect(fallback, isNot(contains('value.error')));
+    });
+  });
+
+  group('diagnostics are gone', () {
+    test('no diagnostic code, panel, probe or log of player internals remains', () {
+      for (final f in [
+        'lib/core/widgets/youtube_hero_slide.dart',
+        'lib/core/widgets/youtube_player_overlay.dart',
+        'lib/core/youtube/youtube_hero_logic.dart'
+      ]) {
+        final s = File(f).readAsStringSync();
+        for (final word in [
+          'STAGING DIAG',
+          '_diagnostics',
+          '_diagPanel',
+          '_startProbe',
+          '_probeLine',
+          'currentUrl',
+          'getTitle',
+          'showHeroVideoDiagnostics',
+          'heroPlayerDiagnostic',
+          'heroDiagClip',
+          'youtubeEmbedUrl',
+          'kBaseUrl',
+        ]) {
+          expect(s, isNot(contains(word)), reason: '$f contains $word');
+        }
+        expect(s, isNot(contains('[Offro][youtube] probe')), reason: f);
+        expect(s, isNot(contains('runJavaScriptReturningResult')), reason: f);
+      }
+    });
+  });
+
+  group('full-screen player', () {
+    String read(String p) => File(p).readAsStringSync();
+
+    test('the hero only shows thumbnail + play button; the player lives in the overlay page', () {
+      final s = read('lib/core/widgets/youtube_hero_slide.dart');
+      expect(s, isNot(contains('youtube_player_iframe')));
+      expect(s, isNot(contains('YoutubePlayerController')));
+      expect(s, contains('onTap: _open'));
+      expect(s, contains('showYoutubePlayerOverlay('));
+    });
+
+    test('overlay: close X, Android back, replay at the end, no auto close, official controls, dispose', () {
+      final o = read('lib/core/widgets/youtube_player_overlay.dart');
+      expect(o, contains('context.l10n.heroVideoClose'));
+      expect(o, contains('context.l10n.heroVideoReplay'));
+      expect(o, contains('PopScope('));
+      expect(o, contains('canPop: false'));
+      expect(o, contains('showControls: true'));
+      expect(o, contains('aspectRatio: kYoutubeAspectRatio'));
+      expect(o, contains('_controller.close()'));
+      expect(o, contains('pauseVideo()')); // background
+      expect(o, contains('opaque: true')); // the Home screen below is not touchable
+      expect(o, contains('rootNavigator: true'));
+      // ended: only the Replay panel appears; nothing pops by itself
+      final onValue = o.substring(o.indexOf('void _onValue'), o.indexOf('void _finish'));
+      expect(onValue, contains('PlayerState.ended'));
+      final endedBranch = onValue.substring(onValue.indexOf('PlayerState.ended'));
+      expect(endedBranch.split('else if').first, isNot(contains('_finish(')));
+      // an error hands over to the Home fallback (thumbnail + Watch on YouTube)
+      expect(onValue, contains('YoutubeOverlayResult.failed'));
+    });
+
+    test('the iframe is made to fill the WebView box (layout only, no scaling)', () {
+      expect(kYoutubeFitScript, contains('width:100%!important'));
+      expect(kYoutubeFitScript, contains('height:100%!important'));
+      expect(kYoutubeFitScript, isNot(contains('scale')));
+      expect(kYoutubeFitScript, isNot(contains('transform')));
+      expect(kYoutubeAspectRatio, closeTo(16 / 9, 1e-9));
+    });
+
+    test('after the player: finished advances, closed early resumes the same slide, error shows the fallback', () {
+      expect(heroActionAfterPlayer(YoutubeOverlayResult.ended, hasResumeCallback: true), HeroAfterPlayer.advance);
+      expect(heroActionAfterPlayer(YoutubeOverlayResult.ended, hasResumeCallback: false), HeroAfterPlayer.advance);
+      expect(heroActionAfterPlayer(YoutubeOverlayResult.closed, hasResumeCallback: true), HeroAfterPlayer.resume);
+      expect(heroActionAfterPlayer(YoutubeOverlayResult.closed, hasResumeCallback: false), HeroAfterPlayer.advance); // never stalls
+      expect(heroActionAfterPlayer(YoutubeOverlayResult.failed, hasResumeCallback: true), HeroAfterPlayer.fallback);
+    });
+
+    test('the slide applies that decision to its three callbacks', () {
+      final s = read('lib/core/widgets/youtube_hero_slide.dart');
+      expect(s, contains('heroActionAfterPlayer(result'));
+      expect(s, contains('widget.onPlayStarted?.call()')); // Home cancels its timer when the player opens
+      expect(s, contains('widget.onEnded()'));
+      expect(s, contains('widget.onResume!.call()'));
+    });
+
+    test('Home chain (whitespace-insensitive): finish -> next slide + restart; early close -> re-arm only; play -> timer cancelled', () {
+      final m = read('lib/main.dart').replaceAll(RegExp(r'\s+'), ' ');
+      // the hero's callbacks, as wired where the YouTube slide is built
+      expect(RegExp(r'YoutubeHeroSlide\( slide: sl, onPlayStarted: onVideoPlayStarted, onEnded: onAdvance, onResume: onManualChange\)').hasMatch(m), isTrue, reason: 'main.dart wiring changed: ' + RegExp(r'YoutubeHeroSlide\( slide: sl, onPlayStarted: onVideoPlayStarted, onEnded: onAdvance, onResume: onManualChange\)').pattern);
+      // Home: finishing = advance + restart; early close (onManualChange) = the single autoplay starter; play = cancel
+      expect(m, contains('onAdvance: _heroVideoDone'));
+      expect(RegExp(r'onManualChange: _startSliderAutoPlay').hasMatch(m), isTrue, reason: 'main.dart wiring changed: ' + RegExp(r'onManualChange: _startSliderAutoPlay').pattern);
+      expect(RegExp(r'void _heroVideoDone\(\) \{ _advanceHeroSlide\(\); _startSliderAutoPlay\(\); \}').hasMatch(m), isTrue, reason: 'main.dart wiring changed: ' + RegExp(r'void _heroVideoDone\(\) \{ _advanceHeroSlide\(\); _startSliderAutoPlay\(\); \}').pattern);
+      expect(RegExp(r'void _onHeroVideoPlayStarted\(\) \{ _sliderTimer\?\.cancel\(\); \}').hasMatch(m), isTrue, reason: 'main.dart wiring changed: ' + RegExp(r'void _onHeroVideoPlayStarted\(\) \{ _sliderTimer\?\.cancel\(\); \}').pattern);
+      // the old in-hero hacks are gone (they referenced a removed API)
+      expect(m, isNot(contains('_hideWhileYoutubePlays')));
+      expect(m, isNot(contains('YoutubeHeroSlide.playing')));
+    });
+
+    test('new l10n keys exist in EN and AR', () {
+      for (final f in ['lib/l10n/app_en.arb', 'lib/l10n/app_ar.arb']) {
+        final a = read(f);
+        expect(a, contains('"heroVideoClose"'), reason: f);
+        expect(a, contains('"heroVideoReplay"'), reason: f);
+      }
     });
   });
 
@@ -112,18 +257,6 @@ void main() {
       expect(s, contains('PromoSliderCard('));
       expect(s, contains('heroSlidesFromMedia('));
       expect(s, contains('mbRaw is List')); // the legacy path is still there
-    });
-
-    test('the player is created only on tap, closed on dispose and never autoplays on its own', () {
-      final s = read('lib/core/widgets/youtube_hero_slide.dart');
-      expect(s, contains('onTap: _start'));
-      expect(s, contains('showControls: true'));
-      expect(s, contains('c.close()'));
-      expect(s, contains('static _YoutubeHeroSlideState? _active'));
-      expect(s, contains('didPushNext'));
-      expect(s, contains('AppLifecycleState.resumed'));
-      expect(s, contains('visibleFraction('));
-      expect(s, isNot(contains('Hero(')));
     });
 
     test('user-visible text comes from l10n (EN + AR) and the keys exist in both ARB files', () {

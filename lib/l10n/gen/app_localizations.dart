@@ -7507,6 +7507,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This video can\'t be played right now.'**
   String get heroVideoUnavailable;
+
+  /// Home hero: button on the fallback panel that opens the video in YouTube when it cannot be played inside the app
+  ///
+  /// In en, this message translates to:
+  /// **'Watch on YouTube'**
+  String get heroVideoWatchOnYoutube;
+
+  /// Full-screen video player: label of the close (X) button
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get heroVideoClose;
+
+  /// Full-screen video player: button shown when the video has finished, plays it again
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get heroVideoReplay;
 }
 
 class _AppLocalizationsDelegate

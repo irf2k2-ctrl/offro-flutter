@@ -1235,5 +1235,8 @@
   "updateRequiredButton": "حدّث الآن",
   "updateStoreOpenFailed": "تعذر فتح المتجر. يرجى المحاولة مرة أخرى.",
   "heroVideoPlay": "تشغيل الفيديو",
-  "heroVideoUnavailable": "تعذر تشغيل هذا الفيديو حاليًا."
+  "heroVideoUnavailable": "تعذر تشغيل هذا الفيديو حاليًا.",
+  "heroVideoWatchOnYoutube": "شاهد على يوتيوب",
+  "heroVideoClose": "إغلاق",
+  "heroVideoReplay": "إعادة التشغيل"
 }

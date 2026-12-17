@@ -7055,5 +7055,20 @@
   "@heroVideoUnavailable": {
     "description": "Home hero: friendly message when a YouTube video slide cannot be played (removed, embedding off, network)",
     "x-screen": "home"
+  },
+  "heroVideoWatchOnYoutube": "Watch on YouTube",
+  "@heroVideoWatchOnYoutube": {
+    "description": "Home hero: button on the fallback panel that opens the video in YouTube when it cannot be played inside the app",
+    "x-screen": "home"
+  },
+  "heroVideoClose": "Close",
+  "@heroVideoClose": {
+    "description": "Full-screen video player: label of the close (X) button",
+    "x-screen": "home"
+  },
+  "heroVideoReplay": "Replay",
+  "@heroVideoReplay": {
+    "description": "Full-screen video player: button shown when the video has finished, plays it again",
+    "x-screen": "home"
   }
 }

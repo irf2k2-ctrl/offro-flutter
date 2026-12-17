@@ -4189,17 +4189,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateRequiredTitle => 'Update Required';
 
   @override
-  String get updateRequiredFallbackMessage => 'A newer version of OffrO is required. Please update to continue.';
+  String get updateRequiredFallbackMessage =>
+      'A newer version of OffrO is required. Please update to continue.';
 
   @override
   String get updateRequiredButton => 'Update Now';
 
   @override
-  String get updateStoreOpenFailed => 'Could not open the store. Please try again.';
+  String get updateStoreOpenFailed =>
+      'Could not open the store. Please try again.';
 
   @override
   String get heroVideoPlay => 'Play video';
 
   @override
   String get heroVideoUnavailable => 'This video can\'t be played right now.';
+
+  @override
+  String get heroVideoWatchOnYoutube => 'Watch on YouTube';
+
+  @override
+  String get heroVideoClose => 'Close';
+
+  @override
+  String get heroVideoReplay => 'Replay';
 }

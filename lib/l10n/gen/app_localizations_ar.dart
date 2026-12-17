@@ -4168,17 +4168,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateRequiredTitle => 'التحديث مطلوب';
 
   @override
-  String get updateRequiredFallbackMessage => 'يلزم إصدار أحدث من OffrO. يرجى التحديث للمتابعة.';
+  String get updateRequiredFallbackMessage =>
+      'يلزم إصدار أحدث من OffrO. يرجى التحديث للمتابعة.';
 
   @override
   String get updateRequiredButton => 'حدّث الآن';
 
   @override
-  String get updateStoreOpenFailed => 'تعذر فتح المتجر. يرجى المحاولة مرة أخرى.';
+  String get updateStoreOpenFailed =>
+      'تعذر فتح المتجر. يرجى المحاولة مرة أخرى.';
 
   @override
   String get heroVideoPlay => 'تشغيل الفيديو';
 
   @override
   String get heroVideoUnavailable => 'تعذر تشغيل هذا الفيديو حاليًا.';
+
+  @override
+  String get heroVideoWatchOnYoutube => 'شاهد على يوتيوب';
+
+  @override
+  String get heroVideoClose => 'إغلاق';
+
+  @override
+  String get heroVideoReplay => 'إعادة التشغيل';
 }

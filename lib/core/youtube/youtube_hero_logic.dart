@@ -4,6 +4,18 @@
 // {type:"youtube", url, video_id, title, thumbnail_url, duration_seconds} for YouTube videos. Older servers / apps without YouTube
 // entries only have `merchant_banner` (URL list) - the caller then uses the existing code path unchanged.
 
+/// Player origin for youtube_player_iframe 5.2.x. The package uses this single value as the WebView page base URL, as the iframe host and as
+/// the player origin: the package default (https://www.youtube.com) is refused by YouTube (error 152-4) and an OffrO domain would become the
+/// iframe host (https://theoffro.com/embed/...). YouTube's privacy-enhanced embed domain works (confirmed on a staging Android device).
+const String kYoutubePlayerOrigin = 'https://www.youtube-nocookie.com';
+
+
+/// Where "Watch on YouTube" opens (the standard watch page of the video). Empty for an invalid id.
+String youtubeWatchUrl(String id) {
+  final clean = cleanVideoId(id);
+  return clean.isEmpty ? '' : 'https://www.youtube.com/watch?v=$clean';
+}
+
 final RegExp _idRe = RegExp(r'^[A-Za-z0-9_-]{11}$');
 
 /// The 11-character id, or '' when [value] is not one.
@@ -86,12 +98,35 @@ HeroVideoFailure classifyPlayerError(String errorName) {
   }
 }
 
-/// A visible fraction below this stops playback (the hero scrolled out of view).
-const double kHeroMinVisibleFraction = 0.5;
+/// The player is always shown in the video's own shape.
+const double kYoutubeAspectRatio = 16 / 9;
 
-/// Fraction of a widget's height that is on screen, given its top (global) and height and the viewport height.
-double visibleFraction({required double top, required double height, required double viewportHeight}) {
-  if (height <= 0) return 0;
-  final visible = (top + height).clamp(0, viewportHeight) - top.clamp(0, viewportHeight);
-  return (visible / height).clamp(0.0, 1.0).toDouble();
+/// How a full-screen player session ended (returned by the overlay to the hero slide).
+enum YoutubeOverlayResult { closed, ended, failed }
+
+/// What the Home hero does when the full-screen player closes (pure, so the behaviour is unit tested):
+/// - ended   -> [HeroAfterPlayer.advance]: show the next slide and restart the rotation (Home's `_heroVideoDone`);
+/// - closed  -> [HeroAfterPlayer.resume]: stay on this slide and only re-arm the rotation timer that playing had cancelled
+///              (Home's `onManualChange` = `_startSliderAutoPlay`); without that callback it falls back to advancing so the hero never stalls;
+/// - failed  -> [HeroAfterPlayer.fallback]: show the OffrO fallback panel (Watch on YouTube), then move on after a delay.
+enum HeroAfterPlayer { advance, resume, fallback }
+
+HeroAfterPlayer heroActionAfterPlayer(YoutubeOverlayResult result, {required bool hasResumeCallback}) {
+  switch (result) {
+    case YoutubeOverlayResult.ended:
+      return HeroAfterPlayer.advance;
+    case YoutubeOverlayResult.failed:
+      return HeroAfterPlayer.fallback;
+    case YoutubeOverlayResult.closed:
+      return hasResumeCallback ? HeroAfterPlayer.resume : HeroAfterPlayer.advance;
+  }
 }
+
+/// Makes the YouTube iframe fill the WebView. Flutter gives the WebView the exact 16:9 box; on Android the package's page can leave the iframe
+/// at the small size it measured when it was created, leaving the video as a small window inside black space. Only layout CSS - no scaling,
+/// no change to the player, its controls or its branding.
+const String kYoutubeFitScript = "(function(){var s=document.getElementById('offro-fit');"
+    "if(!s){s=document.createElement('style');s.id='offro-fit';"
+    "s.textContent='html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}"
+    "#player,iframe{position:absolute!important;top:0;left:0;width:100%!important;height:100%!important;border:0}';"
+    "document.head.appendChild(s);}})();";

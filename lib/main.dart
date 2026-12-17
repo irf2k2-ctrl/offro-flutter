@@ -2642,6 +2642,12 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
                                   SliverToBoxAdapter(
                                       child: _NearbyStoresSection(
                                     stores: nearbyStores,
+                                    diagnostics: isStagingApiUrl(kBaseUrl)
+                                        ? distanceDiagnostics(
+                                            userLat: _userLat,
+                                            userLng: _userLng,
+                                            stores: nearbyStores)
+                                        : '',
                                     defaultStoreImage: _homeDefaultStoreImage,
                                     radiusKm: _radiusKm,
                                     token: widget.token,
@@ -6665,7 +6671,10 @@ class _CityHeroSection extends StatelessWidget {
       Positioned.fill(
           child: isYoutubeSlide(sl)
               ? YoutubeHeroSlide(
-                  slide: sl, onPlayStarted: onVideoPlayStarted, onEnded: onAdvance)
+                  slide: sl,
+                  onPlayStarted: onVideoPlayStarted,
+                  onEnded: onAdvance,
+                  onResume: onManualChange)
               : PromoSliderCard(
                   slider: sl,
                   token: token,
@@ -6680,7 +6689,7 @@ class _CityHeroSection extends StatelessWidget {
       // the store): store name bottom-left, small "View →" pill bottom-right. Nothing
       // else is shown on the hero. The gradient is a soft, local fade at the very
       // bottom so it blends into the image instead of reading as a bar.
-      _hideWhileYoutubePlays(sl, IgnorePointer(
+      IgnorePointer(
           child: Stack(fit: StackFit.expand, children: [
         // Only the default media the admin ticked "Explore City Name" on. City = the Home's
         // GPS/saved-location city; hidden when the city is unknown (never a wrong/placeholder city).
@@ -6740,17 +6749,8 @@ class _CityHeroSection extends StatelessWidget {
               child: _HeroStoreStrip(name: promoter, storeId: storeId),
             ),
           ),
-      ]))),
+      ])),
     ]);
-  }
-
-  /// The text overlay (Explore City / store strip) is hidden while a YouTube video plays, so it never covers the official controls.
-  Widget _hideWhileYoutubePlays(Map<String, dynamic> sl, Widget overlay) {
-    if (!isYoutubeSlide(sl)) return overlay;
-    return ValueListenableBuilder<bool>(
-        valueListenable: YoutubeHeroSlide.playing,
-        builder: (_, playing, child) => playing ? const SizedBox.shrink() : child!,
-        child: overlay);
   }
 
   // ── No promo sliders: city artwork hero ("Explore <City>") ──
@@ -7932,8 +7932,12 @@ class _NearbyStoresSection extends StatelessWidget {
 
   /// Fallback content: shown in place of the store cards when [stores] is empty (see HomeScreen._homeDefaultStoreImage).
   final String defaultStoreImage;
+
+  /// TEMPORARY staging-only diagnostics text (empty in every other build).
+  final String diagnostics;
   const _NearbyStoresSection({
     this.defaultStoreImage = '',
+    this.diagnostics = '',
     required this.stores,
     required this.radiusKm,
     required this.token,
@@ -8357,6 +8361,11 @@ class _NearbyStoresSection extends StatelessWidget {
           actionLabel: context.l10n.homeSeeAllLower,
           onAction: onViewAll,
         ),
+        if (diagnostics.isNotEmpty)
+          Padding(
+            padding: OffroSpacing.gutterH,
+            child: Text(diagnostics, style: const TextStyle(color: Colors.deepOrange, fontSize: 9, height: 1.2)),
+          ),
         const SizedBox(height: 16),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

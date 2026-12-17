@@ -1,155 +1,72 @@
 // A YouTube video slide for the Home hero (admin-added videos in Default Merchant Banner).
 //
-// Thumbnail first; the official YouTube embedded player (with its own controls and branding - never hidden) is created ONLY when the
-// customer taps play. At most one player exists at a time. The player is closed when: the slide is replaced, the app goes to the
-// background, another screen is opened over Home, the hero scrolls mostly out of view, the video ends, or playback fails.
+// The hero shows the video's thumbnail with a play button. Tapping it opens the dedicated full-screen player (youtube_player_overlay.dart);
+// no WebView exists on Home. When that page is closed Home is exactly as it was. If the video cannot be played, the hero shows the OffrO
+// fallback (thumbnail, a calm message and "Watch on YouTube").
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../constants/app_constants.dart' show routeObserver;
+import '../constants/app_constants.dart' show kPrimary;
 import '../l10n/l10n.dart';
 import '../youtube/youtube_hero_logic.dart';
+import 'youtube_player_overlay.dart';
 
 class YoutubeHeroSlide extends StatefulWidget {
   final Map<String, dynamic> slide;
   final VoidCallback? onPlayStarted; // Home stops its timed slide rotation
   final VoidCallback onEnded; // finished or failed -> Home shows the next slide
+  final VoidCallback? onResume; // closed before the end -> Home re-arms its rotation on the same slide
 
-  const YoutubeHeroSlide({super.key, required this.slide, this.onPlayStarted, required this.onEnded});
-
-  /// True while a YouTube hero video is playing (Home hides its text overlay so it never covers the player's controls).
-  static final ValueNotifier<bool> playing = ValueNotifier<bool>(false);
+  const YoutubeHeroSlide({super.key, required this.slide, this.onPlayStarted, required this.onEnded, this.onResume});
 
   @override
   State<YoutubeHeroSlide> createState() => _YoutubeHeroSlideState();
 }
 
-class _YoutubeHeroSlideState extends State<YoutubeHeroSlide> with WidgetsBindingObserver, RouteAware {
-  static _YoutubeHeroSlideState? _active; // only one video plays at a time
-
-  YoutubePlayerController? _controller;
-  StreamSubscription<dynamic>? _sub;
-  ScrollPosition? _scroll;
-  PageRoute<dynamic>? _route;
+class _YoutubeHeroSlideState extends State<YoutubeHeroSlide> {
   Timer? _failTimer;
   bool _failed = false;
+  bool _opening = false;
 
   String get _id => cleanVideoId(widget.slide['video_id']);
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route is PageRoute && route != _route) {
-      if (_route != null) routeObserver.unsubscribe(this);
-      _route = route;
-      routeObserver.subscribe(this, route);
-    }
-    final pos = Scrollable.maybeOf(context)?.position;
-    if (pos != _scroll) {
-      _scroll?.removeListener(_onScroll);
-      _scroll = pos;
-      _scroll?.addListener(_onScroll);
-    }
-  }
-
-  // another screen opened over Home
-  @override
-  void didPushNext() => _stop();
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _stop(); // no sound / playback in the background
-  }
-
-  void _onScroll() {
-    if (_controller == null || !mounted) return;
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.attached) return;
-    final f = visibleFraction(
-        top: box.localToGlobal(Offset.zero).dy, height: box.size.height, viewportHeight: MediaQuery.of(context).size.height);
-    if (f < kHeroMinVisibleFraction) _stop();
-  }
-
-  void _start() {
-    if (_controller != null || _failed || _id.isEmpty) return;
-    final other = _active;
-    if (other != null && other != this) other._stop(); // one video at a time
-    _active = this;
-    final c = YoutubePlayerController.fromVideoId(
-      videoId: _id,
-      autoPlay: true,
-      params: const YoutubePlayerParams(
-        showControls: true, // the official controls stay visible
-        showFullscreenButton: true,
-        strictRelatedVideos: true,
-        playsInline: true,
-      ),
-    );
-    _sub = c.listen((value) {
-      if (!mounted) return;
-      if (value.hasError) {
-        _fail();
-      } else if (value.playerState == PlayerState.ended) {
-        _stop();
-        widget.onEnded();
-      }
-    });
-    setState(() => _controller = c);
-    YoutubeHeroSlide.playing.value = true;
+  Future<void> _open() async {
+    if (_opening || _failed || _id.isEmpty) return;
+    _opening = true;
     widget.onPlayStarted?.call();
+    YoutubeOverlayResult result = YoutubeOverlayResult.closed;
+    try {
+      result = await showYoutubePlayerOverlay(context, videoId: _id);
+    } finally {
+      _opening = false;
+    }
+    if (!mounted) return;
+    switch (heroActionAfterPlayer(result, hasResumeCallback: widget.onResume != null)) {
+      case HeroAfterPlayer.fallback:
+        _fail();
+      case HeroAfterPlayer.advance:
+        widget.onEnded(); // finished: next slide, rotation resumes
+      case HeroAfterPlayer.resume:
+        widget.onResume!.call(); // closed early: stay on this slide, rotation re-armed
+    }
   }
 
   void _fail() {
-    _stop();
     if (!mounted) return;
     setState(() => _failed = true);
     _failTimer?.cancel();
-    _failTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) widget.onEnded(); // friendly message first, then the next slide
+    _failTimer = Timer(const Duration(seconds: 10), () {
+      if (mounted) widget.onEnded(); // the fallback stays long enough to use the button, then the hero moves on
     });
-  }
-
-  /// Closes the player (idempotent).
-  void _stop() {
-    final c = _controller;
-    _sub?.cancel();
-    _sub = null;
-    _controller = null;
-    if (_active == this) {
-      _active = null;
-      YoutubeHeroSlide.playing.value = false;
-    }
-    if (c != null) {
-      unawaited(c.close().catchError((_) {}));
-      if (mounted) setState(() {});
-    }
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    routeObserver.unsubscribe(this);
-    _scroll?.removeListener(_onScroll);
     _failTimer?.cancel();
-    final c = _controller;
-    _sub?.cancel();
-    _controller = null;
-    if (_active == this) {
-      _active = null;
-      // not during the framework's teardown: listeners may call setState
-      WidgetsBinding.instance.addPostFrameCallback((_) => YoutubeHeroSlide.playing.value = false);
-    }
-    if (c != null) unawaited(c.close().catchError((_) {}));
     super.dispose();
   }
 
@@ -168,28 +85,52 @@ class _YoutubeHeroSlideState extends State<YoutubeHeroSlide> with WidgetsBinding
     return img(hd, onError: () => img(fallback.isNotEmpty ? fallback : youtubeThumbnailStandard(_id)));
   }
 
+  Future<void> _openInYoutube() async {
+    final url = youtubeWatchUrl(_id);
+    if (url.isEmpty) return;
+    _failTimer?.cancel(); // the customer is using the panel: do not move on under their finger
+    try {
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint('[Offro][youtube] open in YouTube failed: ${e.runtimeType}');
+    }
+  }
+
+  /// OffrO fallback when YouTube cannot play the video here: the thumbnail, a calm message and a way to watch on YouTube.
+  Widget _fallbackPanel(BuildContext context) {
+    return Stack(fit: StackFit.expand, children: [
+      const ColoredBox(color: Color(0x99000000)),
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Image.asset('assets/logo_white.png', height: 28, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            const SizedBox(height: 14),
+            Text(context.l10n.heroVideoUnavailable,
+                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 14),
+            ElevatedButton.icon(
+              onPressed: _openInYoutube,
+              icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
+              label: Text(context.l10n.heroVideoWatchOnYoutube),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: kPrimary,
+                  foregroundColor: Colors.white,
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12)),
+            ),
+          ]),
+        ),
+      ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final c = _controller;
-    if (c != null) {
-      return ColoredBox(
-        color: Colors.black,
-        child: Center(child: YoutubePlayer(controller: c, aspectRatio: 16 / 9)),
-      );
-    }
     return Stack(fit: StackFit.expand, children: [
       _thumbnail(),
       if (_failed)
-        ColoredBox(
-          color: Colors.black54,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(context.l10n.heroVideoUnavailable,
-                  textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-            ),
-          ),
-        )
+        _fallbackPanel(context)
       else
         Center(
           child: Semantics(
@@ -197,7 +138,7 @@ class _YoutubeHeroSlideState extends State<YoutubeHeroSlide> with WidgetsBinding
             label: context.l10n.heroVideoPlay,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: _start,
+              onTap: _open,
               child: Container(
                 width: 64,
                 height: 64,
