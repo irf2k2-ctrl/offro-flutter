@@ -7,11 +7,8 @@
 // logout / login) as [ProfileEntry] lists, so every action keeps the exact
 // behaviour it had in the old profile sheet. The avatar upload is the same
 // Api.getMe / Api.updateUserProfile flow UserProfileHeader used.
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/design/design.dart';
@@ -20,6 +17,9 @@ import '../../core/l10n/language_sheet.dart';
 import '../../core/l10n/locale_controller.dart';
 import '../../core/phone/phone_country.dart' show countryIsoForPhone;
 import '../../core/services/api_service.dart';
+import '../../core/media/image_compress_logic.dart' show ImageKind;
+import '../../core/media/pick_and_upload.dart';
+import '../../core/widgets/offro_picked_image.dart';
 import 'support_info_note.dart';
 
 class ProfileEntry {
@@ -87,13 +87,10 @@ class _ProfileTabState extends State<ProfileTab> {
 
   Future<void> _pickImage() async {
     if (widget.isGuest) return;
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70, maxWidth: 600);
-    if (img == null) return;
-    final bytes = await File(img.path).readAsBytes();
-    final b64 = "data:image/jpeg;base64,${base64Encode(bytes)}";
-    setState(() { _uploading = true; _imgB64 = b64; });
-    try { await Api.updateUserProfile(widget.token, {"profile_image": b64}); } catch (_) {}
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.profile);
+    if (picked == null || !mounted) return;
+    setState(() { _uploading = true; _imgB64 = picked.value; });
+    try { await Api.updateUserProfile(widget.token, {"profile_image": picked.value}); } catch (_) {}
     if (mounted) setState(() => _uploading = false);
   }
 
@@ -108,10 +105,7 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   Widget _avatar() {
-    ImageProvider? provider;
-    if (_imgB64 != null && _imgB64!.startsWith("data:")) {
-      try { provider = MemoryImage(base64Decode(_imgB64!.split(",").last)); } catch (_) {}
-    }
+    final ImageProvider? provider = offroImageProvider(_imgB64);
     return GestureDetector(
       onTap: _pickImage,
       child: Stack(alignment: Alignment.bottomRight, children: [

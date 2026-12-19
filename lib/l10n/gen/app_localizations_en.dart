@@ -4213,4 +4213,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heroVideoReplay => 'Replay';
+
+  @override
+  String get imageUploadFailed =>
+      'Could not upload the image. Please try again.';
+
+  @override
+  String get imageUploadNoConnection =>
+      'No internet connection. Check your connection and try again.';
+
+  @override
+  String get imageUploadRejected =>
+      'This image can\'t be used. Please choose a different JPEG, PNG or WebP image.';
+
+  @override
+  String get imageUploadSignIn =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get imageUploadPreparing => 'Preparing your image…';
 }

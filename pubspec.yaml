@@ -33,6 +33,9 @@ dependencies:
   # Image picker
   image_picker: ^1.0.7
 
+  # Image compression to WebP before the direct R2 upload
+  flutter_image_compress: ^2.3.0
+
   # URL launcher
   url_launcher: ^6.2.5
   package_info_plus: ^8.0.0

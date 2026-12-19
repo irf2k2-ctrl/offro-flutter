@@ -28,6 +28,9 @@ import '../../core/constants/app_constants.dart';
 import '../../core/design/design.dart' show OffroBottomNav, OffroNavVariant, OffroColors, OffroText, OffroRadii, OffroShadows, OffroSpacing, OffroButton, OffroCard, OffroIcons, OffroIcon, OffroIconData, OffroTones;
 import '../../core/constants/india_locations.dart';
 import '../../core/services/api_service.dart';
+import '../../core/media/image_compress_logic.dart' show ImageKind;
+import '../../core/media/pick_and_upload.dart';
+import '../../core/widgets/offro_picked_image.dart';
 import '../../core/pricing/country_money.dart';
 import '../../core/autopay/autopay_logic.dart';
 import '../../core/autopay/autopay_panel.dart';
@@ -956,16 +959,9 @@ class _AddBannerState extends State<AddBannerPage> {
   }
 
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:1200);
-    if (img==null) return;
-    final bytes = await File(img.path).readAsBytes();
-    if (bytes.length > 2 * 1024 * 1024) {
-      if(mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content:Text(context.l10n.bizImageTooLargeMax2MB),backgroundColor:Colors.red));
-      return;
-    }
-    setState(()=>_imgB64="data:image/jpeg;base64,${base64Encode(bytes)}");
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.banner);
+    if (picked == null || !mounted) return;
+    setState(()=>_imgB64=picked.value);
   }
 
   // What gets sent as the banner media: the CDN video url, or the image data URI.
@@ -1571,7 +1567,7 @@ class _AddBannerState extends State<AddBannerPage> {
             ? Stack(children:[
                 ClipRRect(borderRadius:BorderRadius.circular(11),
                   child:_imgB64!=null
-                    ? Image.memory(base64Decode(_imgB64!.split(",").last),width:double.infinity,height:110,fit:BoxFit.cover)
+                    ? offroImage(_imgB64,width:double.infinity,height:110,fit:BoxFit.cover)
                     : Image.network(_existingImgUrl!,width:double.infinity,height:110,fit:BoxFit.cover,
                         errorBuilder:(_,__,___)=>const Center(child:Icon(Icons.broken_image_outlined,color:kMerchantMuted,size:32)))),
                 PositionedDirectional(top:6,end:6,child:GestureDetector(
@@ -2623,15 +2619,9 @@ class _AddProductState extends State<AddProductPage> {
   }
 
   Future<void> _pickLogo() async {
-    final picker=ImagePicker();
-    final img=await picker.pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:400);
-    if(img==null)return;
-    final bytes=await File(img.path).readAsBytes();
-    if(bytes.length>1*1024*1024){
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.l10n.bizLogoTooLargeMax1MB),backgroundColor:Colors.red));
-      return;
-    }
-    setState(()=>_logoB64="data:image/jpeg;base64,${base64Encode(bytes)}");
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.product);
+    if (picked == null || !mounted) return;
+    setState(()=>_logoB64=picked.value);
   }
 
 
@@ -2905,7 +2895,7 @@ class _AddProductState extends State<AddProductPage> {
           child:_logoB64!=null
             ? Stack(children:[
                 Center(child:ClipRRect(borderRadius:BorderRadius.circular(11),
-                  child:Image.memory(base64Decode(_logoB64!.split(",").last),height:80,width:80,fit:BoxFit.cover))),
+                  child:offroImage(_logoB64,height:80,width:80,fit:BoxFit.cover))),
                 PositionedDirectional(top:4,end:4,child:GestureDetector(onTap:()=>setState(()=>_logoB64=null),
                   child:Container(padding:const EdgeInsets.all(3),decoration:const BoxDecoration(color:Colors.red,shape:BoxShape.circle),
                     child:const Icon(Icons.close,color:Colors.white,size:12)))),
@@ -4059,30 +4049,16 @@ class _AddEditStoreState extends State<AddEditStorePage> {
 
 
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 75, maxWidth: 800);
-    if (img == null) return;
-    final bytes = await File(img.path).readAsBytes();
-    if (bytes.length > 2 * 1024 * 1024) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(context.l10n.bizImageTooLargeMax2MB2), backgroundColor: Colors.red));
-      return;
-    }
-    if (bytes.length > 2 * 1024 * 1024) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(context.l10n.bizImageTooLargeMax2MB2), backgroundColor: Colors.red));
-      return;
-    }
-    setState(() { _imgB64 = "data:image/jpeg;base64,${base64Encode(bytes)}"; _imgUrl = null; });
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.store);
+    if (picked == null || !mounted) return;
+    setState(() { _imgB64 = picked.value; _imgUrl = null; });
   }
 
 
   Future<void> _pickImage2() async {
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 75, maxWidth: 800);
-    if (img == null) return;
-    final bytes = await File(img.path).readAsBytes();
-    setState(() { _img2B64 = "data:image/jpeg;base64,${base64Encode(bytes)}"; _img2Url = null; });
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.store);
+    if (picked == null || !mounted) return;
+    setState(() { _img2B64 = picked.value; _img2Url = null; });
   }
 
   Future<void> _save() async {
@@ -4248,7 +4224,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
       // Image picker
       GestureDetector(onTap:_pickImage,child:Container(height:150,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:kMerchantBorder,style:BorderStyle.solid)),
         child: _imgB64!=null
-            ? ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.memory(base64Decode(_imgB64!.split(",").last),fit:BoxFit.cover,width:double.infinity))
+            ? ClipRRect(borderRadius:BorderRadius.circular(12),child:offroImage(_imgB64,fit:BoxFit.cover,width:double.infinity))
             : (_imgUrl!=null && _imgUrl!.isNotEmpty)
                 ? ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.network(_imgUrl!,fit:BoxFit.cover,width:double.infinity,
                     errorBuilder:(_,__,___)=>Column(mainAxisAlignment:MainAxisAlignment.center,children:[const Icon(Icons.broken_image_outlined,color:kMerchantMuted,size:36),const SizedBox(height:8),Text(context.l10n.bizTapToChangeImage,style:TextStyle(color:kMerchantMuted,fontSize:13,fontWeight:FontWeight.w600))])))
@@ -4260,7 +4236,7 @@ class _AddEditStoreState extends State<AddEditStorePage> {
       GestureDetector(onTap:_pickImage2,child:Container(height:110,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:kMerchantBorder,style:BorderStyle.solid)),
         child: _img2B64!=null
             ? Stack(children:[
-                ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.memory(base64Decode(_img2B64!.split(",").last),fit:BoxFit.cover,width:double.infinity,height:110)),
+                ClipRRect(borderRadius:BorderRadius.circular(12),child:offroImage(_img2B64,fit:BoxFit.cover,width:double.infinity,height:110)),
                 PositionedDirectional(top:6,end:6,child:GestureDetector(
                   onTap:(){setState(()=>_img2B64=null);},
                   child:Container(padding:const EdgeInsets.all(4),decoration:BoxDecoration(color:Colors.black54,shape:BoxShape.circle),child:const Icon(Icons.close,color:Colors.white,size:14)))),
@@ -5498,19 +5474,11 @@ class _MerchantProfileState extends State<MerchantProfilePage> {
   }
 
   Future<void> _pickProfileImage() async {
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70, maxWidth: 600);
-    if (img == null) return;
-    final bytes = await File(img.path).readAsBytes();
-    if (bytes.length > 2 * 1024 * 1024) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(context.l10n.bizImageTooLargeMax2MB2), backgroundColor: Colors.red));
-      return;
-    }
-    final b64 = "data:image/jpeg;base64,${base64Encode(bytes)}";
-    setState(() { _uploading = true; _imgB64 = b64; });
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.profile);
+    if (picked == null || !mounted) return;
+    setState(() { _uploading = true; _imgB64 = picked.value; });
     try {
-      await Api.updateMerchantProfile(widget.token, {"profile_image": b64});
+      await Api.updateMerchantProfile(widget.token, {"profile_image": picked.value});
       await _fetchLatestProfile();
     } catch(_) {}
     if (mounted) setState(() => _uploading = false);
@@ -5610,7 +5578,7 @@ class _MerchantProfileState extends State<MerchantProfilePage> {
             onTap: _pickProfileImage,
             child: Stack(alignment:AlignmentDirectional.bottomEnd,children:[
               CircleAvatar(radius:44, backgroundColor:OffroColors.primary,
-                backgroundImage: _imgB64 != null && _imgB64!.startsWith("data:") ? MemoryImage(base64Decode(_imgB64!.split(",").last)) : null,
+                backgroundImage: offroImageProvider(_imgB64),
                 child: _imgB64 == null ? buildLogo(38,OffroColors.mint) : null),
               Container(width:26,height:26,decoration:const BoxDecoration(color:Colors.white,shape:BoxShape.circle),
                 child: _uploading ? const Padding(padding:EdgeInsets.all(4),child:CircularProgressIndicator(strokeWidth:2,color:kMerchantPrimary)) : const Icon(Icons.camera_alt,size:16,color:kMerchantPrimary)),
@@ -5710,13 +5678,10 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
   }
 
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70, maxWidth: 600);
-    if (img == null) return;
-    final bytes = await File(img.path).readAsBytes();
-    final b64 = "data:image/jpeg;base64,${base64Encode(bytes)}";
-    setState(() { _uploading = true; _imgB64 = b64; });
-    try { await Api.updateUserProfile(widget.token, {"profile_image": b64}); } catch(_) {}
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.profile);
+    if (picked == null || !mounted) return;
+    setState(() { _uploading = true; _imgB64 = picked.value; });
+    try { await Api.updateUserProfile(widget.token, {"profile_image": picked.value}); } catch(_) {}
     if (mounted) setState(() => _uploading = false);
   }
 
@@ -5725,8 +5690,7 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
       onTap: _pickImage,
       child: Stack(alignment:AlignmentDirectional.bottomEnd, children:[
         CircleAvatar(radius:24, backgroundColor:kMerchantLight,
-          backgroundImage: _imgB64 != null && _imgB64!.startsWith("data:")
-            ? MemoryImage(base64Decode(_imgB64!.split(",").last)) : null,
+          backgroundImage: offroImageProvider(_imgB64),
           child: _imgB64 == null ? const Icon(Icons.person, color:kMerchantPrimary) : null),
         Container(width:16,height:16,decoration:const BoxDecoration(color:kMerchantPrimary,shape:BoxShape.circle),
           child: _uploading ? const Padding(padding:EdgeInsets.all(2),child:CircularProgressIndicator(strokeWidth:1.5,color:Colors.white)) : const Icon(Icons.camera_alt,size:10,color:Colors.white)),
@@ -6062,16 +6026,9 @@ class _AddDealState extends State<AddDealPage> {
   // file — same picker source, size guard and base64 data-URI encoding —
   // so this reuses the existing image-upload convention instead of a new one.
   Future<void> _pickDealImage() async {
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1200);
-    if (img == null) return;
-    final bytes = await File(img.path).readAsBytes();
-    if (bytes.length > 2 * 1024 * 1024) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.bizImageTooLargeMax2MB), backgroundColor: Colors.red));
-      return;
-    }
-    setState(() { _dealImgB64 = "data:image/jpeg;base64,${base64Encode(bytes)}"; _dealImgUrl = null; });
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.deal);
+    if (picked == null || !mounted) return;
+    setState(() { _dealImgB64 = picked.value; _dealImgUrl = null; });
   }
 
   Future<void> _save() async {
@@ -6184,7 +6141,7 @@ class _AddDealState extends State<AddDealPage> {
           child: _dealImgB64 != null
               ? Stack(children: [
                   ClipRRect(borderRadius: BorderRadius.circular(11),
-                    child: Image.memory(base64Decode(_dealImgB64!.split(",").last), width: double.infinity, height: 130, fit: BoxFit.cover)),
+                    child: offroImage(_dealImgB64, width: double.infinity, height: 130, fit: BoxFit.cover)),
                   PositionedDirectional(top: 6, end: 6, child: GestureDetector(
                     onTap: () => setState(() => _dealImgB64 = null),
                     child: Container(padding: const EdgeInsets.all(4),

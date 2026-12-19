@@ -4188,4 +4188,28 @@ class AppLocalizationsArRemote extends AppLocalizationsAr {
   @override
   String get heroVideoUnavailable => _overrides['heroVideoUnavailable'] ?? super.heroVideoUnavailable;
 
+  @override
+  String get heroVideoWatchOnYoutube => _overrides['heroVideoWatchOnYoutube'] ?? super.heroVideoWatchOnYoutube;
+
+  @override
+  String get heroVideoClose => _overrides['heroVideoClose'] ?? super.heroVideoClose;
+
+  @override
+  String get heroVideoReplay => _overrides['heroVideoReplay'] ?? super.heroVideoReplay;
+
+  @override
+  String get imageUploadFailed => _overrides['imageUploadFailed'] ?? super.imageUploadFailed;
+
+  @override
+  String get imageUploadNoConnection => _overrides['imageUploadNoConnection'] ?? super.imageUploadNoConnection;
+
+  @override
+  String get imageUploadRejected => _overrides['imageUploadRejected'] ?? super.imageUploadRejected;
+
+  @override
+  String get imageUploadSignIn => _overrides['imageUploadSignIn'] ?? super.imageUploadSignIn;
+
+  @override
+  String get imageUploadPreparing => _overrides['imageUploadPreparing'] ?? super.imageUploadPreparing;
+
 }

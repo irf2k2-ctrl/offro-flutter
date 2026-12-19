@@ -1,13 +1,13 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/india_locations.dart' show kIndiaStates, kIndiaCities;
 import '../../core/services/api_service.dart';
+import '../../core/media/image_compress_logic.dart' show ImageKind;
+import '../../core/media/pick_and_upload.dart';
+import '../../core/widgets/offro_picked_image.dart';
 import '../../core/services/location_service.dart' show LocationService;
 import '../../core/models/offro_location.dart' show SupportedCity;
 import '../../core/services/influencer_city_logic.dart';
@@ -1311,16 +1311,9 @@ class _InfluencerProfileFormScreenState extends State<InfluencerProfileFormScree
   }
 
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 800);
-    if (img == null) return;
-    final bytes = await File(img.path).readAsBytes();
-    if (bytes.length > 2 * 1024 * 1024) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.bizImageTooLargeMax2MB), backgroundColor: Colors.red));
-      return;
-    }
-    setState(() => _photoB64 = "data:image/jpeg;base64,${base64Encode(bytes)}");
+    final picked = await pickAndUploadImage(context, token: widget.token, kind: ImageKind.influencer);
+    if (picked == null || !mounted) return;
+    setState(() => _photoB64 = picked.value);
   }
 
   @override
@@ -1914,10 +1907,7 @@ class _InfluencerProfileFormScreenState extends State<InfluencerProfileFormScree
       child: const Icon(Icons.person_rounded, size: 40, color: kPrimary),
     );
     if (_photoB64.isNotEmpty) {
-      try {
-        final bytes = base64Decode(_photoB64.split(",").last);
-        return ClipOval(child: Image.memory(bytes, width: size, height: size, fit: BoxFit.cover));
-      } catch (_) { return fallback(); }
+      return ClipOval(child: offroImage(_photoB64, width: size, height: size, fit: BoxFit.cover, placeholder: fallback()));
     }
     if (_existingPhotoUrl.startsWith("http")) {
       return ClipOval(child: CachedNetworkImage(imageUrl: _existingPhotoUrl, width: size, height: size, fit: BoxFit.cover,

@@ -4192,4 +4192,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get heroVideoReplay => 'إعادة التشغيل';
+
+  @override
+  String get imageUploadFailed => 'تعذّر رفع الصورة. حاول مرة أخرى.';
+
+  @override
+  String get imageUploadNoConnection =>
+      'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get imageUploadRejected =>
+      'لا يمكن استخدام هذه الصورة. اختر صورة أخرى بصيغة JPEG أو PNG أو WebP.';
+
+  @override
+  String get imageUploadSignIn => 'انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get imageUploadPreparing => 'جارٍ تجهيز صورتك…';
 }

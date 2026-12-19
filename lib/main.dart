@@ -2642,12 +2642,6 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
                                   SliverToBoxAdapter(
                                       child: _NearbyStoresSection(
                                     stores: nearbyStores,
-                                    diagnostics: isStagingApiUrl(kBaseUrl)
-                                        ? distanceDiagnostics(
-                                            userLat: _userLat,
-                                            userLng: _userLng,
-                                            stores: nearbyStores)
-                                        : '',
                                     defaultStoreImage: _homeDefaultStoreImage,
                                     radiusKm: _radiusKm,
                                     token: widget.token,
@@ -7932,12 +7926,8 @@ class _NearbyStoresSection extends StatelessWidget {
 
   /// Fallback content: shown in place of the store cards when [stores] is empty (see HomeScreen._homeDefaultStoreImage).
   final String defaultStoreImage;
-
-  /// TEMPORARY staging-only diagnostics text (empty in every other build).
-  final String diagnostics;
   const _NearbyStoresSection({
     this.defaultStoreImage = '',
-    this.diagnostics = '',
     required this.stores,
     required this.radiusKm,
     required this.token,
@@ -8361,11 +8351,6 @@ class _NearbyStoresSection extends StatelessWidget {
           actionLabel: context.l10n.homeSeeAllLower,
           onAction: onViewAll,
         ),
-        if (diagnostics.isNotEmpty)
-          Padding(
-            padding: OffroSpacing.gutterH,
-            child: Text(diagnostics, style: const TextStyle(color: Colors.deepOrange, fontSize: 9, height: 1.2)),
-          ),
         const SizedBox(height: 16),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

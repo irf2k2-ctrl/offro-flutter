@@ -7070,5 +7070,30 @@
   "@heroVideoReplay": {
     "description": "Full-screen video player: button shown when the video has finished, plays it again",
     "x-screen": "home"
+  },
+  "imageUploadFailed": "Could not upload the image. Please try again.",
+  "@imageUploadFailed": {
+    "description": "Shown when a picked image could not be uploaded",
+    "x-screen": "merchant"
+  },
+  "imageUploadNoConnection": "No internet connection. Check your connection and try again.",
+  "@imageUploadNoConnection": {
+    "description": "Shown when an image upload fails because there is no internet",
+    "x-screen": "merchant"
+  },
+  "imageUploadRejected": "This image can't be used. Please choose a different JPEG, PNG or WebP image.",
+  "@imageUploadRejected": {
+    "description": "Shown when the server refuses the picked image",
+    "x-screen": "merchant"
+  },
+  "imageUploadSignIn": "Your session has expired. Please sign in again.",
+  "@imageUploadSignIn": {
+    "description": "Shown when an image upload is refused because the login session expired",
+    "x-screen": "merchant"
+  },
+  "imageUploadPreparing": "Preparing your image…",
+  "@imageUploadPreparing": {
+    "description": "Label under the spinner while a picked image is compressed and uploaded",
+    "x-screen": "merchant"
   }
 }

@@ -1238,5 +1238,10 @@
   "heroVideoUnavailable": "تعذر تشغيل هذا الفيديو حاليًا.",
   "heroVideoWatchOnYoutube": "شاهد على يوتيوب",
   "heroVideoClose": "إغلاق",
-  "heroVideoReplay": "إعادة التشغيل"
+  "heroVideoReplay": "إعادة التشغيل",
+  "imageUploadFailed": "تعذّر رفع الصورة. حاول مرة أخرى.",
+  "imageUploadNoConnection": "لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.",
+  "imageUploadRejected": "لا يمكن استخدام هذه الصورة. اختر صورة أخرى بصيغة JPEG أو PNG أو WebP.",
+  "imageUploadSignIn": "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.",
+  "imageUploadPreparing": "جارٍ تجهيز صورتك…"
 }

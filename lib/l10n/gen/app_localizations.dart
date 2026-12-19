@@ -7525,6 +7525,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replay'**
   String get heroVideoReplay;
+
+  /// Shown when a picked image could not be uploaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the image. Please try again.'**
+  String get imageUploadFailed;
+
+  /// Shown when an image upload fails because there is no internet
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check your connection and try again.'**
+  String get imageUploadNoConnection;
+
+  /// Shown when the server refuses the picked image
+  ///
+  /// In en, this message translates to:
+  /// **'This image can\'t be used. Please choose a different JPEG, PNG or WebP image.'**
+  String get imageUploadRejected;
+
+  /// Shown when an image upload is refused because the login session expired
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get imageUploadSignIn;
+
+  /// Label under the spinner while a picked image is compressed and uploaded
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your image…'**
+  String get imageUploadPreparing;
 }
 
 class _AppLocalizationsDelegate
